@@ -1,0 +1,29 @@
+flowchart LR
+    A[사용자 입력] --> B[Process User Input]
+    B --> C[Get Financial Data]
+    C --> D[Summarize Data]
+
+    subgraph Process User Input
+        B1[권한 검증] --> B2[회사명/연도 추출]
+        B2 --> B3[DynamoDB 회사코드 조회]
+    end
+
+    subgraph Get Financial Data
+        C1[DART OpenAPI 호출] --> C2[재무제표 데이터 수집]
+    end
+
+    subgraph Summarize Data
+        D1[데이터 분석] --> D2[LLM 요약 생성]
+        D2 --> D3[형식화된 보고서 생성]
+    end
+
+    B --> B1
+    C --> C1
+    D --> D1
+
+    classDef default fill:#e6f3ff,stroke:#666,stroke-width:2px,color:#333;
+    classDef subprocess fill:#f0f7ff,stroke:#999,stroke-width:1px,color:#666;
+    classDef input fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724;
+    class B,C,D default;
+    class B1,B2,B3,C1,C2,D1,D2,D3 subprocess;
+    class A input;

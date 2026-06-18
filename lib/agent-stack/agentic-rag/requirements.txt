@@ -1,0 +1,6 @@
+boto3
+strands-agents
+strands-agents-bedrock
+bedrock-agentcore
+langchain-core
+opensearch-py

@@ -1,0 +1,65 @@
+variables:
+  GITLAB_CI_MAX_TRACE_SIZE: 209715200  # 200 MB
+  TARGET_AWS_ACCOUNT_ID: ${TARGET_AWS_ACCOUNT_ID:-"all"}
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v.*/
+      when: always
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: always
+    - when: never
+
+.aws-accounts:
+  parallel:
+    matrix:
+      - AWS_ACCOUNT_ID: ["570836888025"]
+
+#default:
+#  image: node:20
+
+#default:
+#  image: docker:latest
+#  services:
+#    - docker:dind
+
+default:
+  image: amazonlinux:2023
+
+deploy:
+  extends:
+    - .aws-accounts
+  before_script:
+    - yum update && yum install -y python3-pip jq unzip
+    - curl -sL https://rpm.nodesource.com/setup_20.x | bash -
+    - yum install -y nodejs
+    - python3 -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - echo "Installing AWS CLI Version 2..."
+    - rm -rf ./aws | true
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip -q awscliv2.zip
+    - ./aws/install
+    - aws --version
+    - rm -rf aws awscliv2.zip
+    - npm install -g aws-cdk
+    - echo "Using TARGET_AWS_ACCOUNT_ID=${TARGET_AWS_ACCOUNT_ID}"
+    - echo "Configuring AWS credentials"
+    - export AWS_ACCESS_KEY_ID=$(echo $AWS_CREDENTIAL_JSON | jq -r --arg AWS_ACCOUNT_ID "$AWS_ACCOUNT_ID" '.[$AWS_ACCOUNT_ID].AccessKeyId')
+    - export AWS_SECRET_ACCESS_KEY=$(echo $AWS_CREDENTIAL_JSON | jq -r --arg AWS_ACCOUNT_ID "$AWS_ACCOUNT_ID" '.[$AWS_ACCOUNT_ID].SecretAccessKey')
+    - export AWS_DEFAULT_REGION=$(echo $AWS_CREDENTIAL_JSON | jq -r --arg AWS_ACCOUNT_ID "$AWS_ACCOUNT_ID" '.[$AWS_ACCOUNT_ID].Region')
+  script:
+    # AWS CLI 테스트
+    - aws s3 ls
+
+    # Frontend CI 및 Linting
+    - cd ./lib/user-interface/react-app
+    - npm ci
+    - cd -
+    - npm run lint || true
+
+    # Backend 배포
+    - npm ci
+    - npm run build
+    - npx cdk deploy --require-approval never || true

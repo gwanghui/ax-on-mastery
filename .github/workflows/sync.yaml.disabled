@@ -1,0 +1,74 @@
+name: Sync to the repository of AxOnMastery of Samsung SDS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  check-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exit if not source repo
+        if: github.repository != 'shkim4u/ax-on-mastery'
+        run: |
+          echo "Not source repo. Exiting..."
+          exit 0
+
+  sync:
+    needs: check-repo
+    # 원본 리포지터리에서만 실행되도록 설정
+    if: github.repository == 'shkim4u/ax-on-mastery'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Git LFS
+        run: |
+          #curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | sudo bash
+          #sudo apt-get install -y git-lfs
+          git lfs install
+
+      - name: Checkout source repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.TARGET_REPO_PAT }}
+          lfs: true
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Action"
+          git config --global user.email "sanghyou@amazon.com"
+          echo "https://${{ secrets.TARGET_REPO_PAT }}@github.com" > ~/.git-credentials
+          git config --global credential.helper store
+          git config --global core.precomposeunicode true
+          git config --global core.quotePath false
+          git config --global core.autocrlf input
+          git config --global pack.windowMemory "100m"
+          git config --global pack.threads "1"
+          git config --global pack.depth "50"
+
+      - name: Push to target repo
+        timeout-minutes: 30
+        run: |
+          # 메모리 및 버퍼 설정 최적화
+          git config --global http.postBuffer 524288000
+          git config --global http.lowSpeedLimit 0
+          git config --global http.lowSpeedTime 999999
+           # 캐시 및 객체 정리
+          git gc --prune=now
+          git fsck --full
+          echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
+          git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
+          #echo "Fetching target repository..."
+          #git fetch target main || true
+          echo "Pushing changes to target repository..."
+          git lfs ls-files
+          git lfs prune
+          git lfs push --all target
+          # 상태 확인
+          echo "Checking repository status..."
+          git status
+          # 강제 푸시
+          echo "Force pushing to target repository..."
+          #git push target HEAD:main --force
+          git push target HEAD:main --force --no-verify

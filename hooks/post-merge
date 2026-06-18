@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# Post-merge hook that runs after a merge is completed:
+# 1. File synchronization to target directories (if configured)
+#
+# Note: NFD to NFC conversion is NOT performed in post-merge because:
+# - Merge is already completed, so filename changes would dirty the working directory
+# - Would require an additional commit, which is not suitable for automatic hooks
+
+set -e  # Exit on any error
+
+PROJECT_ROOT=$(git rev-parse --show-toplevel)
+HOOKS_DIR="$PROJECT_ROOT/hooks"
+
+echo "=== Running post-merge hooks ==="
+echo ""
+
+# ============================================================================
+# 1. File synchronization to target directories
+# ============================================================================
+
+if [ -x "$HOOKS_DIR/post-merge-sync" ]; then
+    echo "1. Running file synchronization..."
+    "$HOOKS_DIR/post-merge-sync"
+    echo ""
+else
+    echo "1. File synchronization script not found or not executable, skipping"
+    echo ""
+fi
+
+# ============================================================================
+
+echo "=== Post-merge hooks completed ==="
+exit 0

@@ -1,0 +1,109 @@
+GET _search
+{
+  "query": {
+    "match_all": {}
+  }
+}
+
+# 인덱스 조회 - match 쿼리
+GET _search
+{
+  "query": {
+    "match": {
+      "workspace_id": "2042755c-96ce-4394-a00a-3d807302e81f"
+    }
+  }
+}
+
+# 인덱스 조회 - match 쿼리 (Parent-Child 청킹)
+GET _search
+{
+  "_source": {
+    "excludes": ["content_embeddings"]
+  },
+  "query": {
+    "match": {
+      "workspace_id": "72ef5b52-2e1e-42ab-aac8-e7b3e44b1cc7"
+    }
+  }
+}
+
+# 인덱스 조회 - match 쿼리 (Child만 조회)
+GET _search
+{
+  "_source": {
+    "excludes": ["content_embeddings"]
+  },
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "workspace_id": {
+              "value": "72ef5b52-2e1e-42ab-aac8-e7b3e44b1cc7"
+            }
+          }
+        },
+        {
+          "exists": {
+            "field": "parent_chunk_id"
+          }
+        }
+      ]
+    }
+  }
+}
+
+
+# 인덱스 조회 - match 쿼리 (Parent만 조회)
+GET _search
+{
+  "_source": {
+    "excludes": ["content_embeddings"]
+  },
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "workspace_id": {
+              "value": "72ef5b52-2e1e-42ab-aac8-e7b3e44b1cc7"
+            }
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "exists": {
+            "field": "parent_chunk_id"
+          }
+        }
+      ]
+    }
+  }
+}
+
+
+# 인덱스 조회 - term 쿼리
+GET _search
+{
+  "query": {
+    "term": {
+      "workspace_id": {
+        "value": "2042755c-96ce-4394-a00a-3d807302e81f"
+      }
+    }
+  }
+}
+
+# 인덱스 조회 - term 쿼리
+GET /_search
+{
+  "query": {
+    "term": {
+      "workspace_id": {
+        "value": "788074cb-e1f3-44e4-adda-5685ddc22274"
+      }
+    }
+  }
+}

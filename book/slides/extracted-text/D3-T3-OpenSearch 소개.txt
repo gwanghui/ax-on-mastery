@@ -1,0 +1,724 @@
+AX - 3일차
+
+
+한인주
+Delivery Consultant
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                                 한인주
+                                                 Delivery Consultant
+                                                 AWS Professional Services
+
+                                                 • 분산형 백엔드 시스템
+                                                 • 데이터베이스 트러블슈팅
+                                                 • AI Tools 개발
+                                                 • 클라우드 전환
+                                                 • 애플리케이션 현대화
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+        학습 영역                                                       일차                              주요 내용
+                                                                         1     고객 데이터 유형 및 벡터 임베딩
+            데이터
+                                                                        2      문서처리
+                                                                        3      RAG 검색 모듈 구현
+                               RAG                                      4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                         에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+           FabriX
+                                                                        9      Agent, Fine-tuning
+     AI 거버넌스                                                           10      AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 3 Agenda
+교시              시간                                                               강의 내용                       강의 교재 / 실습 파일
+
+ 1   09:00 - 09:50                       (실습 혹은 강사 시연) 상용 문서처리 솔루션 소개                    day3_lab1_(option)_parsing_solution.ipynb
+
+ 2    10:00 - 10:50                      (실습) 문서 적재 백엔드 파이프라인 분석 및 실습                    day3_lab2_document_loader.ipynb
+
+ 3     11:00 - 12:00                     (이론) OpenSearch 소개                              D3-T3-OpenSearch 소개
+
+      12:00 - 13:00                      점심 시간
+
+ 4     13:00 - 13:50                     (실습) 다국어 검색 고려 사항 및 한국어 검색                      day3_lab4_(option)_multilingual_search_considerations.ipynb
+
+ 5     14:00 - 14:50                     (실습) 다국어 검색 고려 사항 및 한국어 검색                      day3_lab5_korean_language_search_case_study.ipynb
+
+ 6     15:00 - 15:50                     (실습) 생성형 검색 - 시맨틱 검색                            day3_lab678_semantic_and_keyword_search.ipynb
+
+ 7     16:00 - 16:50                     (실습) 생성형 검색 - 키워드 검색                            (위와 동일)
+
+ 8     17:00 - 17:50                     (실습) 생성형 검색 백엔드 분석                              (위와 동일)
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                                프롬프트
+
+                                                                                                         Retrieval                   요청            생성
+                                                                                                       Augmentation
+ 서비스                                사용자                                                                                   증강된 프롬프트         LLM            답변
+
+
+  (생성
+파이프라인)                                  프롬프트                                                          관련 컨텍스트
+
+
+
+                                       임베딩             -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                            -0.02
+
+                                                                                                                    임베딩              청킹
+ 데이터                                              벡터 검색                                               인덱싱
+                                                                                                            -0.53
+                                                                                                                     생성              처리            전처리
+                                                                                                            0.95
+
+
+                                                                                                            0.17
+
+(인제스천
+파이프라인)                                                                                                      -0.38
+
+                                                WE ARE HERE                                  벡터 스토어                 임베딩      청크           정제된 문서         원천 문서
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch 소개
+
+
+한인주
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+
+• Gen AI와 Knowledge DB
+• OpenSearch 101
+• OpenSearch 기본 동작 방식 (Analyzer)
+• OpenSearch Dashboard에 접속하기
+• Nori 형태소 분석기 사용해보기
+• Vector DB로써의 OpenSearch
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Gen AI와 Knowledge DB
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Question Answering
+•   With Retrieval-Augmented Generation (RAG)
+
+
+
+
+                                                                                   질문
+
+                                                         사용자                            Amazon Bedrock     답변
+                                                                                        Foundation Model
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Question Answering
+•   With Retrieval-Augmented Generation (RAG)
+
+
+
+
+                                                                                   질문 + 컨텍스트
+
+
+
+
+                                                         사용자                                   Amazon Bedrock         답변
+                                                                                               Foundation Model
+
+
+
+
+                                                                                   Knowledge
+                                                                                     Base
+
+                                                                                   Vector DB                      내부 정보 / 문서
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+왜 OpenSearch 인가?
+
+
+                                                                                                  Amazon Kendra
+                                         Amazon
+                                     OpenSearch Service
+
+
+
+
+                                   관리형 서비스                                    분산형 검색엔진     한글을 포함한 다국어 검색 플러그인
+                                   = 운영 우수성
+
+                                                                                         빠른 버전 업그레이드
+                                                                    다양한 튜닝 가능
+                                                                                          = 성능, 기능 향상
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch 101
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch란?
+
+                                                                              •   OpenSearch는 Apache 2.0 라이선스인 Elasticsearch 7.10.2에서 파생
+
+                                                                              •   커뮤니티가 주도하는(community-driven) 오픈소스 검색 및 분석 제품
+
+                                                                              •   OpenSearch 프로젝트
+
+                                                                                   •   Apache Lucene과 OpenSearch로 구동되는 분산 검색 엔진
+                                                                                   •   데이터 시각화 및 사용자 인터페이스인 OpenSearch Dashboards
+
+                                                                              •   Elasticsearch용 Open Distro에서 이식된 모든 고급 기능도 포함됩니다.
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch란?
+
+                                                                              •   관리형 OpenSearch 서비스
+
+                                                                                   •   자동화된 프로비저닝, 소프트웨어 설치, 패치, 스토리지 계층화 등
+                                                                                   •   AWS의 높은 보안 수준 적용
+
+       Amazon
+                                                                                   •   간편한 사용
+  OpenSearch Service
+                                                                              •   최신 버전의 OpenSearch 부터 OSS Elasticsearch 1.5~7.10 지원
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OSS Elasticsearch와 Amazon OpenSearch Service
+                                                                              Self-managed                                Managed Service
+                                        온프레미스                                                    Amazon EC2          Amazon OpenSearch Service
+                                    앱 개발/최적화                                                     앱 개발/최적화                  앱 개발/최적화
+                           Hot/warm 스토리지 티어                                                  Hot/warm 스토리지 티어          Hot/warm 스토리지 티어
+                               플러그인 (추가비용)*                                                    플러그인 (추가비용)*              플러그인 (무료이용) *
+                              24x7 모니터링 & 교체                                                  24x7 모니터링 & 교체             24x7 모니터링 & 교체
+              인 플레이스(In-place) 업그레이드/패치                                                인 플레이스(In-place) 업그레이드/패치   인 플레이스(In-place) 업그레이드/패치
+                                 클러스터 스케일링                                                      클러스터 스케일링                 클러스터 스케일링
+                        AZ간 데이터 전송비용 (유료)                                                    AZ간 데이터 전송비용 (유료)        AZ간 데이터 전송비용 (무료)
+                                              백업                                                    백업                         백업
+                                          고가용성                                                     고가용성                       고가용성
+                                 보안 (FGAC, Auth)                                               보안 (FGAC, Auth)            보안 (FGAC, Auth)
+                            하드웨어 & OS 유지관리                                                    하드웨어 & OS 유지관리            하드웨어 & OS 유지관리
+                             하드웨어 라이프사이클                                                      하드웨어 라이프사이클               하드웨어 라이프사이클
+                 전원/네트워크/공기조화기술(HVAC)                                                   전원/네트워크/공기조화기술(HVAC)       전원/네트워크/공기조화기술(HVAC)
+
+
+ * SQL 쿼리, 실시간 경보, 인덱스 상태 관리, 이상감지, 각종 보안 기능, 머신러닝 등
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기본 개념
+ •   관련 용어
+
+
+                                              OpenSearch                             RDBMS
+
+                                              인덱스(index)                             테이블
+                                              문서(Document)                           레코드(row)
+                                                                                 ≈
+                                              필드(Field)                              컬럼
+                                              맵핑(Mapping)                            스키마 정의
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기본 개념
+ •   Index
+
+                                                                                 Index
+                                                                                                   document
+
+
+                                       ID                          ID            ID      ID   ID
+
+
+
+                                                                                 =
+                                       ID                          ID            ID      ID   ID
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기본 개념
+ •   Document
+
+
+
+                                                                                       {
+                                                                                 Field "name": "John Smith",
+                                       ID                                               "v_name": [1.5, 5.5, 4.5, 6.4],
+                                                                                        "age": 42,
+                                                                                        "confirmed": true,
+                                                                                        "join_date": "2014-06-01",
+                                                                                        "home": { "lat": 51.5, "lon": 0.1 },
+                                                                                        "accounts": [
+                                                                                           { "type": "facebook", "id": "johnsmith" },
+                                                                                           { "type": "twitter", "id": "johnsmith" }
+                                                                                         ]
+                                                                                       }
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+데이터 입력 시 주의사항
+                                                                                                                   필드 형태를 유추한 후 매핑
+                                                                                   데이터 입력                            Dynamic mapping
+
+
+
+      인덱스 생성 (+맵핑)                                                                 데이터 입력                           정의한 대로 인덱싱
+                                                                                                Amazon
+                                                                                            OpenSearch Service
+
+
+
+
+                                                                                                      Text type?
+                                                      “안녕하세요.”
+                                                                                                      Keyword type?
+
+https://opensearch.org/docs/latest/field-types/index/#dynamic-mapping
+https://opensearch.org/docs/latest/field-types/index/#dynamic-mapping
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Analyzer in OpenSearch
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+분석기
+•   Text 필드 저장(인덱싱) 방식
+
+                                                                                분석기 (Analyzer)
+
+
+
+텍스트 문자열                                                                                          Terms
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+분석기
+ •   Text 필드 저장(인덱싱) 방식
+
+     텍스트 문자열                                                                     분석기 (Analyzer)           Terms
+
+
+
+Amazon web services                                                                               [Amazon, web, services]
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+분석기
+ •      Text 필드 저장(인덱싱) 방식
+
+                                                                                                  분석기 (Analyzer)
+
+
+
+텍스트 문자열                                                                              캐릭터
+                                                                                     필터
+                                                                                                      토크
+                                                                                                      나이저
+                                                                                                                     토큰
+                                                                                                                     필터
+                                                                                                                               Terms
+
+                                                           최대:                       3개                1개            N개
+
+                                                                                  Html Strip         Standard      lowercase
+                                                                                   Mapping          Whitespace        stop
+                                                                                Pattern Replace         ⋯              ⋯
+
+
+
+
+https://opensearch.org/docs/latest/analyzers/index/
+https://opensearch.org/docs/latest/analyzers/token-filters/index/
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+분석기 – Standard
+   •      Text 필드 저장(인덱싱) 방식
+
+                                                                                            Standard 분석기 (Analyzer)
+
+                                                                                                                              [이제,
+이제 OpenSearch에서도                                                                      캐릭터           토크                토큰      opensearch에서도,
+노리를 사용할 수 있습니다                                                                        필터            나이저               필터      노리를,사용할,수,
+                                                                                                                              있습니다]
+
+                                                                                      0개              1개              2개
+
+                                                                                                   Standard       lowercase
+                                                                                                                     stop
+
+
+
+
+ https://unicode.org/reports/tr29/
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •   Text 필드 저장(인덱싱) 방식
+
+                                                                                        Nori 분석기 (Analyzer)
+
+
+이제 OpenSearch에서도                                                                  캐릭터         토크                 토큰                    [opensearch,
+노리를 사용할 수 있습니다                                                                    필터          나이저                필터                    노리,사용,수,있]
+
+
+
+                                                                                  0개            1개               3개
+
+                                                                                           nori_tokenizer     nori_part_of_speech (제거할 품사)
+                                                                                                              nori_readingform (한자->한글)
+                                                                                                              lowercase
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •      검색 문장과 토큰과의 매칭
+
+
+
+                                             이제 OpenSearch에서도                                       [opensearch,
+       인덱싱                                   노리를 사용할 수 있습니다
+                                                                                     분석기   Terms
+                                                                                                    노리,사용,수,있]
+
+
+
+
+                                                                                                   비교 (BM25)
+
+                                             이제 OpenSearch에서도                                       [opensearch,
+         검색                                  노리를 사용할 수 있습니다
+                                                                                     분석기   Terms
+                                                                                                    노리,사용,수,있]
+
+
+
+ https://en.wikipedia.org/wiki/Okapi_BM25
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •      검색 문장과 토큰과의 매칭
+
+
+
+                                              이제 OpenSearch에서도                                     [opensearch,노리,사용,
+       인덱싱                                    노리를 사용할 수 있습니다
+                                                                                     분석기   Terms
+                                                                                                   수,있]
+
+
+
+
+                                                                                                   비교 (BM25)
+
+                                                이제 OpenSearch에서도
+         검색                                        노리가 됩니다
+                                                                                     분석기   Terms   [opensearch,노리,되]
+
+
+
+
+ https://en.wikipedia.org/wiki/Okapi_BM25
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard에 접속하기
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard DevTools 접속 - 1
+본인이 발급받은 AWS 환경에 접속합니다. 필요시 로그인 해주세요.
+
+아래 정보가 필요합니다:
+ • Account ID
+ • Username / Password
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard DevTools 접속 - 2
+AWS Console 접속 후, 상단의 서비스 검색창에 OpenSearch를 입력하여 OpenSearch 서비스로 이동합니다.
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard DevTools 접속 - 3
+OpenSearch 서비스 화면에서 좌측 상단                                                      버튼을 클릭하여 메뉴가 표시되면 Collection을 선택합니다.
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard DevTools 접속 - 4
+Collection 중 ‘-genaichatbot-workspaces’ 가 포함된 collection을 찾고,
+Dashboard를 클릭하여 OpenSearch Dashboard로 이동합니다.
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OpenSearch Dashboard DevTools 접속 - 5
+Dashboard로 이동할 때 데이터 추가 창이 보이면 ‘Explore on my own’을 클릭하여 진행합니다.
+좌측      버튼을 클릭하고, 메뉴가 나타나면 ‘DevTools’ 를 클릭합니다.
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Nori 형태소 분석기 맛보기
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •        실습 – 기본 분석기의 영어 처리 방식
+
+                                                                                        {
+                                                                                            "tokens": [
+                                                                                              {
+                                                                                                "token": "now",
+                                                                                                "start_offset": 0,
+                                                                                                "end_offset": 3,
+      POST _analyze
+                                                                                                "type": "<ALPHANUM>",
+      {                                                                                         "position": 0
+                                                                                              },
+          "text": "Now you can use Nori in OpenSearch too!"
+                                                                                              {
+      }                                                                                         "token": "you",
+                                                                                                "start_offset": 4,
+                                                                                                "end_offset": 7,
+                                                                                                "type": "<ALPHANUM>",
+                                                                                                "position": 1
+                                                                                              },⋯.
+
+ https://opensearch.org/docs/1.0/opensearch/rest-api/index/
+
+            © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •     실습 – 기본 분석기의 한글 처리 방식
+
+                                                                                     {
+                                                                                         "tokens": [
+                                                                                           {
+                                                                                             "token": "이제",
+                                                                                             "start_offset": 0,
+                                                                                             "end_offset": 2,
+   POST _analyze
+                                                                                             "type": "<HANGUL>",
+   {                                                                                         "position": 0
+                                                                                           },
+       "text": "이제 OpenSearch에서도 노리를 사용할 수 있습니다"
+                                                                                           {
+   }                                                                                         "token": "opensearch에서도",
+                                                                                             "start_offset": 3,
+                                                                                             "end_offset": 16,
+                                                                                             "type": "<ALPHANUM>",
+                                                                                             "position": 1
+                                                                                           }, ⋯.
+
+ https://opensearch.org/docs/1.0/opensearch/rest-api/index/
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •         실습 – Nori 형태소 분석기의 한글 처리 방식
+
+
+                                                                                        {
+                                                                                            "tokens": [
+                                                                                              {
+                                                                                                "token": "opensearch",
+      POST _analyze                                                                             ⋯
+                                                                                              },
+      {                                                                                       {
+          "analyzer": "nori",                                                                   "token": "노리",
+                                                                                                ⋯
+          "text": "이제 OpenSearch에서도 노리를 사용할 수 있습니다"                                           },
+      }                                                                                       {
+                                                                                                "token": "사용",
+                                                                                                ⋯
+                                                                                              },
+                                                                                              ⋯.
+
+
+ https://opensearch.org/docs/1.0/opensearch/rest-api/index/
+
+            © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+  •         실습 – Nori 형태소 분석기의 영어 처리 방식
+
+                                                                                        {
+                                                                                            "tokens": [
+                                                                                              {
+                                                                                                "token": "now",
+                                                                                                "start_offset": 0,
+      POST _analyze                                                                             "end_offset": 3,
+      {                                                                                         "type": "word",
+                                                                                                "position": 0
+          "analyzer": "nori",                                                                 },
+          "text": "Now you can use Nori in OpenSearch too!"                                   {
+                                                                                                "token": "you",
+      }                                                                                         "start_offset": 4,
+                                                                                                "end_offset": 7,
+                                                                                                "type": "word",
+                                                                                                "position": 1
+                                                                                              }, ⋯.
+
+ https://opensearch.org/docs/1.0/opensearch/rest-api/index/
+
+            © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+한글 분석기 - Nori
+ •            실습 – Nori의 기본 필터
+
+                                                                                                   {
+                                                                                                       "tokens": [
+     POST _analyze                                                                                       {
+     {                                                                                                     "token": "OpenSearch",
+                                                                                                           "start_offset": 3,
+         "tokenizer": "nori_tokenizer",                                                                    "end_offset": 13,
+         "filter": [                                                                                       "type": "word",
+                                                                                                           "position": 1
+          "nori_part_of_speech",                                                                         },
+          "nori_readingform"                                                                             {
+                                                                                                           "token": "노리",
+         ],                                                                                                "start_offset": 17,
+         "text": "이제 OpenSearch에서도 노리를 使用할 수 있습니다"                                                         "end_offset": 19,
+                                                                                                           "type": "word",
+     }                                                                                                     "position": 4
+                                                                                                         },⋯.
+
+ https://aws.amazon.com/ko/blogs/tech/amazon-opensearch-service-korean-nori-plugin-for-analysis/
+
+              © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Vector DB로써의 OpenSearch
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Vector DB로써의 OpenSearch
+  •           K-NN
+
+                                                                                                                   POST _bulk
+                                                                                                                   { "index": { "_index": "day4-knn-index" } }
+      PUT day4-knn-index                                                                                           { "my_vector1": [1.5, 2.5], "price": 12.2 }
+                                                                                                                   { "index": { "_index": "day4-knn-index" } }
+      {
+                                                                                                                   { "my_vector1": [2.5, 3.5], "price": 7.1 }
+          "settings": { "index.knn": true },                                                                       { "index": { "_index": "day4-knn-index" } }
+
+          "mappings":                                                                                              { "my_vector1": [3.5, 4.5], "price": 12.9 }
+                                                                                                                   { "index": { "_index": "day4-knn-index" } }
+              {                                                                                                    { "my_vector1": [5.5, 6.5], "price": 1.2 }
+                                                                                          Index가 생성되면 _bulk API를
+                  "properties": {                                                         이용해서 색인을 업로드합니다.         { "index": { "_index": "day4-knn-index" } }
+                                                                                                                   { "my_vector1": [4.5, 5.5], "price": 3.7 }
+                      "my_vector1": { "type": "knn_vector", "dimension": 2 },
+                                                                                                                   { "index": { "_index": "day4-knn-index" } }
+                      "my_vector2": { "type": "knn_vector", "dimension": 4 }                                       { "my_vector2": [1.5, 5.5, 4.5, 6.4], "price": 10.3 }
+
+              }                                                                                                    { "index": { "_index": "day4-knn-index" } }
+                                                                                                                   { "my_vector2": [2.5, 3.5, 5.6, 6.7], "price": 5.5 }
+          }                                                                                                        { "index": { "_index": "day4-knn-index" } }
+      }                                                                                                            { "my_vector2": [4.5, 5.5, 6.7, 3.7], "price": 4.4 }
+                                                                                                                   { "index": { "_index": "day4-knn-index" } }
+                                                                                                                   { "my_vector2": [1.5, 5.5, 4.5, 6.4], "price": 8.9 }
+ https://docs.aws.amazon.com/ko_kr/opensearch-service/latest/developerguide/knn.html
+ https://opensearch.org/docs/latest/search-plugins/knn/knn-index/
+              © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Vector DB로써의 OpenSearch
+ •       K-NN                                                                                                  GET day4-knn-index/_search
+                                                                                                               {
+                                                                                                                   "size": 2,
+     GET day4-knn-index/_search
+                                                                                                                   "query": {
+     {                                                                                                                 "knn": {
+
+         "size": 2,                                                                                                        "my_vector2": {
+                                                                                                                               "vector": [2, 3, 5, 6],
+         "query": {
+                                                                                                                               "k": 2
+             "knn": {                                                                                                      }
+                                                                                     post_filters는 결과에서 주어진            }
+                 "my_vector2": {
+                                                                                        조건으로 필터링합니다.               },
+                     "vector": [2, 3, 5, 6],
+                                                                                                                   "post_filter": {
+                     "k": 2                                                                                            "range": {
+
+                 }                                                                                                         "price": {
+                                                                                                                               "gte": 6,
+             }
+                                                                                                                               "lte": 10
+                                                                                     (질문) post_filter 적용했을 때
+         }                                                                                                                 }
+                                                                                        결과가 왜 달라질까?
+     }                                                                                                                 }
+                                                                                                                   }
+                                                                                                               }
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

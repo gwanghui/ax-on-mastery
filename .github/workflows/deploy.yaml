@@ -1,0 +1,88 @@
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      aws_account:
+        description: '배포할 AWS Account ID'
+        required: true
+        default: 'all'
+  push:
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+jobs:
+  build-cdk:
+    runs-on: ubuntu-latest
+    # https://github.com/aws-actions/configure-aws-credentials
+    permissions:
+      id-token: write   # GitHub에서 OIDC 토큰을 발급할 수 있도록 허용
+      contents: read    # 코드 접근을 위한 권한
+    strategy:
+      fail-fast: false  # 하나의 작업이 실패하더라도 다른 작업을 계속 실행
+      matrix:
+        # 아래에 자신의 AWS 계정 번호를 추가
+        # "934770451212": Sanghyoun
+        # AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
+        include:
+          - aws_account: "934770451212"
+    steps:
+      - uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: true
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        # (2025-03-14) KSH: 도커 이미지 캐시로 인해 디스크 풀 발생!
+      # Docker 레이어 캐싱을 위한 설정
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      # Docker 레이어 캐시
+#      - name: Cache Docker layers
+#        uses: actions/cache@v3
+#        with:
+#          path: /tmp/.buildx-cache
+#          key: ${{ runner.os }}-buildx-${{ github.sha }}
+#          restore-keys: |
+#            ${{ runner.os }}-buildx-
+#      # npm 캐시
+#      - name: Cache node modules
+#        uses: actions/cache@v3
+#        with:
+#          path: ~/.npm
+#          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+#          restore-keys: |
+#            ${{ runner.os }}-node-
+      - uses: actions/setup-node@v3
+        with:
+          node-version: "20"
+      - name: Set default AWS account if empty
+        run: echo "TARGET_AWS_ACCOUNT=${{ github.event.inputs.aws_account || 'all' }}" >> $GITHUB_ENV
+      - name: Configure AWS credentials
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # GitHub Variables에 설정된 "AWS_ROLE_ARN_<AWS_ACCOUNT_ID>" 값을 사용
+          # (예) AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
+          role-to-assume: ${{ vars[format('AWS_ROLE_ARN_{0}', matrix.aws_account)] }}
+          role-session-name: ${{ vars.AWS_ROLE_SESSION_NAME }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Run AWS CLI command
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: aws s3 ls
+      - name: Backend
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: |
+          #export current_source_target=$(readlink -n src) && ./configure-source-symlinks.sh lib ${current_source_target} src.final 
+          npm ci
+          npm run build
+          npx cdk deploy --require-approval never
+        continue-on-error: false
+      - name: Deploy skipped with unselected AWS account
+        if: matrix.aws_account != env.TARGET_AWS_ACCOUNT && env.TARGET_AWS_ACCOUNT != 'all'
+        run: |
+          echo "Target AWS account ${{ env.TARGET_AWS_ACCOUNT }}."
+          echo "Skipping all the steps because AWS account ${{ matrix.aws_account }} is not selected for deployment."

@@ -1,0 +1,34 @@
+{
+	"mcpServers": {
+		"opendart-agent-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.12.12/envs/.venv/bin/python",
+			"args": [
+				"/home/ubuntu/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+				"-p",
+				"stdio"
+			]
+		},
+		"rag-query-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.12.12/envs/.venv/bin/python",
+			"args": [
+				"/home/ubuntu/ax-on-mastery/tests/rag/rag_mcp_server.py",
+				"-p",
+				"stdio"
+			],
+			"env": {
+				"WORKSPACE_ID": "0c5980d9-11e4-4dfc-94c1-107e74aa2817"
+			}
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--headless",
+				"--executable-path",
+				"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+			]
+		}
+	}
+}

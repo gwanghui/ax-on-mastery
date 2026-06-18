@@ -1,0 +1,25 @@
+graph TD
+    A[Query Input] --> B[Query Expander Chain]
+    B --> C[Workspace Retriever]
+    C --> D[Flatten and Dedup Docs]
+    
+    A --> E[Question Conversion]
+    
+    D --> F[Format Docs]
+    
+    subgraph "RAG Chain From Docs"
+        F --> G1[Relevance Check]
+        F --> G2[Answer Generation]
+        
+        G1 --> H1[LLM]
+        G2 --> H2[LLM]
+        
+        H1 --> I1[String Parser]
+        H2 --> I2[String Parser]
+        
+        I1 --> J[Conditional Answer]
+        I2 --> J
+    end
+    
+    E --> K[Final Result]
+    J --> K

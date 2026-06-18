@@ -1,0 +1,20 @@
+boto3==1.38.4
+# (TODO) (2026-01-12) Update boto3 to 1.42.25 if required.
+# boto3==1.42.25
+diffusers==0.34.0
+matplotlib==3.10.3
+#pexels-api>=1.0.1
+pillow==11.3.0
+pyunsplash>=1.0.0rc2
+pyyaml==6.0.2
+requests==2.32.4
+safetensors==0.5.3
+sagemaker==2.247.1
+selenium==4.34.0
+#torch==2.7.1
+torch==2.6.0
+#torchvision==0.22.1
+torchvision==0.21.0
+tqdm==4.67.1
+transformers==4.53.0
+webdriver-manager==4.0.2

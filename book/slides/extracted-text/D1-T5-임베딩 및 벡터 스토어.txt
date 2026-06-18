@@ -1,0 +1,967 @@
+AX - 1일차
+
+
+홍인기
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speakers
+
+                                                   홍인기
+                                                   딜리버리 컨설턴트
+                                                   AWS Professional Services
+
+                                                   • Search Engine
+                                                   • Web Crawling
+                                                   • OCR
+                                                   • Application Architecture
+                                                   • AI & ML
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+       학습 영역                                                        일차                              주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+           데이터
+                                                                        2      문서 처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 1 Agenda
+ 교시                        시간                                                     강의 내용                          강의 교재 / 실습 파일
+
+ 1                09:00 - 09:50                             교육 프로그램 소개, 과제 안내, 실습 환경 세팅                D1-T1-교육 과정 준비.pptx
+                                                                                                       D1-T1-교육 과정 준비.pptx
+ 2                10:00 - 10:50                             (이론) 생성형 AI 개요 및 애플리케이션 배포
+                                                                                                       D1-T2-GenAI Project.pptx
+                                                            (이론) 가상 고객의 요구사항 및 데이터 셋 소개
+                                                                                                       D1-T2-GenAI Project.pptx
+ 3                11:00 - 12:00                             (실습) 실습환경에서 LLM 사용해보기 - Python, Jupyter,
+                                                                                                       day1_lab34_simple_bank_chatbot.ipynb
+                                                            라이브러리 활용 (LangChain) 익숙해지기
+                  12:00 - 13:00                             점심 시간
+                                                            (실습) 실습환경에서 LLM 사용해보기 - Python, Jupyter,
+ 4                13:00 - 13:50                                                                        day1_lab34_simple_bank_chatbot.ipynb
+                                                            라이브러리 활용 (LangChain) 익숙해지기
+
+ 5                14:00 - 14:50                             (이론) 임베딩 및 벡터 스토어 개요                       D1-T5-임베딩 및 벡터 스토어.pptx
+
+ 6                15:00 - 15:50                             (실습) 벡터 검색 및 시각적 이해 실습                     day1_lab67_chunk_vector_search.ipynb
+
+                                                                                                       day1_lab67_chunk_vector_search.ipynb
+ 7                16:00 - 16:50                             (실습) 벡터 검색 및 시각적 이해 실습
+                                                                                                       day1_lab78_hnsw_visualization.ipynb
+ 8                17:00 - 17:50                             (실습) 벡터 검색 및 시각적 이해 실습                     day1_lab78_hnsw_visualization.ipynb
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                               프롬프트
+
+                                                                                                     Retrieval               요청            생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트         LLM           답변
+
+
+  (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                        -0.02
+
+                                                                                                                임베딩          청킹
+ 데이터                                             벡터 검색                                            인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리          전처리
+                                                                                                        0.95
+
+
+                                                                                                        0.17
+
+ (인제스천
+파이프라인)
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서        원천 문서
+                                                                                                        -0.38
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX on Mastery 아키텍처
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(여기서 잠깐) "AX on Mastery" 프로젝트는?
+                         여유가 있다면 강사와 함께 생성형 AI
+
+
+🙋
+                         도구를 활용하여 프로젝트 구조에
+                         대해서 살펴보도록 합시다!
+
+
+
+ > q login (<= AWS Builder ID로 로그인)
+ >q
+ > 현재의 "ax-on-mastery" 프로젝트 구조에
+ 대하여 활용된 프로그래밍 언어 및 기술
+ 스택, 그리고 아키텍처 관점에서 상세하게
+ 분석해 주세요.
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+임베딩
+
+
+김상현
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(강사 생각) "임베딩"에 대해 떠오르는 상상들…
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+언어 모델이 결과적으로 배운 것들…
+
+                                중세 영어 모음 변화의 이해
+
+  역사적 배경
+  중세 영어 모음 변화의 역사적 맥락
+
+
+
+
+  언어학적 변화                                                                     중세 영어의 대모음 추이
+  중세 영어 모음 변화의 언어학적 분석                                                       (Great Vowel Shift, GVS)
+
+  사회적 영향
+  중세 영어 모음 변화의 사회적 영향
+
+
+
+
+                                                                                                    * 출처: [위키피디아 대모음 추이]
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+언어 모델은 여러 뜻을 가진 단어를 어떻게 구별할까요?
+
+                                                                                              단어의 다면적 의미
+
+   Sow (soʊ) vs. Sow (saʊ)                                                     철자는 같지만 의미가
+          말 vs. 말:                                                 1           다른 단어들        동철이음이의어 (Heteronym)
+
+
+
+
+   Sow (soʊ) vs. Sew (soʊ)                                                     발음은 같지만 철자와
+   옳은 쪽 vs. 오른쪽 (?^^)                                              2           의미가 다른 단어들    이철동음이의어 (Homophone)        의미의 다양성
+
+
+
+
+ Apple (과일) vs. Apple (기업)                                                     철자와 발음이 같지만
+ 삼성 (역, 지명) vs 삼성 (기업)                                             3           의미가 다른 단어들    동철동음이의어 (Homonym or Homograph)
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+단어가 가지는 "외연"과 "내포"를 잘 포착해야 합니다.
+                                                                 의미의 범위와 깊이의 균형
+
+                                                                   의미의 범위           의미의 깊이
+
+                                                                   명확한 의미           암시적 의미
+
+
+
+
+                                            외연                                       내포
+                                   (denotation/extension)                   (connotation/intention)
+
+  © 2026, Amazon Web Services, Inc. or its aﬃliates. All rights reserved.
+이를 위해 꽤 오래 전부터 노력해 왔습니다.
+
+                                                                                          중심 단어 -> 주변 단어를 예측
+
+
+                                                                              Skip Gram                    (?)가 위치한 삼성(?)
+                                                                              단어의 외연적 의미로부터 주변             인근에는 (?)도 있으며
+                                                                              문맥을 재건합니다.
+                                                                                                               (?)도 있다.
+
+ 단어 표현을 위해 어떤
+기법을 사용해야 할까요?
+                                                                                                          전자, IT, 조선, 건설 등의
+                                                                              CBOW
+                                                                              문맥으로부터 유도된 내포적 의미로
+                                                                                                           사업을 영위하는 (?)
+                                                                              단어를 유추합니다.                  그룹은, 한국의 최대규모
+                                                                                                            기업 집단이다.
+                                                                                          주변 단어 -> 중심 단어를 예측
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+그리고 존재론, 인식론…
+
+
+
+
+             Ontology
+
+
+
+
+     Epistemology & SECI Spiral
+RAG 애플리케이션 로드맵
+                                                                                 프롬프트
+
+                                                                                                       Retrieval                요청            생성
+                                                                                                     Augmentation
+  서비스                                사용자                                                                             증강된 프롬프트         LLM           답변
+
+
+(generation
+ workflow)                              프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                        임베딩              -0.02   -0.53   0.95   0.17   -0.38
+                                                                                                          WE ARE HERE
+
+                                                                                                           -0.02
+
+                                                                                                                   임베딩          청킹
+  데이터                                              벡터 검색                                            인덱싱
+                                                                                                           -0.53
+
+                                                                                                                    생성          처리          전처리
+                                                                                                           0.95
+
+
+                                                                                                           0.17
+
+(ingestion
+workflow)
+                                                                                           벡터 스토어                  임베딩   청크          정제된 문서        원천 문서
+                                                                                                           -0.38
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+
+•   검색
+
+•   임베딩
+
+•   벡터 스토어
+
+•   (실습) 벡터 스토어 및 임베딩에 익숙해지기
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Problem Statement (해결하고자 하는 문제)
+
+§ 전제 – Large Language Model(LLM)은 매우 많은 양의 공개된 정보를 학습하여
+ 높은 수준의 지식을 갖고 있지만, 회사 내부의 정보는 알고 있지 못합니다
+§ LLM이 관련성이 높고 정확한 답변을 할 수 있도록 프롬프트에 적합한
+ 맥락(context)을 제공하고자 합니다 (augmentation)
+§ 이를 위해서는 사용자 프롬프트와 관련성이 높은 문서 정보를 검색해 와야 합니다
+ (retrieval)
+§ 해결하고자 하는 문제 – 따라서, 단어 또는 문장으로부터 그에 맞는 문서와 그 안에
+ 있는 관련 텍스트를 찾고 싶습니다
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+검색 엔진 및 색인
+
+§ 검색엔진 (search engine) – 사용자가
+ 입력한 검색 조건에 맞는 정보를
+ 빠르게 검색할 수 있도록 구성된
+ 데이터 구조와 이를 활용한 검색
+ 기능을 지칭합니다
+§ 색인 (index) – 원본 데이터 이외에
+ 빠르고 정확한 검색이 가능하도록
+ 추가적으로 구성하는 데이터
+ 구조입니다. 책의 색인과 비슷하다고
+ 볼 수 있습니다
+                                                                               Image source: Amazon Nova
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+색인의 예시                                                                                             문서
+                                                                                 1 ­ 인터넷 뱅킹을 이용하면 계좌 이체가
+                                                                                 간편해집니다.
+
+§   다음의 예시는 텍스트 예제이며, 5개의 원본                                                     2 ­ 신용카드 사용 내역은 모바일 앱에서 확인할 수
+                                                                                 있습니다.
+    문서를 포함하고 있습니다
+                                                                                 3 ­ 대출 신청 시 신용 점수가 중요한 역할을 합니다.
+§   특정 단어를 포함하고 있는 문서를 찾는
+    상황을 가정해 보겠습니다. 원본 문서만 있을                                                     4 ­ 은행에서는 다양한 예금 상품을 제공하고
+                                                                                 있습니다.
+    경우에는, 앞에서부터 순차적으로 텍스트를
+    매칭하는 방법을 사용해야 합니다. 이 방식의                                                     5 ­ 은행 대출 금리는 경제 상황에 따라 변동될 수
+    검색에 걸리는 시간은 데이터 양에 비례해서                                                      있습니다.
+    증가합니다                                                                                      색인 (일부)
+§   그러나 단어들을 기준으로 해당 단어를                                                         대출 ­ 문서 3, 문서 5
+    포함하고 있는 문서 ID를 나열한 색인을 미리                                                    은행 ­ 문서 4, 문서 5
+    구성해 두면, 매우 빠르고 정확한 검색을
+    수행할 수 있습니다                                                                   예금 ­ 문서 4
+                                                                                 이체 ­ 문서 1
+                                                                                 신용카드 ­ 문서 2
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+키워드 검색 vs. 시맨틱 검색
+
+                         키워드 검색                                                                  시맨틱 검색
+                      keyword search                                                            semantic search
+
+
+§ 사용자가 입력한 검색어와 어휘(lexicon)가                                                           § 사용자가 입력한 검색어의 표기와
+  일치하는 문서를 검색                                                                            상관없이 그 의미를 나타내는
+§ Term-based search 또는 lexicographical                                            의미     임베딩(embedding) 간의 비교를 통해
+  search라고도 합니다                                                                          검색을 수행
+
+
+§ 잘 정의된 형태의 전문용어와 같은                                                                   § 검색어의 표기가 아닌 의미 기준으로
+  검색어와 문서에 대해서 직관적이고                                                              장점     검색을 수행하여 키워드 검색의 한계를
+  정확한 검색 결과를 제공                                                                          보완할 수 있습니다
+
+
+§ 표기가 다른 동의어나 비슷한 의미의
+  단어로 되어 있는 문서는 검색 어려움                                                                 § 임베딩에 사용되는 모델에 영향을 많이
+§ 텍스트가 아닌 이미지와 같은 멀티미디어                                                           단점     받아 검색 성능 저하 가능성이 있습니다
+  데이터는 대응할 수 없습니다
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+텍스트 대신 숫자를 활용
+
+               텍스트 (단어/문장)                                                                 숫자 (벡터)
+
+
+                               계좌 개설                                         -0.53 -0.38   0.79   0.17      0.49
+
+
+
+
+                           통장 만들기                                            -0.33 -0.45   0.11   -0.41     0.88
+
+               § 비슷한 의미를 가지고                                                                          § 선형대수와 같은 수학을
+                 있음에도 매칭되지                                                                              효율적으로 적용할 수 있으며,
+                 않습니다.                                                                                § 기계학습 등을 통해 값 조절이
+                                                                                                        가능합니다.
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+희소 표현 - Sparse Representation
+                                                                                     과일?    동물?    빨강?    …
+                                        🐶 강아지                                        0.00   1.00   0.10   …
+                                           🍎 사과                                      1.00   0.00   0.85   …
+
+
+•       🐶 강아지 벡터 = [0.00, 1.00, 0.10, …]
+•       🍎 사과 벡터 = [1.00, 0.00, 0.85, …]
+• 직관적인 해석이 가능합니다.
+• 그러나…
+    •    사람이 직접 모든 차원을 정의해야 하며, 모든 레이블을 직접 부여해야 하므로
+         범용성, 확장성이 낮습니다.
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+밀집 표현 - Dense Representation
+                                                                            Dimension   Dimension   Dimension   …
+                                                                                0           1           2
+                                    🐶 강아지                                        0.10     0.93        0.75      …
+                                       🍎 사과                                      0.37     0.48        0.76      …
+                                           🍊귤                                    0.15     0.87        0.70
+
+•   🐶 강아지 벡터 = [0.10, 0.93, 0.75, …]
+•   🍎 사과 벡터 = [0.37, 0.48, 0.76, …]
+•   각 차원이 어떠한 의미를 내포하는지 미리 정의하지 않습니다.
+•   모든 숫자 값들은 랜덤 값을 가지고 시작하며, 기계학습을 통해 조정됩니다.
+•   🍊 귤은 강아지보다는 사과에 가까워지도록 조정됩니다.
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+임베딩이란…
+
+•   임베딩 (embedding): 단어 또는 다른 형태의
+    데이터의 의미를 정해진 갯수 만큼의 숫자
+    벡터로 “끼워 넣는다”는 뜻에서 이와 같이
+    벡터로 표현하는 것을 임베딩이라고 합니다.
+•   텍스트와 같이 숫자가 아닌 형태로 표시되어
+    있는 정보를 N차원 숫자 벡터로 나타낸
+    것이라고 생각할 수 있습니다.
+•   숫자 벡터에 기하학을 적용해서 유사도를
+    계산하고 조정할 수 있습니다.
+•   단어 레벨의 임베딩 – Word2Vec, GloVe,
+    FastText, BERT, mBERT 등
+•   문장 레벨의 임베딩 – Sentence BERT, Ada 등
+                                                                                 Source: Grant Sanderson
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+임베딩 예시 (Word2Vec)
+
+
+
+
+                                                                              Source: Grant Sanderson
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Word2Vec
+•   2013년 Google에서 공개한 단어 임베딩
+    (word embedding) 모델입니다.
+•   단어 또는 구(phrase)를 학습하며, 각 단어를
+    주로 300개의 숫자, 즉 300 차원 벡터로
+    표현합니다.
+•   하나의 hidden layer 만을 가진 얕은 신경망
+    구조를 통해 training을 수행하며 이 때 학습된
+    weight들이 단어별 임베딩이 됩니다.
+•   입력으로 중간 단어를 주고 전후 단어를
+    예측하게 하는 skip-gram이라는 방식과,                                                    Source: Jay Alammar
+
+    반대로 전후 단어를 통해 중간 단어를
+    예측하게 하는 continuous bag of words
+    (CBOW)라는 방식으로 training을 수행합니다.
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기계학습을 통해 단어를 임베딩으로 변환 (1)
+  학습 데이터: “sweet cake”                                                                  가정: “sweet”와 “cake”는 연관된 개념
+
+                      Input                                                    Hidden             Output              Label
+                                                                                                                      (정답)
+
+building                  0.0                                                                      0.63    building    0.0
+                                                                                0.12
+
+    cake                  0.0                                                                      0.42     cake       1.0
+                                                                                0.55
+
+  sweet                   1.0                                                                      0.09     sweet      0.0
+                                                                                0.78
+
+   train                  0.0                                                                      0.12     train      0.0
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기계학습을 통해 단어를 임베딩으로 변환 (2)
+  학습 데이터: “sweet cake”                                                                          가정: “sweet”와 “cake”는 연관된 개념
+
+                      Input                                                    Hidden                          Output              Label
+                                                                                                                                   (정답)
+
+building                  0.0                                                                                   0.63    building    0.0
+                                                                                0.12
+
+    cake                  0.0                                                                                   0.42     cake       1.0
+
+                                               w13,1                            0.55
+                                                                     w13,2
+  sweet                   1.0                                                                                   0.09     sweet      0.0
+                                                       w13,3
+                                                                                0.78
+
+   train                  0.0                                                                                   0.12     train      0.0
+
+                                                           “sweet”의 임베딩                w13,1   w13,2   w13,3
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기계학습을 통해 단어를 임베딩으로 변환 (최종)
+  학습 데이터: “sweet cake”                                                                          가정: “sweet”와 “cake”는 연관된 개념
+
+                      Input                                                    Hidden                          Output              Label
+                                                                                                                                   (정답)
+
+building                  0.0                                                                                   0.30    building    0.0
+                                                                                0.35
+
+    cake                  0.0                                                                                   0.85     cake       1.0
+
+                                               w13,1                            0.75
+                                                                     w13,2
+  sweet                   1.0                                                                                   0.05     sweet      0.0
+                                                       w13,3
+                                                                                0.85
+
+   train                  0.0                                                                                   0.08     train      0.0
+
+                                                           “sweet”의 임베딩                w13,1   w13,2   w13,3
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+벡터 간의 유사도
+
+§       유클리드 거리 (Euclidean distance)
+    §    피타고라스의 정리에 기반하여 두 벡터 간의 기하학적인 거리를 계산하는 방법입니다. L2
+         distance라고도 합니다
+    §    벡터 간의 각도가 클 수록 값이 커지며, 각도가 같더라도 크기(magnitude)의 차이가 클 수록 값이
+         커집니다
+    §    가장 일반적이고 직관적인 유사도 계산 방법이지만, 텍스트 임베딩에 사용되면 비슷한 방향의
+         벡터도 크기가 다를 경우 유사도가 낮은 것처럼 나올 수 있습니다
+
+
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+유클리드 거리 사용 시 유의사항
+
+§   벡터의 크기를 동일하게 맞추는 정규화(normalization)가 적용되지 않은 경우, 유사도가 잘못
+    계산될 수 있습니다
+                     비슷한 문장                                                      관련 없는 문장         반대되는 문장
+
+
+                                                                                 (0, 0.707)        (0, 0.5)
+               (0, 2)
+
+
+
+                                            (0, 1)
+
+
+                                                                                     (0.707, 0)       (0, -0.5)
+
+
+                 벡터 간 거리: 1                                                      벡터 간 거리: 1       벡터 간 거리: 1
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+벡터 간의 유사도
+
+§       코사인 유사도 (cosine similarity)
+    §    두 개의 벡터가 이루는 각도의 코사인 값을 통해 유사도를 계산하는 방법입니다.
+    §    코사인은 각도가 0도일 때 1, 90도일 때 0, 180도일 때 -1입니다. 즉, 두 벡터가 서로 비슷할 수록
+         1에 가까운 값, 서로 관계가 없을 수록 0에 가까운 값, 반대될 수록 -1에 가까운 값이 나옵니다
+    §    텍스트를 임베딩하는 경우에는 크기보다는 각도가 더 중요하므로 크기도 고려하는 유클리드
+         거리보다는 각도만 고려하는 코사인 유사도가 더 선호됩니다.
+
+
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Quiz
+
+Word2Vec을 통해 아래 단어 임베딩 간의 거리를 계산해 보면, A의 경우보다 B의
+경우가 더 거리가 가까운 것을 알 수 있습니다.
+왜 이러한 결과가 발생할까요?
+
+
+A. queen <-> king – man + woman
+
+
+B. daughter <-> son – man + woman
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Answer
+
+Word2Vec에서는 단어 별로 하나의 임베딩만 존재하기 때문에, “여성 군주”의 의미와
+“유명 음악 밴드”의 의미가 “queen”에 동시에 임베딩 되었기 때문입니다.
+
+
+이와 같이, 단어 별로 항상 고정적인 임베딩을 생성하는 방식을 정적 임베딩(static
+embedding)이라고 합니다.
+
+
+이에 반해, 같은 단어라도 어떠한 문장에서 어떠한 의미로 사용되었는지에 따라 다른
+임베딩을 생성하는 방식을 컨텍스트 임베딩(contextualized embedding)이라고
+합니다.
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+정적 임베딩과 컨텍스트 임베딩의 차이
+                       정적 임베딩                                                                             컨텍스트 임베딩
+                   (static embedding)                                                                  (contextualized embedding)
+
+
+     단어 별로 동일한 임베딩 생성                                                                    특징        문장에 따라 맥락을 포함한 임베딩 생성
+
+
+
+§ Word2Vec                                                                                       § BERT
+§ GloVe                                                                                 대표 모델    § Sentence BERT (SBERT)
+§ FastText                                                                                       § Ada (OpenAI)
+
+
+queen (군주)                                                                                       queen (군주)     0.43   -1.02        -0.45
+                                  0.01              -0.15                        0.15   임베딩 예시
+queen (록밴드)                                                                                      queen (록밴드)    0.80   0.04         0.10
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+BERT
+§   BERT (Bidirectional Encoder Representations from
+    Transformers) – 상대적으로 단순한 신경망을 통해서
+    학습을 수행하는 정적 임베딩 모델과는 달리,
+    트랜스포머 아키텍처를 기반으로 임베딩을 수행하는
+    모델입니다.
+§   트랜스포머 내에 포함된 어텐션(attention) 메커니즘
+    및 위치 인코딩(positional encoding)을 통해서
+    각각의 단어에 대한 맥락(context)이 임베딩에
+    포함될 수 있도록 기계학습을 거칩니다.
+§   단, 애초의 목적이 단어 단위의 임베딩(word-level
+    embedding)을 목적으로 하는 모델이라서 BERT를
+    그대로 문장 임베딩에 사용하는 것은 무리가
+    있습니다.
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   Source: Jay Alammar
+SBERT
+
+§ 어떠한 문장을 BERT 모델에 입력하면, 맥락이 포함된 단어 단위
+ 임베딩(contextualized word-level embedding)을 얻을 수 있습니다.
+§ 단어 단위의 임베딩으로부터 어떻게 문장 단위의 임베딩을 얻을 수 있을까요?
+§ Mean pooling – 문장을 구성하는 각 단어 임베딩들을 평균 내서 문장의 임베딩으로
+ 사용합니다.
+§ SBERT (Sentence BERT) – BERT 모델에 단순한 mean pooling을 적용했을 경우에
+ 성능이 좋지 않은 단점을 보완하기 위해서, 문장 단위로 추가적인 학습을 더한
+ 모델입니다.
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+주요 임베딩 모델
+                                                                            방식              차원              벡터 크기 정규화
+
+  Word2Vec                                                                      정적        100, 300             No
+
+
+    GloVe                                                                       정적    50, 100, 200, 300        No
+
+
+   FastText                                                                     정적           300               No
+
+
+    SBERT                                                               컨텍스트                 384               No
+
+
+OpenAI 임베딩                                                              컨텍스트         1536 (v2), 3072 (v3)      Yes
+
+
+   Cohere                                                              컨텍스트                 1024               Yes
+
+
+Titan (Amazon)                                                          컨텍스트           256, 512, 1024          Yes
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+임베딩 실습
+
+§ day2_lab2_(alt)_chunk_vector_search.ipynb
+§ (자가 학습) day2_lab2_embeddings.ipynb
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+벡터 스토어
+
+
+홍인기
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                                 프롬프트
+
+                                                                                                       Retrieval                요청            생성
+                                                                                                     Augmentation
+  서비스                                사용자                                                                             증강된 프롬프트         LLM           답변
+
+
+(generation
+ workflow)                              프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                        임베딩              -0.02   -0.53   0.95   0.17   -0.38
+                                                                                                          WE ARE HERE
+
+                                                                                                           -0.02
+
+                                                                                                                   임베딩          청킹
+  데이터                                              벡터 검색                                            인덱싱
+                                                                                                           -0.53
+
+                                                                                                                    생성          처리          전처리
+                                                                                                           0.95
+
+
+                                                                                                           0.17
+
+(ingestion
+workflow)
+                                                                                           벡터 스토어                  임베딩   청크          정제된 문서        원천 문서
+                                                                                                           -0.38
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+벡터 검색엔진
+
+•   RAG 애플리케이션에 사용될 다량의 문서를 통해 아주 많은 문장 청크가
+    만들어집니다.
+•   문장 청크를 임베딩으로 바꾼 후에는 이 대량의 임베딩 벡터들을 효율적으로
+    색인하고 빠르게 검색할 수 있게 해 주는 전문적인 벡터 검색엔진이 필요해지게
+    됩니다.
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+FAISS
+•   FAISS (Facebook AI Similarity Search) – 대량의 벡터
+    데이터에 대한 효율적인 검색을 목표로 페이스북(현
+    Meta)에서 개발하고 2017년 출시한 벡터
+    검색엔진입니다.
+•   유사도 검색 (similarity search) – 기하학적인 거리,
+    코사인 유사도 등의 기준을 통해 벡터 데이터 간의
+    비슷한 정도를 검색합니다.
+•   근사 최근접 이웃 (approximate nearest neighbor, ANN)
+    검색 – 정확히 일치하는 매칭 외에도 “유사한” 벡터를
+    효율적으로 검색하는 것을 목표로 합니다.
+•   In-memory – 기본적으로 모든 벡터 데이터를 메모리에
+    두는 in-memory search engine입니다.
+•   32-bit floating point 데이터 타입을 사용합니다.
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   Source: Facebook Engineering
+Flat index
+
+•   벡터 데이터들을 있는 그대로 저장합니다.
+•   쿼리 벡터를 색인에 있는 모든 벡터들과 하나하나 비교합니다. (brute force search)
+•   장점 – 가장 정확한 유사도 결과를 얻을 수 있습니다.
+•   단점 – 매번 모든 벡터와의 거리를 계산해야 합니다.
+•   정확히 일치하는 검색(exact match)이 필요한 경우에 적합합니다.
+•   Exact match가 필요하지 않은 경우라면, 어떻게 더 효율적으로 만들 수 있을까요?
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Flat index
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Voronoi 다이어그램과 IVF (Inverted File) index
+
+•   전체 벡터 공간을 정해진 수 만큼으로
+    나눕니다. à 셀 (cell)
+•   이 때, 각 셀 별로 해당 셀의 중앙에 해당하는
+    벡터들을 선정합니다. à 센트로이드
+    (centroid) 벡터
+•   쿼리 벡터는 각 센트로이드들과 비교합니다.
+•   가까운 센트로이드가 속한 셀 내에서만
+    검색을 수행합니다.
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   Source: Wikipedia
+IVF index
+
+
+                                                                               Query Vector
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Hierarchical Navigable Small World
+
+§ Hierarchical Navigable Small World (HNSW) – 그래프를 기반으로 하여 고차원
+  벡터에 대한 근접 이웃 탐색(Approximate Nearest Neighbor, ANN)을 효율적으로
+  수행할 수 있도록 고안된 검색 알고리즘입니다.
+§ Navigable Small World (NSW)에 skip list의 개념을 더하여 계층구조(hierarchy)를
+  도입했습니다.
+
+
+
+                                             NSW                                +   Skip List   è   HNSW
+                                             (2012)                                   (1989)        (2016)
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+정렬된 연결 리스트 (sorted linked list)
+
+
+
+
+ HEAD                        5                      10                        23   35   42   55     64   77   81   96
+
+
+
+
+                                                                               Goal – 77을 검색해 주세요
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+스킵 리스트 (skip list)
+
+§ 정렬된 연결 리스트(sorted linked list)를 기반으로 합니다.
+§ 가장 아래 레벨이 원본 리스트입니다. 이를 기반으로 하여 몇 아이템을 “스킵”해
+  가면서 상위 레벨 리스트를 만듭니다
+
+
+ Lv.3                                                                                                                       N
+ Lv.2                                                                                                                       N
+ Lv.1                                                                                                                       N
+ Lv.0                                                                                                                       N
+        HEAD                           5                    10                      23   35   42   55   64   77   81   96
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+스킵 리스트 (skip list)
+
+§ Goal – 77을 검색해 주세요
+
+
+
+
+ Lv.3                                                                                                                       N
+ Lv.2                                                                                                                       N
+ Lv.1                                                                                                                       N
+ Lv.0                                                                                                                       N
+        HEAD                           5                    10                      23   35   42   55   64   77   81   96
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Navigable Small World
+
+§ 벡터를 그래프로 구성하여 검색에 활용하고자 합니다. 이 때, 벡터의 수가 많다면
+ 모든 노드가 모든 노드와 연결 되도록 하는 것은 비현실적입니다.
+§ 따라서 노드 당 최대 연결 수를 16, 32, 64 등으로 제한하되:
+ § 가깝게 위치한 노드들끼리 많이 연결되도록 하고 (high local clustering),
+ § 대신에 가끔 멀리 떨어진 노드와도 연결해서 검색에 필요한 연결 수는 낮춥니다.
+  (low average steps)
+
+
+
+
+                                                                               query vector
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Hierarchical Navigable Small World
+
+                                                                               layer 2
+                                                    entry point
+
+
+
+                                                                               query vector
+
+
+
+                                                                               layer 1
+
+
+
+                                                                                query vector
+
+
+
+
+                                                                               layer 0
+
+
+
+
+                                                                                query vector
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+주요 Vector Store 서비스
+                                                                      인덱스               유사도                      특징
+
+   FAISS                                                   Flat, IVF, HNSW, …     유클리드, dot product        메모리 DB로서 빠른 속도
+
+
+                                                                                                         하이브리드 검색 (키워드 + 시맨틱)
+ OpenSearch                                   HNSW (NMSLIB), HNSW (FAISS)       코사인, 유클리드, dot product
+                                                                                                                지원
+
+
+  Pinecone                                                      자체 알고리즘         코사인, 유클리드, dot product    SaaS 서비스 (미국 클라우드)
+
+
+
+   Milvus                                                  Flat, IVF, HNSW, …   코사인, 유클리드, dot product        시맨틱 검색 전문
+
+
+                                                                                                         하이브리드 검색 (키워드 + 시맨틱)
+  Weaviate                                                              HNSW    코사인, 유클리드, dot product
+                                                                                                                지원
+
+
+       …
+
+   © 2026, Amazon Web Services, Inc. or its aﬃliates. All rights reserved.
+Vector Store 실습
+
+§ day1_lab67_chunk_vector_search.ipynb
+§ day1_lab78_hnsw_visualization.ipynb
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2026, Amazon Web Services, Inc. or its aﬃliates.
+                                          affiliates. All rights reserved.
+

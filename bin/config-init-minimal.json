@@ -1,0 +1,178 @@
+{
+  "prefix": "",
+  "createCMKs": true,
+  "retainOnDelete": false,
+  "advancedMonitoring": false,
+  "privateWebsite": false,
+  "frontend": {
+    "tokenAnimation": "fade-in"
+  },
+  "lambda": {
+    "provisionedConcurrencyIncomingQueryHandlerLambda": 1,
+    "provisionedConcurrencyOutgoingResponseHandlerLambda": 1,
+    "provisionedConcurrencyGraphQLApiHandlerLambda": 1,
+    "provisionedConcurrencyLangchainRequestHandlerLambda": 1,
+    "provisionedConcurrencyGuardrailsLambda": 0,
+    "provisionedConcurrencyBedrockAgentHandlerLambda": 1,
+    "provisionedConcurrencyMultimodalRequestHandlerLambda": 0,
+    "provisionedConcurrencyAgentCoreProxyLambda": 1
+  },
+  "bedrock": {
+    "enabled": true,
+    "region": "us-west-2",
+    "guardrails": {
+      "enabled": false,
+      "identifier": "odgrm8hyut1q",
+      "version": "DRAFT"
+    }
+  },
+  "internalGuardrails": {
+    "enabled": false
+  },
+  "securityAddons": {
+    "enabled": true
+  },
+  "llms": {
+    "enableSagemakerModels": false,
+    "sagemaker": [],
+    "huggingfaceApiSecretArn": ""
+  },
+  "rag": {
+    "enabled": true,
+    "deploySagemakerModels": false,
+    "engines": {
+      "aurora": {
+        "enabled": false
+      },
+      "opensearch": {
+        "enabled": true,
+        "allowFromPublic": true,
+        "serverful": false,
+        "enableStandbyReplicas": false
+      },
+      "kendra": {
+        "enabled": false,
+        "createIndex": false,
+        "external": [],
+        "enterprise": false
+      },
+      "knowledgeBase": {
+        "enabled": false,
+        "external": []
+      },
+      "neo4j": {
+        "enabled": false,
+        "external": []
+      }
+    },
+    "embeddingsModels": [
+      {
+        "provider": "sagemaker",
+        "name": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimensions": 384,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-text-v1",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-text-v2:0",
+        "dimensions": 1024,
+        "default": true
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-image-v1",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "cohere.embed-english-v3",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "cohere.embed-multilingual-v3",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "us.cohere.embed-v4:0",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "global.cohere.embed-v4:0",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-ada-002",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-small",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-large",
+        "dimensions": 3072,
+        "default": false
+      }
+    ],
+    "crossEncoderModels": [
+      {
+        "provider": "sagemaker",
+        "name": "cross-encoder/ms-marco-MiniLM-L12-v2",
+        "default": false
+      },
+      {
+        "provider": "sagemaker",
+        "name": "Dongjin-kr/ko-reranker",
+        "default": true
+      }
+    ]
+  },
+  "sagemakerNotebook": {
+    "enabled": false,
+    "instanceType": "ml.g5.2xlarge",
+    "volumeSize": 50
+  },
+  "aiGateway": {
+    "bifrost": {
+      "enabled": false,
+      "imageTag": "latest",
+      "containerPort": 8080,
+      "cpu": 1024,
+      "memory": 4096,
+      "desiredCount": 1,
+      "allowedCidrs": []
+    }
+  },
+  "agentDeployer": {
+    "enabled": true
+  },
+  "observability": {
+    "claudeCodeTelemetry": {
+      "enabled": false
+    }
+  },
+  "tags": {
+    "Project": "AxOnMastery",
+    "Owner": "AWS ProServe Korea",
+    "Environment": "Production"
+  }
+}

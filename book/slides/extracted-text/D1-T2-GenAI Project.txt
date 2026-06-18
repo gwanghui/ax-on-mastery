@@ -1,0 +1,1274 @@
+AX - 1일차
+
+
+홍인기
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+       학습 영역                                                        일차                              주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+           데이터
+                                                                        2      문서 처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 1 Agenda
+ 교시                        시간                                                     강의 내용                          강의 교재 / 실습 파일
+
+ 1                09:00 - 09:50                             교육 프로그램 소개, 과제 안내, 실습 환경 세팅                D1-T1-교육 과정 준비.pptx
+
+ 2                10:00 - 10:50                             (이론) 생성형 AI 개요 및 애플리케이션 배포                 D1-T1-교육 과정 준비.pptx
+
+                                                            (이론) 가상 고객의 요구사항 및 데이터 셋 소개
+                                                                                                       D1-T2-GenAI Project.pptx
+ 3                11:00 - 12:00                             (실습) 실습환경에서 LLM 사용해보기 - Python, Jupyter,
+                                                                                                       day1_lab34_simple_bank_chatbot.ipynb
+                                                            라이브러리 활용 (LangChain) 익숙해지기
+                  12:00 - 13:00                             점심 시간
+                                                            (실습) 실습환경에서 LLM 사용해보기 - Python, Jupyter,
+ 4                13:00 - 13:50                                                                        day1_lab34_simple_bank_chatbot.ipynb
+                                                            라이브러리 활용 (LangChain) 익숙해지기
+
+ 5                14:00 - 14:50                             (이론) 임베딩 및 벡터 스토어 개요                       D1-T5-임베딩 및 벡터 스토어.pptx
+
+ 6                15:00 - 15:50                             (실습) 벡터 검색 및 시각적 이해 실습                     day1_lab67_chunk_vector_search.ipynb
+
+                                                                                                       day1_lab67_chunk_vector_search.ipynb
+ 7                16:00 - 16:50                             (실습) 벡터 검색 및 시각적 이해 실습
+                                                                                                       day1_lab78_hnsw_visualization.ipynb
+ 8                17:00 - 17:50                             (실습) 벡터 검색 및 시각적 이해 실습                     day1_lab78_hnsw_visualization.ipynb
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                               프롬프트
+
+                                                                                                     Retrieval               요청            생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트         LLM           답변
+
+
+  (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                        -0.02
+
+                                                                                                                임베딩          청킹
+ 데이터                                             벡터 검색                                            인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리          전처리
+                                                                                                        0.95
+
+
+                                                                                                        0.17
+
+ (인제스천
+파이프라인)
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서        원천 문서
+                                                                                                        -0.38
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX on Mastery 아키텍처
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Generative AI 개요
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+
+•   생성형 AI (Generative AI) 소개
+
+•   생성형 AI 프로젝트 활용 기술
+
+•   생성형 AI 프로젝트의 고객 요구사항
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AI 기술의 발달
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                            당시에는 시골에서 상경한
+                                                                            I-성향 아싸에겐 무엇 하나
+                                                                            쉬운 것이 없었습니다.
+
+
+                                                                            버스 토큰 사는 것에서부터
+                                                                            버스를 타고 모르는 곳으로
+                                                                            이동하는 것까지… -> 맨날
+                                                                            지하철만 타고 다님!
+
+
+
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기술의 진보
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+2010-2020: 대규모 심화 학습 (Deep Learning
+                                                                                                                            Large AI
+                            Geoffrey Hinton              Yann LeCun                    Ilya Sutskever      Ashish Vaswani
+                                                                                                                            models
+                              London/UK                  Soisy-sous-                    Gorky/Russia            India
+                                1947 ~               Montmorency/France              (Canadian, Israeli)       1979 ~
+                                                           1960 ~                          1986 ~
+
+
+
+
+  Performance
+                             Yoshua Bengio                  Andrew Ng
+                              Paris/France                     UK
+                               (Canadian)                  (Hong Kong)
+
+                                                                                                                            Small AI
+                                 1964 ~                      1976 ~
+
+
+
+
+                                                                                                                            models
+
+
+                                                                                Amount of data
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                       11
+NLP 알고리즘의 진화
+
+Word2Vec (2013)                                         GloVe (2014)            FastText (2015)   Transformer (2017)    BERT (2018)
+
+
+
+
+   Simple NN                                                 Global Vectors       Word2Vec 의         Attention Is All    Pre-training of
+                                                                                     확장                You Need         Deep Bidirectional
+ 문장에서 다른                                                        행렬을 통한                                                  Transformers for
+ 단어의 컨텍스트                                                       단어 표현             각 단어는 하위                                 Language
+   윈도우을                                                                            단어 (Sub-                              Understanding
+ 기반으로 단어를                                                                         word)의 집합
+    예측                                                                              으로 처리
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                         12
+NLP 알고리즘의 진화
+
+Word2Vec (2013)                                         GloVe (2014)            FastText (2015)   Transformer (2017)    BERT (2018)
+
+
+
+
+   Simple NN                                                 Global Vectors       Word2Vec 의         Attention Is All   언어 이해를 위하여
+                                                                                     확장                You Need         사전 학습된 심층
+ 문장에서 다른                                                        행렬을 통한                                                  양방향 트랜스포머
+ 단어의 컨텍스트                                                       단어 표현             각 단어는 하위
+   윈도우을                                                                            단어 (Sub-
+ 기반으로 단어를                                                                         word)의 집합
+    예측                                                                              으로 처리
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                      13
+생성형 AI 소개
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+질문: 생성형 AI란 무엇인가요?
+• 방대한 양의 데이터를 기반으로 하는 사전 훈련된 초대형
+  모델이며 일반적으로 파운데이션 모델(FM)이라고 함
+• 대화, 스토리, 이미지, 동영상, 음악 등 새로운 콘텐츠와
+  아이디어 생성 가능
+
+
+                                                                            BLOOM
+
+
+
+                                                                                    18
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파운데이션 모델을 기반으로
+구동되는 생성형 AI
+
+방대한 양의 비정형 데이터에 대한 사전 훈련
+
+
+
+복잡한 개념을 훈련할 수 있는 많은 파라미터 포함
+
+
+
+다양한 상황에 적용 가능
+
+
+각 분야별 작업에 데이터를 사용하여 FM 사용자
+지정
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기존 기계 학습(ML) 모델과 파운데이션 모델의 차이점
+
+
+                                                                               작업                                  작업
+  레이블 있는
+   데이터
+                                          ML 모델                               텍스트 생성                              텍스트 생성
+
+  레이블 있는
+   데이터
+                                          ML 모델                                요약                                  요약
+
+                                                                                       레이블
+  레이블 있는                                                                                             파운데이션
+   데이터
+                                          ML 모델                               정보 추출     없는                        정보 추출
+                                                                                                       모델
+                                                                                       데이터
+  레이블 있는
+   데이터
+                                          ML 모델                                Q&A                                 Q&A
+
+  레이블 있는
+   데이터
+                                          ML 모델                                챗봇                                  챗봇
+
+
+                        훈련                                       배포                          사전 훈련           조정
+
+
+
+
+                                                                                                                           20
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파운데이션 모델 유형
+
+                     입력                                                                   FM                      출력
+
+
+ '걷기가 심장 건강에 미치는 영향에
+                                                                                      텍스트-텍스트 변환            '건강한 심장을 유지하려면
+                                                                                 자연어 프롬프트를 사용하여 텍스트 생성      하루 1만보를 걷는 것이 가장
+       대한 기사 요약'
+                                                                                                                 좋습니다.'
+
+
+                                                                                      텍스트-임베딩 변환             '손 세정제 리필 손 세정제
+                                                                                     텍스트의 수치 표현 생성          디스펜서 손 세정제 항균성'에
+                 '손 세정제'
+                                                                                                                 대한 수치 표현
+
+
+
+
+                                                                                         멀티모달
+   '화성에서 말을 타는 우주                                                              자연어 프롬프트를 사용하여 이미지 생성 및 편집
+      비행사의 사진'
+
+
+
+
+                                                                                                                               21
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI로 비즈니스 가치 창출
+
+
+
+
+    새로운 경험                                                                    생산성                  인사이트              창의성
+ 고객 및 직원과 상호                                                       모든 사업 분야(LOB)의                모든 기업 정보에서      대화, 스토리, 이미지,
+ 작용할 수 있는 새롭고                                                       생산성을 획기적으로                 인사이트와 명확한 답변을     동영상, 음악 등 새로운
+ 혁신적이며 매력적인                                                        개선합니다. 예를 들어,               추출하여 더 빠르고 더 나은   콘텐츠와 아이디어를
+  방법을 구축합니다.                                                      cursor AI, GitHub Copilot,    결정을 내릴 수 있습니다.    만들 수 있습니다.
+                                                                     Amazon Q, 와 같은
+                                                                   도구들은 개발 생산성을
+                                                                   비약적으로 높여줍니다.
+
+
+                                                                                                                             22
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+다양한 사례에 사용 가능함
+
+챗봇 및 가상 비서                                                                       대화형 검색       문서 처리      웹 페이지를 위한 이미지 생성
+
+
+ 상담원 지원                                                                          콘텐츠 현지화      콘텐츠 조정         비디오 향상
+
+
+ 고객 센터 분석                                                           텍스트, 이미지, 비디오 생성         합성 데이터 생성        음악 창작
+
+
+     개인화                                                                         텍스트 요약      유지 보수 지원        이미지 향상
+
+
+                                                                                  코드 생성      이상 징후 감지      애니메이션 만들기
+
+
+
+
+고객 경험 향상                                                               직원 생산성 향상           비즈니스 운영 개선         창의성
+
+
+     © 2023, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+임베딩 유사도 (Embedding Similarities)
+
+
+  Amazon EKS Announces 99.9% Service Level Agreement
+                                                                                0.80458…
+
+
+                                                                               Amazon
+                                                                                0.77505…
+
+
+Deforestation of the Amazon rainforest in Brazil has surged…
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                           24
+Attention is all you need!
+
+• 최근 대규모 언어 모델의 폭발적인 성장을
+ 촉발한 논문 (2017년 발표)
+ § https://arxiv.org/abs/1706.03762
+• “필요한 것은 주의 집중(Attention is All You
+  Need)”
+• Google Brain 팀이 주축
+ § Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob
+  Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz
+  Kaiser, Illia Polosukhin
+• 이 논문은 “순환과 컨볼루션을 완전히
+ 배제하고 오로지 주의 집중 (어텐션)
+ 메커니즘에만 기반을 둔 새롭고 단순한 신경망
+ 아키텍처”로 트랜스포머를 소개
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+어텐션 메커니즘
+                                                              u         ft
+        y                                      le     rve d co
+                                            og              r          mp
+                                                   so v ir                   ut
+                                         Go
+                                                           tu                   in g
+                                                cro           a li
+                                                                   za
+                                              Mi    c lo              t io
+                                                                           n
+                                                                          Amazon EKS Announces 99.9% Service Level Agreement
+                                                        se
+                                                                                       Amazon?          il
+                                                                                                       az   es
+                                                                                                              t      it y
+                                                                                                      Br   or     ers
+                                                                                                         nf     d iv
+                                                          Deforestation of the Amazon rainforest       rai    b io
+                                                                  in Brazil has surged…
+
+
+
+
+                                                                                                                               x
+
+
+ 우리는 선형 변환 (텐서)을 사용하여 특정 단어가 가지는 임베딩 벡터를
+   문장 내에서의 Semantic을 반영하도록 변환해 줄 수 있습니다.
+       이것을 Attention Mechanism이라고 부릅니다.
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                                                         26
+                                                                                                                                   https://github.com/jessevig/bertviz
+멀티헤드 어텐션
+
+                                                                                                                 컨텍스트를 포함한 임베딩
+
+
+
+
+                                                                              Score: 1   Score: 0.1
+                                                                                                                      Score: 4
+
+
+
+
+                                                                                         Amazon EKS Announces 99.9% Service Level Agreement
+
+                                                                                         Deforestation of the Amazon rainforest in Brazil has surged…
+
+ Scores                          Transformations
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                                27
+생성형 AI는?
+Transforme 모델
+
+
+
+                                                                                                                    최종 출력
+                                                                                                              입력 시퀀스에 대해 각
+                                                                                                               토큰의 다음 토큰에
+                                                                                                                대한 확률 분포
+
+                                                                                                                  Softmax 변환
+
+
+
+
+                                                                                                                  로짓값 (Logit)
+                                                                                                             [seq_length, vocab_size]
+
+
+                                                                                                                    선형 변환
+                                                                                                              [d_model, vocab_size]
+
+                                                                                    디코더의 아웃풋
+                                                                                 [seq_length, d_model]   X
+
+
+                                                                                                                                        28
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI는?                                                                                                                                    최종 출력
+                                                                                                                                      입력 시퀀스에 대해 각
+                                                                                                                                     토큰의 다음 토큰에 대한
+                                                                                                                                          확률 분포
+
+
+
+                                                                                                                                         Softmax 변환
+
+
+
+
+                                                                                                                                         로짓값 (Logit)
+                                                                                                                                    [seq_length, vocab_size]
+
+                                                                                                                                           선형 변환
+                                                                                                                                     [d_model, vocab_size]
+                                                                                                            디코더의 아웃풋            X
+                                                                                                        [seq_length, d_model]
+
+
+
+                                                                                                                                                               입력 시퀀스를 두루
+                                                                                                                                                               살펴 다음 단어를
+                                                                                                                                                               확률적으로 예측하는
+                                                                                                                                                               메커니즘
+
+
+
+
+                                                  "AI는 확률적 앵무새" - Emily M. Bender, et al.
+                                                  이미지 출처: https://www.linkedin.com/pulse/stochastic-parrots-florian-pestoni/
+
+
+
+
+                                                                                                                                                                            29
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AI, 머신러닝, 딥러닝, 생성형 AI
+                               Artificial intelligence (AI)
+                               컴퓨터가 논리, if-then 문장, 그리고 머신 러닝을 사용하여 인간의 지능을 모방할
+                               수 있게 하는 모든 기술
+
+
+
+                                              Machine learning (ML)
+                                              데이터에서 패턴을 검색하여 자동으로 논리 모델을 구축하는 AI의 하위 집합
+
+
+                                                                    Deep learning (DL)
+                                                                    음성 및 이미지 인식과 같은 작업을 수행하는 깊은 다층 신경망으로
+                                                                    구성된 ML의 하위 집합
+
+
+
+                                                                             Generative AI
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI의 특징
+
+
+   실제 작업에 사용할 수 있을                                                            수천억 개의 매개변수를 가진      최소한의 미세 조정으로 특정
+  만큼 인간이 생성한 콘텐츠와                                                             대규모 데이터 세트에서 사전      도메인에 맞게 작업을 사용자
+  유사한 원본 콘텐츠를 만들 수                                                            훈련된 기초 모델에 의해 동작           정의
+        있는 AI
+
+
+
+
+                                                                              텍스트 요약, 질의응답, 디지털
+                                                                              아트 생성, 코드 생성 등 다양한
+                                                                                사용 사례에 적용 가능
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+일반 AI와 생성형 AI의 차이점
+  MACHINE                                              SIMPLE                  SIMPLE
+  LEARNING                                                  INPUTS              OUTPUTS
+
+
+
+
+    DEEP                                            COMPLEX                    SIMPLE
+  LEARNING
+                                                             INPUTS             OUTPUTS
+
+
+
+
+ FOUNDATION                                          COMPLEX                   COMPLEX
+   MODELS
+                                                              INPUTS            OUTPUTS
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI가 잘 할 수 있는 영역 (현재로서는)
+                                                                             유스케이스 예시
+           요약
+                                                                             • 문서에서 인사이트 추출하기
+
+           컨텐츠 생성 (텍스, 이미지,                                                  • 제품 설명 작성하기
+           오디오, 비디오)                                                         • 마케팅 문구 초안 생성하기
+                                                                             • 채용 공고 작성하기
+           언어 번역
+                                                                             • 회의 내용 요약하기
+                                                                             • 제품 설명으로부터 광고 만들기
+           교정/의역
+                                                                             • 복잡한 데이터를 쉬운 영어로 설명하기
+                                                                             • 문서, 이메일 또는 디자인을 쉽게 작성하기
+           분류
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                             HOW GEN AI WORKS
+
+
+현재 한계점
+           Explainability of the model and results
+
+           Hallucinations and Biases
+
+           Data Staleness/update and IP infringements
+
+           Not good at complex math and reasoning (yet)
+
+            Not good at large scale code translation (yet)
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 핵심 용어들
+Vector                                                                          Embeddings                Parameters
+다른 단어들과의 의미와 의미론적 관계                                                            텍스트 조각에 속하는 벡터들의 집합.      모델의 메모리로, 파라미터의 수가 많
+를 보존하는 텍스트의 수치적 표현                                                              임베딩 모델은 텍스트를 벡터로 변환하      을수록 더 좋은 성능을 보임
+                                                                                고, 이는 벡터 DB에 저장됨.         i.e. Llama 3 - 8B, Llama 3.1 405B
+Prompt Engineering                                                              RAG
+                                                                                                          Agentic System
+텍스트 지시사항을 제공하여 정확도를                                                             검색 증강 생성(RAG), 내부 회사 문서
+                                                                                                          LLM의 추론 능력을 사용하여 프로세스
+향상시킴                                                                            를 사용하여 답변을 찾음
+                                                                                                          /작업을 자동화함
+
+Pre-Training                                                                    Re-Training               Fine Tuning
+기초 모델을 처음부터 새로 만들 때                                                             FM 모델과 레이블이 없는 회사 데이터     FM 모델과 레이블이 있는 회사
+                                                                                를 사용하여 모델에 해당 데이터에 대      데이터를 사용하여 모델에 해당
+
+                                                                                해 학습시켜 관련 질문에 답변할 수       데이터에 대해 학습시켜 관련 질문에
+
+                                                                                있게 함. 답변의 정확도를 높임         답변할 수 있게 함. 답변의 정확도를
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                          높임
+원하는 결과물에 따라 모델 선택
+                Text input                                                        Foundation model                            Output
+
+
+
+        “Summarize this article                                                                              [Text] “This article talks about ….”
+                                                                                  Text generation model
+              …….”
+
+
+ “a photo of an astronaut riding a                                                Image generation model
+         horse on mars”
+
+                                                                                                                  [Video]      [Audio]     [Code]
+ “A young couple walking in rain.”                                                Video
+  “Children singing nature songs”                                                 Audio   generation model
+“Write Python code to sort array …”                                               Code
+
+
+
+“This is the insurance policy for life,
+       clause number 1 is ….”                                                       Embeddings model              [Vectors]       0.11,-2.33,4.75
+
+
+
+                                                                                                                                                    37
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Transformer
+
+
+
+
+https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/
+
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+트랜스포머 (Transformer)
+
+Attention Is All You Need
+Attention is All You Need는 2017년 Google의 연구진이 발표한
+획기적인 논문으로, 현대 인공지능의 기반이 된 Transformer
+아키텍처를 소개했다. 이 논문은 2024년 기준으로 8만 회 이상
+인용되었으며, 현재 대규모 언어 모델(LLM)의 근간이 되는
+아키텍처를 제시했습니다.
+
+이 논문은 당초 기계 번역을 개선하는 데 초점을 맞추었지만,
+연구진은 질문 답변이나 현재 멀티모달 생성형 AI로 알려진 작업에
+대한 기술의 잠재력을 예견했다. Transformer 아키텍처는 이후 BERT,
+GPT 등 현대 AI의 기반이 되는 모델들의 근간이 되었습니다.
+https://arxiv.org/abs/1706.03762
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+트랜스포머 (Transformer)
+
+트랜스포머의 구조
+인코더와 디코더로 나눠지며, 서로 다른 목적으로
+특화되었습니다. 간략하게는 인코더는 자연어 이해 (Natural
+Language Understanding), 디코더는 자연어 생성 (Natural
+Language Generation)에 초점이 맞춰져 있습니다.
+트랜스포머의 인코더와 디코더 내부에는 ‘셀프 어텐션’이라는
+메커니즘이 존재하며 이것이 트랜스포머의 뛰어난 언어
+성능의 비결입니다.
+
+
+
+
+https://arxiv.org/abs/1706.03762
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+트랜스포머 (Transformer)
+
+트랜스포머의 다양한 모델 분화
+트랜스포머로부터 BERT, GPT, BART, T5가 파생. 초기 트랜스포머는
+인코더-디코더로 구성되며, 아래와 같은 총 세 가지 분류로 나뉘게
+됩니다.
+
+•       인코더 Only: BERT
+
+•       디코더 Only: GPT
+
+•       인코더-디코더 아키텍처 유지: BART, T5
+
+
+
+    https://arxiv.org/abs/1706.03762
+
+
+              © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+트랜스포머 (Transformer)
+
+셀프 어텐션 (Self-Attention)
+'그 동물은 길을 건너지 않았다. 왜냐하면 그것은 너무 피곤하였기
+때문이다.‘ 여기서 그것 (it)에 해당하는 것은 과연 길 (street)일까,
+동물 (animal)일까? 주어진 입력에서 각 단어와 모든 단어와의 연관
+관계를 파악한다.
+
+
+
+트랜스포머 구조 설명 도구
+https://poloclub.github.io/transformer-explainer/
+
+ https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/
+
+
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+GPT
+
+GPT(Generative Pre-trained Transformer)
+GPT는 트랜스포머의 디코더를 기반으로 만들어진 모델로
+이전 단어들로부터 다음 단어를 예측하는 언어 모델.
+                                                                                                   점심을             먹으러        갑니다   친구와
+시퀀스의 다음 단어를 예측하는 자기지도 학습 목표로 사전
+훈련, 이를 통해 자연어의 구조를 깊이 이해하고 다양한 NLP
+작업에 활용
+                                                                                                                GPT(Decoder
+                                                                                                                )
+                              1억1,700만
+                                 개
+
+
+
+                                                                                                  나는              나는          나는    나는
+                                                                                                                  점심을         점심을   점심을
+                                                                                                                              먹으러   먹으러
+                                                                                                                                    갑니다
+
+                                                                                https://zdnet.co.kr/view/?no=20230314155418
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 2025
+
+Gartner의 2025년 Top Strategic Technology Trends
+1. Agentic AI (에이전틱 AI)
+•   사용자가 정의한 목표를 달성하기 위해 자율적으로 계획하고 행동하는 AI 시스템
+•   2028년까지 일상적인 업무 결정의 최소 15%가 에이전틱 AI를 통해 자율적으로 이루어질 것으로 예측
+•   2025년 최고 기술 트렌드로 선정했으며, 생산성 향상에 큰 잠재력 보유
+
+2. AI 거버넌스 플랫폼(AI Governance Platforms)
+•   조직이 AI 시스템의 법적, 윤리적, 운영적 성능을 관리할 수 있게 해주는 기술 솔루션
+
+3. 허위정보 보안(Disinformation Security)
+•   AI로 생성된 가짜 뉴스, 딥페이크, 피싱 등 허위정보에 대응하기 위한 보안 기술
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   https://www.gartner.com/en/articles/top-technology-trends-2025
+생성형 AI 트렌트
+
+멀티모달 AI의 확산                                                                        에이전틱 AI(Agentic AI)의 부상
+•   GPT-4o: OpenAI의 멀티모달 플래그십 모델로 텍스트, • KPMG의 "AI 분기별 설문조사"에 따르면 기업의
+    이미지, 오디오 처리 기능과 128K 토큰 컨텍스트                                                       51%가 AI 에이전트 사용을 탐색 중이지만, 실제
+    윈도우 제공                                                                             배포는 12%에 불과
+
+•   o3: OpenAI의 최신 모델로 분석적 사고, 문제 해결 및                                             •   BCG의 글로벌 설문조사에서는 응답자의 67%가 "AI
+    복잡한 추론 작업에 최적화                                                                     변환의 일환으로 자율 에이전트를 고려하고 있다"
+
+•   Claude 3.7 Sonnet: Anthropic의 최신 모델로 확장된                                       •   2025년에는 현재 GenAI를 사용하는 기업의 약
+    사고 능력                                                                              25%가 AI 에이전트를 배포할 것으로 예상
+
+•   Gemini 2.0: Google의 멀티모달 모델로 텍스트, 코드,
+    오디오, 이미지, 비디오를 처리
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 프로젝트 활용 기술
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+구현 전략과 그에 따른 장단점
+                                                                                                                       5
+                                                                                                        4
+                                                                                      3                             Re-training
+                                                                                                   Fine-tuning
+                                                                                                                 모델에 다른 데이터셋을
+                                                                                Agentic Systems                   제공하거나 처음부터
+                                                                                                  모델에 회사 또는
+                                                                                                  도메인별 데이터나       모델을 구축하는 과정
+                                                                        2       LLM을 사용하여
+                                                                                작업을 이해하고,           지시 예시를
+                                                                                정보를 수집하며,          제공하는 과정
+                                                  Retrieval Augmented
+                                                   Generation (RAG)              최적의 경로를
+                                                                                결정하고 행동을
+         1                                       지정된 데이터 집합을                    실행하는 시스템
+                                                기반으로 환각 현상 없이
+    Prompt                                      정확한 응답을 생성하는
+  engineering                                     텍스트 생성 방식                                                      정확도와 복잡도
+                                                                                                                   같이 상승
+맥락 지시사항, 예시 및
+  출력 지표 사용
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+검색 증강 생성 (RAG) – “나의 문서로 얘기하기”
+                                                                                                                                     1 문서들을 임베딩 모델을 사용하여
+                                                                                                                                      벡터로 변환한 후 벡터 DB에
+                                                                                        Text Model            Embeddings model
+                                                                                                                                      저장합니다.
+
+                                                                                                         4                           2 사용자가 질의 프롬프트를
+                                                                                                                                      입력합니다.
+                                                                                          6 7                  1                     3 질문이 백엔드로 전송됩니다.
+
+                                                                3                                                                    4 사용자 질의를 임베딩 모델을 통해
+                          2                                                      8                   5                                벡터로 변환합니다.
+
+                                                UI                                       Compute                                     5 질문에 대한 답변과 근접한 문서를
+End users                                                                                                 Vector         Storage
+                                                                                                         Database      (documents)    검색합니다.
+
+                                                                                                                                     6 해당 문서들이 프롬프트와 함께
+                                                                                                                                      모델로 전송됩니다.
+
+                                                                                                                                     7 모델이 답변을 생성합니다.
+
+                                                                                                                                     8 생성된 답변이 사용자로 전송됩니다.
+
+            © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG vs Agent
+실시간 정보를 요구하는 사용 사례에서 RAG는 한계를 가짐
+
+
+
+
+  RAG                                                                            Agent
+외부 데이터베이스에 액세스하여 관련 정보를                                                        언어 모델을 사용하여 수행할 일련의 작업을
+가져온 다음, 생성 모델에서 이를 사용하여                                                        선택하고, 실제로 API 호출 등 작업을 수행하여
+출력을 생성                                                                         출력 답변 생성
+
+업로드한 문서까지의 정보만 참조 가능                                                           LLM의 추론을 위해 실시간 정보를 요구하는
+                                                                               사용 사례에서 활용
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+ReAct (Reasoning + Acting)
+Agent는 ReAct 기법을 기반으로 구현됨
+                                                                                                            질문 (Question)
+                                                                                                            사용자가 요청한 작업이나 해결해야 할
+                                                                                                            문제를 의미합니다.
+
+
+                                                                                                            사고 (Thought)
+                                                                                                            문제를 해결하기 위해 취해야 할 행동을 식별하고,
+                                                                                                            행동 계획의 생성/유지/조정 방법을 LLM에
+                                                                                                            제시합니다.
+
+
+                                                                                                            행동 (Action)
+                                                                                                            사전 허용한 범위의 API 등 외부 환경 (e.g.
+                                                                                                            검색 엔진, 위키피디아) 과 모델의 실시간
+                                                                                                            상호 작용이 이루어집니다.
+
+
+                                                                                                            관찰 (Observation)
+                                                                                                            LLM이 어떠한 사고 과정을 거치며 행동을
+                                                                                                            수행하였는지 결과를 출력합니다.
+                                                                     https://arxiv.org/pdf/2210.03629.pdf
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Fine-tuning (Task specific)
+                                                                                             Prompt
+                                                                                              (Inputs)
+
+             1                                                                                   4         1 수십/수백 개의 지시사항이나
+                                                                                                             예시들이 저장됩니다
+
+                                                                                   3                       2 지시사항들이 API를 통해 기본
+  Tens/hundreds of                                                                                           모델로 전송됩니다
+example input/outputs                                     2
+                                                                                                           3 기본 모델이 이러한 지시사항들로
+                                                                                                             미세 조정됩니다 (수분, 수시간, 수일
+                                                                                           Fine-tuned FM     소요)
+
+       Storage                                                                Base Model                   4 새롭게 미세 조정된 모델을 고객이
+                                                                                                             추론을 시작할 수 있게 됩니다
+
+
+
+                                                                                           Completion
+                                                                                             (Outputs)
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고급 파인튜닝 (PEFT) 및 재학습 (Domain Adaptation)
+
+                                                                                                                     Prompt
+                                                                                                                      (Inputs)
+
+
+                                                                                            Re-training
+                                                                                           Highest accuracy
+   Pre-trained FM
+
+
+
+
+ Thousands of example                                                                                              Fine-tuned FM
+    input/outputs
+   (unlabeled data)
+
+
+                                                                                     Parameter-efficient fine
+  Tens of thousands                                                               tuning (PEFT, LoRa, QLoRa etc)   Completion
+example input/outputs                                                                   Medium/good accuracy         (Outputs)
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 프로젝트의 도전 과제
+기존 시스템 개발 경험과 다른 난점들이 존재하며, 이것을 한 번에 해결하는 솔루션 (Silver
+Bullet)은 없음
+
+            준비의 문제                                                                 개발의 문제                        운영의 문제
+
+
+
+
+  • 생성형 AI 활용이 효과적일 수 있는                                                      • 다양한 데이터 종류의 처리            • Trace & Observability 확보
+    현실성 있는 문제 발굴                                                              • 도메인 지식에 맞는 서비스 구현         • 성능/비용 지속관리
+  • AI와 연결될 기존 시스템, 데이터,                                                      • 다양한 Flow, 예외 처리           • 도메인, 멀티 모달 확장/ 신규버전 적용
+    업무 프로세스 명확화
+                                                                              • 반복 실험, 평가가 가능한 플랫폼 확보     • 지속적 품질 향상이 가능한 선순환 구조
+  • 최신성이 보장된 데이터 확보와
+                                                                              • Governance, Security 적용   • 의사결정권자와 실무자의 훈련
+    전처리 파이프라인
+                                                                                                                                       54
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+예시) Chatbot : Service Map
+ 어플리케이션                                                                        랭킹모델 기반 검색                       Indexing Pipeline
+
+
+
+
+  사용자                                                                챗봇           랭킹모델 기반 리랭킹 (Re-ranking)                검색
+
+
+                                                                                                        권한관리,
+                                                                                                          설정
+
+
+  시스템                                                      관리자 페이지                     접근 권한 관리,
+  운영자                                                                                  챗봇 서비스 설정
+
+
+ 모니터링                                            평가 파이프라인
+
+
+
+
+        시스템                                                             챗봇
+       모니터링                                                             평가       문서                 문서                문서 색인용
+                                                                                운영자              생성/수정/삭제              피쳐 추출
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                                                                    55
+주요 역할 및 필요 기술
+ Advance Analytics Team                                  Data Science Team                        Platform Team                                 Business
+       Data Lake                                      Experimentation & MLOps             Secure Cloud/Data/ML Platform            Viz Dashboards, ML Adoption, & ROI
+
+
+
+
+    Data Engineer                                               Data Scientist               MLOps Engineer/Admin                         Product Owners
+   데이터 준비 및 수집을                                          비즈니스 문제 해결을 위한                   CI/CD, 사용자/서비스 역할, 모델 사용,               비즈니스 문제 정의, 비즈니스 KPI 설정 및
+   위한 ETL 파이프라인                                           최적의 ML 모델 생성                        테스트 및 배포 방법론 표준화                          비즈니스 의사결정
+        구축
+
+
+
+
+     Data Owners                                                 ML Engineer                   Security & Architects                   Business Stakeholder
+  데이터 공유 관리 및 접근                                                DS와 협력하여 ML                   데이터, 사용자, 서비스 접근을
+                                                                                                                                        예산 승인 및 주요 의사결정
+      권한 제공                                                       프로덕션화                       평가하여 정책 및 인프라 구축
+
+
+       Labeler Team                                   Data Science Team Extension             Application Developer Team                     End-Users
+ Data Preparation at Scale                                Context Adaptation             Integrate GenAI models in applications    Consume Generative AI applications
+
+
+
+
+ Data Labelers/Editors                                            Fine Tuners          Generative AI Developers, AppDev, &               Generative AI Users
+전용 웹사이트를 사용하여 데이터                                         해당 기초 모델 선택, 모델                  Prompt Engineers/Testers               AI 솔루션을 블랙박스로 사용, 데이터 공유 및
+ 레이크와 상호작용하면서 기초                                          평가 및 배포 방법/인프라                프롬프트 입력 설계, 프롬프트 입력/출력 예시                          출력 품질 평가
+모델을 위한 수십억 개의 데이터와                                              설계                      생성, 엔지니어링된 프롬프트 테스트, GenAI
+미세 조정을 위한 수백 개의 데이터                                                                        애플리케이션 및 프런트엔드 개발
+     라벨링 또는 편집
+           © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+책임있는 AI
+                                                                              Privacy &
+ Controllability                                                                              Safety          Fairness
+                                                                              Security
+   AI 시스템 동작을                                                      데이터와 모델의 적절한              유해한 시스템        다양한 이해관계자
+ 모니터링하고 조정하는                                                              획득, 사용 및 보호       출력과 오용 방지      그룹에 대한 영향 고려
+      메커니즘 보유
+
+
+
+
+  Veracity &
+                                                                     Explainability        Transparency     Governance
+  Robustness
+ 예상치 못한 입력이나                                                                  시스템 출력의       이해관계자들이 AI     공급업체와 배포자를
+                                                                                           시스템과의 상호작용에
+ 적대적 입력에도 정확한                                                                 이해와 평가      대해 정보에 근거한 선택을   포함한 AI 공급망에 모범
+   시스템 출력 달성                                                                                할 수 있도록 지원         사례 통합
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OWASP Top 10 for Large Language Models
+
+  LLM01                                                    LLM02                              LLM03                         LLM04                         LLM05
+
+
+ 프롬프트 인젝션                                              민감정보유출                              공급망                           데이터 및 모델 오염                  부적절한 출력 처리
+                                                        민감 정보는 LLM과 애플리케이션                  LLM 공급망은 다양한 취약점이            데이터 오염은 사전 학습, 미세 조정          부적절한 출력 처리는 대규모 언어
+프롬프트 인젝션 취약점은 이용자                                                                           존재하며, 이는 학습 데이터, 모델          또는 임베딩 데이터가 조작되어              모델이 생성한 출력을 다른 구성
+                                                        컨텍스트 모두에 영향을 미칠 수
+프롬프트가 의도하지않은 방식으로                                       있습니다. 여기에는                          및 배포 플랫폼의 무결성에 영향을           취약점, 백도어 또는 편향성이              요소와 시스템에 전달하기 전에
+LLM의 동작 또는 출력을 변경할 때                                    개인식별정보,재무 정보, 건강                    미칠 수 있습니다. 이러한 위험은           발생하는 경우를 말합니다. 이러한            충분한 검증, 정제 및 처리가
+발생합니다. 이러한 입력은 사람이                                      기록, 기밀비즈니스 데이터, 보안                  편향된 출력, 보안 침해 또는             조작은 모델의 보안, 성능 또는             이루어지지 않는 것을 특별히
+인지하지 못하더라도 모델에                                          자격 증명 및 법률 문서가                      시스템 장애를 초래할 수 있습니다.          윤리적 행동을 손상시켜 유해한              지칭합니다. LLM이 생성한 콘텐츠는
+영향을 미칠 수 있으므로 프롬프트                                      포함됩니다. 독점 모델에는                      기존의 소프트웨어 취약점은 코드            출력이나 기능 저하를 초래할 수             프롬프트 입력에 의해 제어될 수 있기
+                                                        고유한교육방법과 소스코드가 있을                   결함이나 종속성 같은 문제에              있습니다. 일반적인 위험에는 모델            때문에, 이러한 동작은 이용자에게
+인젝션은 모델에서 콘텐츠를
+                                                        수 있으며, 폐쇄형 모델이나 기반                  초점을 맞추지만, ML에서는 사전           성능 저하, 편향되거나 유해한 콘텐츠          추가 기능에 대한 간접적인 접근을
+파싱하는 한 사람이 볼 수 있거나                                                                                                                                     제공하는 것과 유사합니다. (XSS,
+                                                        모델의 경우 더 민감하다고 간주될                  학습된 타사 모델과 데이터에도             생성, 그리고 다운스트림 시스템의
+읽을 수 있어야 할 필요는 없습니다.                                                                                                     악용이 포함됩니다.                    CSRF)
+                                                        수                                   위험이 확대됩니다.
+                                                        있습니다.
+
+
+  LLM06                                                     LLM07                             LLM08                         LLM09                         LLM10
+
+
+ 과도한 위임                                                시스템 프롬프트 유출                         벡터 및 임베딩 취약점                  허위 정보                         무제한 소비
+ LLM 기반 시스템은 종종                                          LLM에서 시스템 프롬프트 유출                                               LLM에서 발생하는 허위 정보는             무제한 소비는 LLM 애플리케이션이
+                                                         취약점은 시스템 프롬프트나 지침이                 벡터 및 임베딩 취약점은 LLM과
+ 개발자로부터 일정 수준의                                                                                                           이러한 모델을 활용하는                  이용자의 과도하고 통제되지 않은
+                                                         모델의 행동을 유도하는 데                     RAG를 활용하는 시스템에서 중요한
+                                                                                                                         애플리케이션의 핵심적인 보안               추론을 허용할 때 발생하며, 이는
+ 자율성을 부여받습니다. 즉, 확장                                                                         보안 위험을 초래할 수 있습니다.
+                                                         사용되지만, 의도치 않게 민감 정보를                                            취약점 중 하나입니다.                  서비스거부, 경제적 손실, 모델 도용,
+ 기능(일부벤더에 따라 도구, 스킬                                      포함할 수 있는 위험을 의미합니다.                벡터와 임베딩이 생성, 저장 또는
+                                                                                                                         허위 정보는 LLM이 신뢰할 수 있는          서비스 성능 저하 등의 위험을 초래할
+ 또는 플러그인이라고도 함)을                                         시스템 프롬프트는 애플리케이션의                  검색되는 방식의 취약점은 악의적인           것처럼 보이지만 실제로는                 수 있습니다. 특히, 클라우드
+ 통해 함수 호출이나 다른                                           요구 사항에 맞게 모델의 출력을                  공격(의도적 또는 비의도적)에 의해
+                                                                                                                         잘못되거나 오해를 유발하는 정보를            환경에서 LLM의 높은 연산 요구량은
+ 시스템과의                                                   유도하기 위해 설계되었지만, 그 안에               악용될 수 있으며, 이를 통해 유해한
+                                                                                                                         생성할 때 발생합니다. 이러한              리소스 악용 및 무단 사용의 표적이
+                                                                                            콘텐츠를 인젝션하거나, 모델 출력을
+ 인터페이스를 수행하여                                             비밀 정보가 포함될 수 있습니다.                                              취약점은 보안 침해, 평판 손상, 법적         되기 쉬우며, 이러한 취약점이
+                                                         이러한 정보가 발견되면 다른 공격을                조작하거나, 민감 정보에 접근 할
+ 프롬프트에 대한 응답으로 특정                                                                                                        책임과 같은 심각한 문제를 초래할 수          공격자에게 악용될 경우 심각한 보안
+                                                         수행하는 데 이용될 수있습니다.                  위험이 있습니다.                    있습니다.
+ 작업을 수행할 수 있습니다.                                                                                                                                       문제가 발생할 수 있습니다.
+
+
+                                                                                      Source: https://owasp.org/www-chapter-seoul/assets/files/TopTenForLLM-ko_KR.pdf          58
+          © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 프로젝트의 고객 요구사항
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+1. 생성형 AI 모델
+
+•   학습 데이터/모델의 거버넌스 관점의 검증, 평가 방안 à 인프라 구성 및 RAG 생성 모듈 최적화
+
+•   모델의 부적절한 요청 거절, 부적절한 답변 가능성 차단 à 가드레일
+
+•   멀티 모델 활용 환경 구축 à 다양한 실험이 가능한 플레이그라운드
+
+•   RAG 툴 체인 à Agent 설계 및 구현
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+2. Data 관리
+
+•   데이터 수집 Pipeline 구성 : 수집, 저장, 가공, 활용 à 문서 업로드, 적재, 저장, 청킹, 인덱싱, 벡터화
+
+•   정형데이터, 비정형데이터 등 수집 à 데이터 유형별 파서 (오픈소스 및 상용 솔루션)
+
+•   RAG 저장을 위한 텍스트 데이터 정제 à 문저 전처리, 벡터 저장소 형태소 분석기
+
+•   보안, 컨텐츠 필터링 기능 à 가드레일, 결정적 (Deterministic) 권한 통제
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+2. Data 관리 à 문서 전처리, 고급 데이터 처리
+
+•   데이터 수집 : 다양한 출처의 데이터, 문서, Web 검색 등
+
+•   문서 Parser : PDF, MS Office 등 변환할 수 있는 Parser 기능
+
+•   문서 OCR 기능
+
+•   Chunking 기능 및 알고리즘 관리
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+3. 검색 기능 à RAG 검색 모듈 구현
+
+•   RAG를 위한 인덱싱 및 검색 기능 à 벡터 저장소
+
+•   문서 인덱싱 및 벡터화 시 고려 사항 : 청킹 전략, 임베딩 모델
+
+•   시멘틱 검색, 키워드 검색, 하이브리드 검색
+
+•   검색 최적화 à Re-ranker (Cross Encoder) 모델
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+4. Model 관리 à RAG 성능 개선
+
+•   멀티 모델 활용/저장, 모델 학습, 파인튜닝, 모델 검증/배포
+
+•   모델 종류 : LLM, Embedding, Cross-Encoder, Classifier 등
+
+•   모델 학습 : PEFT, RLHF, 인코더 모델
+
+•   모델 서빙 : 모델 컨테이너 및 엔드포인트 구성, Playground 연동
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+5. 평가 및 성능 개선
+
+•   RAGAS 등을 통한 평가 기능 à RAG 생성 모듈 최적화
+
+•   안전성 평가 : 욕설, 부적절한 답변 유도 차단 등 à RAG 성능 개선 : LLM 보안
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+6. 에이전트 등 서비스 기능 à 에이전트 설계 및 구현
+
+•   대화형 AI 에이전트 기능 및 구성 도구, 에이전트 프롬프트 설정
+
+•   프롬프트 관리 기능
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 요구사항
+
+생성형 AI 플랫폼 개발 구축 요건
+
+7. 기타 à 애플리케이션 공통 요소
+
+•   통합 사용자 관리
+
+•   서비스 배포, 공통 모니터링
+
+•   로깅, 이력 관리 등
+
+•   시스템 보안
+
+•   마이크로서비스 아키텍처
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                                                                                  Generation/Agent
+                                                               Retrieval
+                                                                     프롬프트
+
+                                                                                                     Retrieval               요청             생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트          LLM                답변
+
+
+  (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+                                                                                                                                                Data Processing
+                                                                                                        -0.02
+
+                                                                                                                임베딩          청킹
+ 데이터                                             벡터 검색                                            인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리            전처리
+                                                                                                        0.95
+
+
+                                                                                                        0.17
+
+ (인제스천
+파이프라인)
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서             원천 문서
+                                                                                                        -0.38
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX on Mastery 애플리케이션 아키텍처
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

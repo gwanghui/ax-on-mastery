@@ -1,0 +1,88 @@
+.container {
+  border-left: 3px solid #0972d3;
+  padding: 8px 12px;
+  background: #f2f8fd;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+}
+
+.header {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #0972d3;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: white;
+  transition: background 0.2s;
+}
+
+.icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+
+.name {
+  font-weight: 500;
+  color: #16191f;
+  flex: 1;
+  min-width: 0;
+}
+
+.calls {
+  font-size: 11px;
+  color: #687078;
+  flex-shrink: 0;
+  min-width: 28px;
+  text-align: right;
+}
+
+.status {
+  font-size: 11px;
+  flex-shrink: 0;
+  min-width: 64px;
+  text-align: right;
+  color: #687078;
+}
+
+.running {
+  background: #fefefe;
+
+  .status {
+    color: #0972d3;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+}
+
+.done {
+  background: #f6fef6;
+}
+
+.error {
+  background: #fef6f6;
+
+  .status {
+    color: #d91515;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

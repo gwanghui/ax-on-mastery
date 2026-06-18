@@ -1,0 +1,1043 @@
+# Workspaces
+
+input KeyValueInput {
+  key: String!
+  value: String!
+}
+
+input VectorSearchParametersInput {
+  aoss_engine: String
+  similarity_metric: String
+  m_value: Int
+  ef_construction: Int
+  ef_search: Int
+}
+
+input CreateWorkspaceAuroraInput {
+  name: String!
+  kind: String!
+  embeddingsModelProvider: String!
+  embeddingsModelName: String!
+  crossEncoderModelProvider: String
+  crossEncoderModelName: String
+  languages: [String!]!
+  metric: String!
+  index: Boolean!
+  hybridSearch: Boolean!
+  chunkingStrategy: String!
+  chunkSize: Int!
+  chunkOverlap: Int!
+  useCustomLoaders: Boolean!
+}
+
+input CreateWorkspaceKendraInput {
+  name: String!
+  kind: String!
+  kendraIndexId: String!
+  useAllData: Boolean!
+}
+
+input CreateWorkspaceBedrockKBInput {
+  name: String!
+  kind: String!
+  knowledgeBaseId: String!
+  hybridSearch: Boolean!
+}
+
+input CreateWorkspaceOpenSearchInput {
+  name: String!
+  kind: String!
+  chunkingStrategy: String!
+  chunkingStrategyParameters: [KeyValueInput!]
+  parsingStrategy: String!
+  parsingStrategyParameters: [KeyValueInput!]
+  embeddingsModelProvider: String!
+  embeddingsModelName: String!
+  crossEncoderModelProvider: String
+  crossEncoderModelName: String
+  languages: [String!]!
+  vectorSearchParameters: VectorSearchParametersInput
+  advancedRag: Boolean
+  hybridSearch: Boolean!
+  useCustomLoaders: Boolean!
+  extractMetadata: Boolean!
+}
+
+input CalculateEmbeddingsInput {
+  provider: String!
+  model: String!
+  passages: [String]!
+  task: String!
+}
+
+type CrawlerProperties @aws_cognito_user_pools {
+  followLinks: Boolean
+  limit: Int
+  contentTypes: [String!]!
+}
+
+type CrossEncoderData @aws_cognito_user_pools {
+  provider: String!
+  name: String!
+  default: Boolean!
+}
+
+type DeleteSessionResult @aws_cognito_user_pools {
+  id: String
+  deleted: Boolean!
+}
+
+type DetectedLanguage @aws_cognito_user_pools {
+  code: String!
+  score: Float!
+}
+
+type Document @aws_cognito_user_pools {
+  workspaceId: String!
+  id: String!
+  type: String!
+  subType: String
+  status: String
+  title: String
+  path: String
+  sizeInBytes: Int
+  vectors: Int
+  subDocuments: Int
+  crawlerProperties: CrawlerProperties
+  errors: [String!]
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime
+  rssFeedId: String
+  rssLastCheckedAt: AWSDateTime
+  processingTime: String
+  processingTimeSeconds: Float
+}
+
+type DocumentResult @aws_cognito_user_pools {
+  workspaceId: String!
+  documentId: String!
+  status: String
+}
+
+type DeleteDocumentResult @aws_cognito_user_pools {
+  documentId: String!
+  deleted: Boolean!
+}
+
+type UserFeedbackResult @aws_cognito_user_pools {
+  feedback_id: String!
+}
+
+input DocumentSubscriptionStatusInput {
+  workspaceId: String!
+  documentId: String!
+  status: String!
+}
+
+type DocumentsResult @aws_cognito_user_pools {
+  items: [Document]!
+  lastDocumentId: String
+}
+
+type Embedding @aws_cognito_user_pools {
+  passage: String
+  vector: [Float!]!
+}
+
+type EmbeddingModel @aws_cognito_user_pools {
+  provider: String!
+  name: String!
+  dimensions: Int!
+  default: Boolean
+}
+
+input FileUploadInput {
+  workspaceId: String
+  fileName: String!
+}
+
+type FileUploadResult @aws_cognito_user_pools {
+  url: String!
+  fields: String
+}
+
+input PendingDocumentInput {
+  workspaceId: String!
+  fileName: String!
+  fileSize: Int!
+  overrideUseGpu: Boolean
+}
+
+type PendingDocumentResult @aws_cognito_user_pools {
+  documentId: String!
+  workspaceId: String!
+}
+
+input GetDocumentInput {
+  workspaceId: String!
+  documentId: String!
+}
+
+input GetRSSPostsInput {
+  workspaceId: String!
+  documentId: String!
+  lastDocumentId: String
+}
+
+type KendraIndex @aws_cognito_user_pools {
+  id: String!
+  name: String!
+  external: Boolean!
+}
+
+type BedrockKB @aws_cognito_user_pools {
+  id: String!
+  name: String!
+  external: Boolean!
+}
+
+input ListDocumentsInput {
+  workspaceId: String!
+  documentType: String!
+  lastDocumentId: String
+}
+
+type Model @aws_cognito_user_pools {
+  name: String!
+  provider: String!
+  interface: String!
+  ragSupported: Boolean!
+  inputModalities: [String!]!
+  outputModalities: [String!]!
+  streaming: Boolean!
+  bedrockGuardrails: Boolean
+}
+
+type Agent @aws_cognito_user_pools {
+    # AgentCore Runtime fields (existing) - nullable for custom agents
+    agentRuntimeArn: String
+    agentRuntimeId: String
+    agentRuntimeName: String
+    agentRuntimeVersion: String
+    description: String
+    lastUpdatedAt: AWSDateTime
+    status: String
+    
+    # Custom Agent Deployment fields (new)
+    agentId: String
+    userId: String
+    agentName: String
+    version: String
+    agentVersion: Int
+    activeVersion: Int
+    ecrRepositoryUri: String
+    deploymentStatus: AgentDeploymentStatus
+    deploymentError: String
+    s3SourceKey: String
+    executionRoleArn: String
+    createdAt: AWSDateTime
+    updatedAt: AWSDateTime
+    createdBy: String
+    tags: AWSJSON
+    entrypointFile: String
+    deploymentType: AgentDeploymentType
+    dockerfileS3Key: String
+    containerImageUri: String
+    
+    # System agent flag - true for internal agents like supervisor
+    isSystemAgent: Boolean
+}
+
+type AgentVersion @aws_cognito_user_pools {
+    agentId: String!
+    agentVersion: Int!
+    version: String!
+    isActive: Boolean!
+    imageTag: String
+    containerImageUri: String
+    deploymentStatus: AgentDeploymentStatus
+    createdAt: AWSDateTime!
+    updatedAt: AWSDateTime
+}
+
+enum AgentDeploymentStatus {
+  DRAFT
+  CREATING
+  DEPLOYING
+  UPDATING
+  DELETING
+  ACTIVE
+  FAILED
+  DELETED
+}
+
+enum AgentDeploymentType {
+  direct_code
+  container
+}
+
+input UploadAgentInput {
+  agentName: String!
+  description: String
+  s3Bucket: String!
+  s3Key: String!
+  deploymentType: AgentDeploymentType
+}
+
+# ========================================================================
+# Agent IDE - Source Code Management
+# ========================================================================
+
+type AgentSourceFile @aws_cognito_user_pools {
+  path: String!
+  content: String!
+  language: String!
+}
+
+type AgentSource @aws_cognito_user_pools {
+  agentId: String!
+  agentName: String!
+  description: String
+  framework: String!
+  entrypointFile: String!
+  files: [AgentSourceFile!]!
+  updatedAt: AWSDateTime
+}
+
+type SaveAgentSourceResult @aws_cognito_user_pools {
+  agentId: String!
+  success: Boolean!
+  message: String
+  fileCount: Int
+  updatedAt: AWSDateTime
+}
+
+input AgentSourceFileInput {
+  path: String!
+  content: String!
+  language: String!
+}
+
+input SaveAgentSourceInput {
+  agentId: String
+  agentName: String!
+  description: String
+  framework: String!
+  entrypointFile: String!
+  files: [AgentSourceFileInput!]!
+}
+
+input DeployAgentSourceInput {
+  agentId: String!
+}
+
+input UpdateAgentInput {
+  agentId: ID!
+  agentName: String
+  description: String
+  s3Bucket: String
+  s3Key: String
+}
+
+type AgentUploadResult @aws_cognito_user_pools {
+  agentId: String!
+  uploadUrl: String!
+  success: Boolean!
+  message: String
+}
+
+type PassageRank @aws_cognito_user_pools {
+  score: Float!
+  passage: String!
+}
+
+input QnADocumentInput {
+  workspaceId: String!
+  question: String!
+  answer: String!
+}
+
+type RagEngine @aws_cognito_user_pools {
+  id: String!
+  name: String!
+  enabled: Boolean!
+}
+
+input RankPassagesInput {
+  provider: String!
+  model: String!
+  reference: String!
+  passages: [String]!
+}
+
+input RssFeedInput {
+  workspaceId: String!
+  address: String!
+  limit: Int!
+  title: String
+  followLinks: Boolean!
+  contentTypes: [String!]!
+}
+
+input UpdateRssFeedInput {
+  documentId: String!
+  workspaceId: String!
+  limit: Int!
+  followLinks: Boolean!
+  contentTypes: [String!]!
+}
+
+input SemanticSearchInput {
+  workspaceId: String!
+  query: String!
+}
+
+input ManageApplicationInput {
+  id: String
+  name: String!
+  model: String!
+  workspace: String
+  systemPrompt: String
+  systemPromptRag: String
+  condenseSystemPrompt: String
+  roles: [String]!
+  allowImageInput: Boolean!
+  allowDocumentInput: Boolean!
+  allowVideoInput: Boolean!
+  enableGuardrails: Boolean!
+  streaming: Boolean!
+  maxTokens: Int!
+  temperature: Float!
+  topP: Float!
+  seed: Int
+}
+
+type SemanticSearchItem @aws_cognito_user_pools {
+  sources: [String]
+  chunkId: String
+  workspaceId: ID!
+  documentId: String
+  documentSubId: String
+  documentSubType: String
+  documentType: String!
+  path: String
+  language: String
+  title: String
+  content: String
+  contentComplement: String
+  vectorSearchScore: Float
+  keywordSearchScore: Float
+  score: Float
+}
+
+type SemanticSearchResult @aws_cognito_user_pools {
+  engine: String!
+  workspaceId: String!
+  queryLanguage: String
+  supportedLanguages: [String!]
+  detectedLanguages: [DetectedLanguage!]
+  items: [SemanticSearchItem!]
+  vectorSearchMetric: String
+  vectorSearchItems: [SemanticSearchItem!]
+  keywordSearchItems: [SemanticSearchItem!]
+}
+
+type Session @aws_cognito_user_pools {
+  id: String!
+  title: String
+  startTime: AWSDateTime!
+  history: [SessionHistoryItem]
+}
+
+type SessionHistoryItem @aws_cognito_user_pools {
+  type: String!
+  content: String!
+  metadata: String
+}
+
+input DeleteDocumentInput {
+  workspaceId: String!
+  documentId: String!
+}
+
+input UserFeedbackInput {
+  sessionId: String!
+  key: Int!
+  feedback: String!
+  prompt: String
+  completion: String!
+  model: String!
+  applicationId: String
+}
+
+input TextDocumentInput {
+  workspaceId: String!
+  title: String!
+  content: String!
+}
+
+input WebsiteInput {
+  workspaceId: String!
+  sitemap: Boolean!
+  address: String!
+  followLinks: Boolean!
+  limit: Int!
+  contentTypes: [String!]!
+}
+
+type ChunkingStrategyParameter {
+  name: String!
+  display_name: String!
+  type: String!
+  description: String!
+  required: Boolean!
+  show: Boolean!
+  default: String
+  min: Float
+  max: Float
+}
+
+type ParsingStrategyParameter {
+  name: String!
+  display_name: String!
+  type: String!
+  description: String!
+  required: Boolean!
+  show: Boolean!
+  default: String
+  min: Float
+  max: Float
+  selectable_options: [String!]
+}
+
+type ChunkingStrategy @aws_cognito_user_pools {
+  name: String!
+  display_name: String!
+  description: String!
+  priority: Int!
+  target_parsing_strategies: [String!]!
+  parameters: [ChunkingStrategyParameter!]!
+}
+
+type InternalGuardrailPolicy @aws_cognito_user_pools {
+  name: String!
+  display_name: String!
+  description: String!
+  short_description: String!
+  sources: [String!]!
+  uses_llm_as_a_judge: Boolean!
+  judge_llm_name: String!
+  judge_prompt: String!
+  additional_info: String!
+}
+
+type InternalGuardrailStrategy @aws_cognito_user_pools {
+  name: String!
+  display_name: String!
+  description: String!
+  priority: Int!
+}
+
+input ApplyInternalGuardrailPolicyInput {
+  policyName: String!
+  text: String!
+  source: String!
+  context: [String!]
+  userMessage: String
+}
+
+type InternalGuardrailValidationSummary @aws_cognito_user_pools {
+  validatorName: String!
+  validatorStatus: String!
+  propertyPath: String!
+  failureReason: String
+}
+
+type ApplyInternalGuardrailPolicyResult @aws_cognito_user_pools {
+  passed: Boolean!
+  validatedOutput: String!
+  summaries: [InternalGuardrailValidationSummary!]!
+  error: String
+  latencyMs: Int!
+}
+
+type ParsingStrategy @aws_cognito_user_pools {
+  name: String!
+  display_name: String!
+  description: String!
+  priority: Int!
+  parameters: [ParsingStrategyParameter!]!
+}
+
+type KeyValueType {
+  key: String!
+  value: String!
+}
+
+type Workspace @aws_cognito_user_pools {
+  id: String!
+  name: String!
+  formatVersion: Int
+  engine: String!
+  status: String
+  aossEngine: String
+  languages: [String]
+  hasIndex: Boolean
+  chunkingStrategy: String
+  chunkingStrategyParameters: [KeyValueType]
+  parsingStrategy: String
+  parsingStrategyParameters: [KeyValueType]
+  ragxUseGpu: Boolean
+  embeddingsModelProvider: String
+  embeddingsModelName: String
+  embeddingsModelDimensions: Int
+  crossEncoderModelName: String
+  crossEncoderModelProvider: String
+  metric: String
+  index: Boolean
+  advancedRag: Boolean
+  hybridSearch: Boolean
+  # TODO remove hard-coded chunking strategy parameters
+  chunkSize: Int
+  chunkOverlap: Int
+  breakpointThresholdAmount: Float
+  parentChunkSize: Int
+  parentChunkOverlap: Int
+  childChunkSize: Int
+  childChunkOverlap: Int
+  maxSectionHeaderLevel: Int
+  vectors: Int
+  documents: Int
+  sizeInBytes: Int
+  kendraIndexId: String
+  kendraIndexExternal: Boolean
+  kendraUseAllData: Boolean
+  knowledgeBaseId: String
+  knowledgeBaseExternal: Boolean
+  useCustomLoaders: Boolean
+  extractMetadata: Boolean
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  agenticRagId: String
+  agenticRagStatus: String
+  agenticRagName: String
+}
+
+type Channel @aws_iam @aws_cognito_user_pools {
+  data: String
+  sessionId: String
+  userId: String
+}
+
+type Role @aws_cognito_user_pools {
+  id: String!
+  name: String!
+}
+
+type Application @aws_cognito_user_pools {
+  id: String!
+  name: String!
+  model: String
+  workspace: String
+  systemPrompt: String
+  systemPromptRag: String
+  condenseSystemPrompt: String
+  roles: [String]
+  allowImageInput: Boolean
+  allowDocumentInput: Boolean
+  allowVideoInput: Boolean
+  outputModalities: [String]
+  enableGuardrails: Boolean
+  streaming: Boolean
+  maxTokens: Int
+  temperature: Float
+  topP: Float
+  seed: Int
+  createTime: AWSDateTime
+  updateTime: AWSDateTime
+}
+
+# ========================================================================
+# Agent Team Types
+# ========================================================================
+enum AgentTeamStatus { CREATING, READY, FAILED, DELETING }
+
+type AgentTeam @aws_cognito_user_pools {
+  teamId: ID!
+  teamName: String!
+  userId: String!
+  agentArns: [String!]!
+  supervisorRuntimeArn: String
+  supervisorModelId: String
+  specialistModelId: String
+  systemPrompt: String
+  gatewayId: String
+  gatewayUrl: String
+  version: Int
+  status: AgentTeamStatus!
+  createdAt: AWSDateTime!
+  lastAccessedAt: AWSDateTime
+  expiresAt: Int
+  invocationCount: Int
+  errorCount: Int
+}
+
+input CreateAgentTeamInput {
+  teamName: String!
+  description: String
+  agentIds: [String!]!
+  supervisorModelId: String
+  specialistModelId: String
+  systemPrompt: String
+  ttlDays: Int
+}
+
+input InvokeAgentTeamInput {
+  teamId: ID!
+  message: String!
+  sessionId: String
+  supervisorModelId: String
+  specialistModelId: String
+}
+
+type InvokeAgentTeamResponse @aws_cognito_user_pools {
+  response: String!
+  sessionId: String!
+  metadata: AWSJSON
+}
+
+# ========================================================================
+# Agent Catalog Types
+# ========================================================================
+enum AgentCardStatus { PENDING, ACTIVE, UNHEALTHY, SUSPENDED, DEPRECATED }
+enum AgentHealthStatus { HEALTHY, UNHEALTHY, SUSPENDED, UNKNOWN }
+enum CatalogDeploymentType { agentcore, external, agent_team, agentic_rag }
+enum AgentDataClassification { public_data, internal_data, confidential }
+
+type AgentCard @aws_cognito_user_pools {
+  agentCardId: ID!
+  name: String!
+  version: String!
+  description: String!
+  endpoint: AWSJSON!
+  skills: AWSJSON
+  authentication: AWSJSON
+  inputSchema: AWSJSON
+  outputSchema: AWSJSON
+  sla: AWSJSON
+  costModel: AWSJSON
+  dataClassification: AgentDataClassification!
+  owner: AWSJSON!
+  tags: [String!]
+  status: AgentCardStatus!
+  healthStatus: AgentHealthStatus
+  deploymentType: CatalogDeploymentType!
+  agentCoreAgentId: String
+  workspaceId: String
+  teamId: String
+  lastHealthCheckAt: AWSDateTime
+  consecutiveFailures: Int
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+input RegisterAgentCardInput {
+  name: String!
+  version: String!
+  description: String!
+  endpoint: AWSJSON!
+  skills: AWSJSON
+  authentication: AWSJSON
+  inputSchema: AWSJSON
+  outputSchema: AWSJSON
+  sla: AWSJSON
+  costModel: AWSJSON
+  dataClassification: String
+  owner: AWSJSON!
+  tags: [String!]
+}
+
+input UpdateAgentCardInput {
+  name: String
+  version: String
+  description: String
+  endpoint: AWSJSON
+  skills: AWSJSON
+  authentication: AWSJSON
+  inputSchema: AWSJSON
+  outputSchema: AWSJSON
+  sla: AWSJSON
+  costModel: AWSJSON
+  dataClassification: String
+  owner: AWSJSON
+  tags: [String!]
+}
+
+# ========================================================================
+# Agent Subscription Types
+# ========================================================================
+enum SubscriptionStatus { PENDING, ACTIVE, REVOKED, REJECTED }
+
+type AgentSubscription @aws_cognito_user_pools {
+  subscriptionId: ID!
+  userId: String!
+  userEmail: String
+  agentCardId: String!
+  agentName: String
+  status: SubscriptionStatus!
+  reason: String
+  approvedBy: String
+  approvedAt: AWSDateTime
+  rejectedBy: String
+  rejectedAt: AWSDateTime
+  createdAt: AWSDateTime!
+  expiresAt: Int
+  agentDescription: String
+  agentVersion: String
+  agentDeploymentType: String
+}
+
+type Mutation {
+  createKendraWorkspace(input: CreateWorkspaceKendraInput!): Workspace!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  createBedrockKBWorkspace(input: CreateWorkspaceBedrockKBInput!): Workspace!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  createOpenSearchWorkspace(input: CreateWorkspaceOpenSearchInput!): Workspace!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  createAuroraWorkspace(input: CreateWorkspaceAuroraInput!): Workspace!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  startKendraDataSync(workspaceId: String!): Boolean @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteWorkspace(workspaceId: String!): Boolean @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteDocument(input: DeleteDocumentInput!): DeleteDocumentResult
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  addTextDocument(input: TextDocumentInput!): DocumentResult
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  createPendingDocument(input: PendingDocumentInput!): PendingDocumentResult
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  addUserFeedback(input: UserFeedbackInput!): UserFeedbackResult @aws_cognito_user_pools
+  addQnADocument(input: QnADocumentInput!): DocumentResult
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  setDocumentSubscriptionStatus(
+    input: DocumentSubscriptionStatusInput!
+  ): DocumentResult @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  addWebsite(input: WebsiteInput!): DocumentResult @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  addRssFeed(input: RssFeedInput!): DocumentResult @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  updateRssFeed(input: UpdateRssFeedInput!): DocumentResult @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteUserSessions: [DeleteSessionResult!] @aws_cognito_user_pools
+  deleteSession(id: String!): DeleteSessionResult @aws_cognito_user_pools
+  # Real-time
+  sendQuery(data: String): String @aws_cognito_user_pools
+  publishResponse(sessionId: String, userId: String, data: String): Channel
+  @aws_iam
+  createApplication(input: ManageApplicationInput!): Application!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  updateApplication(input: ManageApplicationInput!): Application!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  deleteApplication(id: String!): Boolean @aws_cognito_user_pools(cognito_groups: ["admin"])
+  # Agent Deployment
+  uploadAgent(input: UploadAgentInput!): AgentUploadResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  updateAgent(input: UpdateAgentInput!): Agent!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteAgent(agentId: ID!): Boolean
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent IDE - Source Code Management
+  saveAgentSource(input: SaveAgentSourceInput!): SaveAgentSourceResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deployAgentSource(input: DeployAgentSourceInput!): AgentUploadResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent Team Operations
+  createAgentTeam(input: CreateAgentTeamInput!): AgentTeam!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteAgentTeam(teamId: ID!): Boolean!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  updateAgentTeamPrompt(teamId: ID!, systemPrompt: String!): AgentTeam!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  updateAgentTeamMembers(teamId: ID!, agentIds: [String!]!): AgentTeam!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  invokeAgentTeam(input: InvokeAgentTeamInput!): InvokeAgentTeamResponse!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent Catalog Operations
+  registerAgentCard(input: RegisterAgentCardInput!): AgentCard!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  updateAgentCard(agentCardId: ID!, input: UpdateAgentCardInput!): AgentCard!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteAgentCard(agentCardId: ID!): Boolean!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  forceDeleteAgentCard(agentCardId: ID!): Boolean!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  # Agent Subscription Operations
+  subscribeToAgent(agentCardId: ID!, reason: String): AgentSubscription!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  approveSubscription(subscriptionId: ID!): AgentSubscription!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  rejectSubscription(subscriptionId: ID!): Boolean!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  revokeSubscription(subscriptionId: ID!): Boolean!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  grantSubscription(userId: String!, userEmail: String!, agentCardId: ID!): AgentSubscription!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  # Workspace Agentic RAG Operations
+  createWorkspaceAgenticRag(workspaceId: String!): Workspace
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  deleteWorkspaceAgenticRag(workspaceId: String!): Workspace
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Logo Rebranding
+  uploadCustomLogo(input: UploadCustomLogoInput!): UploadCustomLogoResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin"])
+  # Internal Guardrail Runtime — 단일 정책을 표적 검사 (Bedrock의 standalone ApplyGuardrail과 유사)
+  applyInternalGuardrailPolicy(input: ApplyInternalGuardrailPolicyInput!): ApplyInternalGuardrailPolicyResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+}
+
+input GetPresignedImageUrlInput {
+  s3Uri: String!
+}
+
+input GetProcessingFileURLInput {
+  workspaceId: String!
+  documentId: String!
+  fileName: String!
+}
+
+input UploadCustomLogoInput {
+  base64Data: String!
+  filename: String!
+  contentType: String!
+}
+
+type UploadCustomLogoResult @aws_cognito_user_pools {
+  success: Boolean!
+  message: String
+  logoUrl: String
+}
+
+type Query {
+  checkHealth: Boolean @aws_cognito_user_pools
+  getUploadFileURL(input: FileUploadInput!): FileUploadResult
+  @aws_cognito_user_pools
+  getFileURL(fileName: String!): String
+  @aws_cognito_user_pools
+  getPresignedImageUrl(input: GetPresignedImageUrlInput!): String
+  @aws_cognito_user_pools
+  getProcessingFileURL(input: GetProcessingFileURLInput!): String
+  @aws_cognito_user_pools
+  listModels: [Model!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAgents: [Agent!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getAgent(agentId: ID!): Agent @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getAgentDeploymentStatus(agentId: ID!): AgentDeploymentStatus @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAgentVersions(agentId: ID!): [AgentVersion!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent IDE - Source Code
+  getAgentSource(agentId: ID!): AgentSource @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listWorkspaces: [Workspace!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getWorkspace(workspaceId: String!): Workspace @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listRagEngines: [RagEngine!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  performSemanticSearch(input: SemanticSearchInput!): SemanticSearchResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listSessions: [Session!]! @aws_cognito_user_pools
+  listEmbeddingModels: [EmbeddingModel!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  calculateEmbeddings(input: CalculateEmbeddingsInput!): [Embedding]!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getSession(id: String!): Session @aws_cognito_user_pools
+  listKendraIndexes: [KendraIndex!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listBedrockKnowledgeBases: [BedrockKB!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  isKendraDataSynching(workspaceId: String!): Boolean @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listDocuments(input: ListDocumentsInput!): DocumentsResult!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getDocument(input: GetDocumentInput!): Document @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  getRSSPosts(input: GetRSSPostsInput!): DocumentsResult
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listCrossEncoders: [CrossEncoderData!] @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  rankPassages(input: RankPassagesInput!): [PassageRank!]!
+  @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listRoles: [Role!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
+  getApplication(id: String!): Application @aws_cognito_user_pools
+  listApplications: [Application!]! @aws_cognito_user_pools
+  listChunkingStrategies: [ChunkingStrategy!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listParsingStrategies: [ParsingStrategy!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Internal Guardrail Catalog Queries (본 애플리케이션의 자체 가드레일 정책/전략 — Bedrock-native Guardrails와 구분)
+  listInternalGuardrailPolicies: [InternalGuardrailPolicy!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listInternalGuardrailStrategies: [InternalGuardrailStrategy!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent Team Queries
+  getAgentTeam(teamId: ID!): AgentTeam @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAgentTeams: [AgentTeam!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAllAgentTeams: [AgentTeam!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
+  # Agent Catalog Queries
+  getAgentCard(agentCardId: ID!): AgentCard @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAgentCards(status: String, deploymentType: String): [AgentCard!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  searchAgents(query: String!, status: String, deploymentType: String, dataClassification: String): [AgentCard!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent Subscription Queries
+  listMySubscriptions: [AgentSubscription!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  listAllSubscriptions: [AgentSubscription!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
+  listPendingSubscriptions: [AgentSubscription!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
+  listCognitoUsers: [CognitoUser!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
+  getAgentAccessInfo(agentCardId: ID!): AgentAccessInfo @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # Agent Token (OAuth 2.0 / JWT) Endpoints — 프론트엔드/외부 agent 개발자용
+  getAgentTokenEndpoints: AgentTokenEndpoints! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+  # 내 활성 JWT 토큰 목록 (activeJtis에서 미만료만 반환)
+  listMyActiveTokens(agentCardId: ID): [ActiveTokenInfo!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager", "developer"])
+}
+
+# 현재 사용자 소유의 미만료 JWT 요약
+type ActiveTokenInfo @aws_cognito_user_pools {
+  jti: String!
+  agentCardId: String!
+  agentName: String
+  subscriptionId: String!
+  exp: Int!
+  expIso: String!
+}
+
+type AgentAccessInfo @aws_cognito_user_pools {
+  agentName: String!
+  agentCardId: String!
+  deploymentType: String!
+  endpoint: String!
+  protocol: String!
+  authentication: AgentAuthInfo!
+}
+
+type AgentAuthInfo @aws_cognito_user_pools {
+  method: String!
+  region: String
+  credentials: TemporaryCredentials
+  # 외부 agent(JWT_Bearer)용 힌트 필드 — agentcore/agent_team 경로에서는 null
+  tokenEndpoint: String
+  issuer: String
+  jwksUri: String
+  expectedAudience: String
+  recommendedMethod: String
+}
+
+type AgentTokenEndpoints @aws_cognito_user_pools {
+  issuer: String!
+  tokenEndpoint: String!
+  jwksUri: String!
+  revocationEndpoint: String!
+}
+
+type TemporaryCredentials @aws_cognito_user_pools {
+  accessKeyId: String!
+  secretAccessKey: String!
+  sessionToken: String!
+  expiration: String!
+}
+
+type CognitoUser @aws_cognito_user_pools {
+  userId: String!
+  email: String!
+  status: String
+  groups: [String]
+}
+
+type Subscription {
+  receiveMessages(sessionId: String): Channel
+  @aws_subscribe(mutations: ["publishResponse"])
+  @aws_cognito_user_pools
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}

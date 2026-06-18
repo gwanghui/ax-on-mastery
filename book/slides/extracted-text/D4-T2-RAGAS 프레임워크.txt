@@ -1,0 +1,508 @@
+AX - 4일차
+
+
+이인석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             이인석
+                                             딜리버리 컨설턴트
+                                             AWS Professional Services
+
+                                             • AI Agent 서비스 개발
+                                             • RAG 기반 생성형 AI 솔루션
+                                             • MLOps 및 모델 서빙
+                                             • AWS 서버리스 아키텍처 설계
+                                             • 머신러닝 모델 개발 및 최적화
+
+
+
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+       학습 영역                                                        일차                              주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+           데이터
+                                                                        2      문서처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 4 Agenda
+교시             시간                                                                강의 내용                  강의 교재 / 실습 파일
+
+ 1    09:00 - 09:50                      (실습) 하이브리드 검색 최적화                               day4_lab1_hybrid_search.ipynb
+
+ 2    10:00 - 10:50                      (이론) RAG 시스템 평가 개요                              D4-T2-RAGAS 프레임워크.pptx
+
+                                                                                         day4_lab34_RAGAS_framework_and_RAG_evaluation.i
+ 3    11:00 - 12:00                      (실습) RAGAS 프레임워크 실습
+                                                                                         pynb
+
+      12:00 - 13:00                      점심 시간
+
+                                                                                         day4_lab34_RAGAS_framework_and_RAG_evaluation.i
+ 4    13:00 - 13:50                      (실습) RAGAS 프레임워크 실습
+                                                                                         pynb
+
+ 5    14:00 - 14:50                      (실습) 고급 RAG 최적화 - 리랭킹                           day4_lab56_reranker.ipynb
+
+ 6    15:00 - 15:50                      (실습) 고급 RAG 최적화 - 리랭킹                           (위와 동일)
+
+ 7    16:00 - 16:50                      (실습) 고급 RAG 최적화 - 쿼리 확장                         day4_lab78_query_expansion.ipynb
+
+ 8    17:00 - 17:50                      (실습) 고급 RAG 최적화 - 쿼리 확장                         (위와 동일)
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵                                                                                                                           WE ARE HERE
+
+                                                                               프롬프트
+
+                                                                                                     Retrieval               요청            생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트         LLM             답변
+
+
+  (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                        -0.02
+
+                                                                                                                임베딩          청킹
+ 데이터                                             벡터 검색                                            인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리          전처리
+                                                                                                        0.95
+
+
+                                                                                                        0.17
+
+ (인제스천
+파이프라인)
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서         원천 문서
+                                                                                                        -0.38
+
+
+
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAGAS 프레임워크
+
+
+이인석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Never ending story…
+
+
+
+
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+생성형 AI 프로젝트 라이프사이클
+
+              스코프                                                            선택            조정          애플리케이션 연동
+
+
+                                                                                   프롬프트
+                                                                                  엔지니어링
+
+                                                                                   RAG                 모델
+                                                       모델 선정 혹은                                              모델 강화
+                                                                                                     최적화 및
+     과업 정의                                             자체 모델 사전                                 평가            및 주변
+                                                                                                     애플리케이
+                                                          학습                                                 연계 확장
+                                                                                  파인튜닝                션 배포
+
+
+                                                                                  인간 피드백
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+
+•   이진 분류
+
+•   RAG 시스템 평가
+
+
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이진 분류
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Spot Quiz 1
+
+
+
+
+                                                                               이 오류를 2종 오류라고 한다.
+                                                                                      True /
+                                                                                      False ?
+
+
+
+
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Dichotomic Classification
+                                                   Prediction 혹은         비기준 정답
+                  기준 정답 (Ground Truth)                Retrieval (Irrelevant or Incorrect Truth)
+
+
+        False Negatives (FN, 미탐)                                                      True Negatives (TN, 정미탐)
+
+
+
+
+                                   True Positives (TP, 정탐) False Positives (FP, 오탐)
+
+
+
+
+   진양성                                    정밀도                                   특이도
+ (Sensitivity,=                         (Precision) =                        (Specificity,=
+   Recall)                                예측/검색된                               Fall-out)
+                                        항목 중 실제로 기준
+  전체 기준 정답 중                            정답은 얼마나 되나?
+  얼마나 많이 제대로                                                                 비기준 정답 중 얼마나
+  예측/검색되었나?            #TP                                     #TP             많은 수가 잘못
+                                                                              예측/검색되었나?
+                                                                                                     #FP
+                    #TP + #FN                                #TP + #FP                            #FP + #TN
+분류 메트릭: 정확도 (Accuracy)
+
+                                                    예측
+                            양성                                             음성
+                                                                                     정확도*: 맞게 분류된 비율
+                         진양성                                            위음성                         TP + TN
+                                                                                       정확도 =
+     양성                                                                                        TP + FP + FN + TN
+                             18                                                  3
+상태                                                                                                18 + 15 (33)
+                         위양성                                            진음성             정확도 =                      = 0.89
+                                                                                              18 + 1 + 3 + 15 (37)
+     음성
+                                1                                           15       *(나쁨) 0 ≤ 정확고 ≤ 1 (좋음)
+
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+분류 메트릭: 정확도
+
+                                                    예측
+                            양성                                             음성
+
+                         진양성                                            위음성          High Accuracy Paradox (높은 정확도 역설):
+     양성                                                                              불균형한 데이터셋을 다룰 때는 정확도가
+                                2                                                8   오해의 소지가 있습니다. 적은 수의
+                                                                                     진양성과 많은 수의 진음성은 진양성이
+상태                                                                                   적더라도 높은 정확도를 보일 수 있습니다!
+                         위양성                                            진음성                          2 + 88
+     음성                                                                               Accuracy =                = 0.90
+                                2                                           88                   2 + 2 + 8 + 88
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+좋은 Retriever란?
+   기준 정답           비기준 정답
+
+
+
+
+           예측/검색
+좋은 Retriever의 효용성
+                                                                                         예측 혹은 검색
+                                                        기준 정답                                                      비기준 정답
+
+
+           False Negatives (FN, 미탐)                                                                                         True Negatives (TN, 정미탐)
+
+
+
+
+                                                                         True Positives (TP, 정탐)False Positives (FP, 오탐)
+
+
+                                                                                                                           Shift Left
+
+
+                                                                                                    -   모든 기준 정답을 완벽하게 검색하고 예측하는 것은 불가능
+                                                                                                    -   관련 있는 정답만을, 더 많이 찾도록 – Precision보다 Recall
+                                                                                                        중심으로
+                                                                                                    -   랜덤 검색에서는 검색된 결과의 분포가 중앙에 위치
+                                            Predict/Retrieve More                                   -   좋은 검색/예측 시스템은 관련 결과의 분포를 왼쪽으로(정확도
+                                                                                                        향상), 그리고 더 넓은 영역을 커버하도록(재현율 향상) 이동
+                                                                                                    -   단일 검색 방법으로 찾지 못하는 기준 정답들은 하이브리드
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.                             접근법(여러 검색 방법 결합) 적용
+RAG 시스템 평가
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAGAS 평가
+
+
+                                 기준 정답                                                                                         질의
+                              (Ground Truth)                                                                                  (Query)
+
+
+
+    Answer Correctness                                                                                                                  Context Precision*
+                                                                              Response Relevancy             Context Recall
+
+
+                                       응답                                                                                   컨텍스트
+                                    (Response)                                              Faithfulness
+                                                                                                                            (Context)
+
+
+                                                                                https://arxiv.org/abs/2309.15217
+                                                                                https://docs.ragas.io/en/stable/concepts/
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.     * 정의에 대한 논란 및 논의가 많은 지표
+Spot Quiz 2
+ RAG 시스템에서 "답변 충실도(Faithfulness)" 지표가
+ 낮게 나온 상황입니다. 다음 중 가장 있을 법한
+ 시나리오는?
+ 1.       "저는 햄버거가 싫어요"라는 문서를 바탕으로 "그는 햄버거를 매우
+          좋아합니다"라고 답변함
+ 2.       "파리의 에펠탑 높이는 324m입니다"라는 문서를 보고 "에펠탑은
+          324m 높이입니다"라고 답변함
+ 3.       검색된 문서와 상관없는 내용으로 답변했지만, 우연히 정답을 맞춤
+ 4.       검색된 문서의 내용을 그대로 복사하여 답변함
+      © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+컨텍스트 정밀도 (Context Precision)
+ 검색된 문맥들 중에서 질문과 관련 있는 청크들의 비율을 측정하는 지표
+
+
+
+
+    1. 단계 1: 검색된 k개의 컨텍스트 청크가 질문과 관련이 있는지 판별 - LLM 혹은 유사도 활용
+
+    2. 단계 2: 각 컨텍스트에 대한 정밀도 계산
+
+    3. 단계 3: Rank k에서의 정밀도 x 관련성 지표의 평균을 구함
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+컨텍스트 정밀도 예시
+ 검색 결과 5개: [A, B, C, D, E]                                                      검색 결과 5개: [A, B, C, D, E]
+ 실제 관련성: [관련, 관련, 비관련, 관련, 관련]                                                  실제 관련성: [비관련, 비관련, 관련, 비관련, 관련]
+ 관련 항목 수: 4개                                                                    관련 항목 수: 2개
+
+ 1. Precision@k 계산:                                                             1. Precision@k 계산:
+   P@1 = 1/1 = 1.0 (1개 중 1개 관련)                                                   P@1 = 0/1 = 0   (1개 중 0개 관련)
+   P@2 = 2/2 = 1.0 (2개 중 2개 관련)                                                   P@2 = 0/2 = 0   (2개 중 0개 관련)
+   P@3 = 2/3 ≈ 0.67 (3개 중 2개 관련)                                                  P@3 = 1/3 ≈ 0.33 (3개 중 1개 관련)
+   P@4 = 3/4 = 0.75 (4개 중 3개 관련)                                                  P@4 = 1/4 = 0.25 (4개 중 1개 관련)
+   P@5 = 4/5 = 0.8 (5개 중 4개 관련)                                                   P@5 = 2/5 = 0.4 (5개 중 2개 관련)
+
+ 2. 각 위치의 vk:                                                                   2. 각 위치의 vk:
+   v₁ = 1 (관련)                                                                    v₁ = 0 (비관련)
+   v₂ = 1 (관련)                                                                    v₂ = 0 (비관련)
+   v₃ = 0 (비관련)                                                                   v₃ = 1 (관련)
+   v₄ = 1 (관련)                                                                    v₄ = 0 (비관련)
+   v₅ = 1 (관련)                                                                    v₅ = 1 (관련)
+
+ 3. 최종 계산:                                                                      3. 최종 계산:
+   (1.0×1 + 1.0×1 + 0.67×0 + 0.75×1 + 0.8×1) / 4                                  (0×0 + 0×0 + 0.33×1 + 0.25×0 + 0.4×1) / 2
+   = (1.0 + 1.0 + 0 + 0.75 + 0.8) / 4                                             = (0 + 0 + 0.33 + 0 + 0.4) / 2
+   = 3.55 / 4 ≈ 0.89                                                              = 0.73 / 2 ≈ 0.37
+
+                          이처럼 관련 항목의 수와 위치에 따라 Context Precision 값이 크게 달라짐
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                             https://github.com/explodinggradients/ragas/issues/365
+컨텍스트 재현율 (Context Recall)
+ •     컨텍스트 재현율은 관련된 문서(또는 정보 조각)들이 얼마나 성공적으로 검색되었는지를 측정
+ •     중요한 결과를 놓치지 않는 것에 중점을 둠
+ •     높은 재현율은 관련 문서들이 덜 누락되었다는 것을 의미 - 중요한 정보를 놓치지 않는 것에 관한 것
+ •     누락된 것이 없는지를 확인하는 것이기 때문에, 컨텍스트 재현율을 계산하기 위해서는 항상 비교할 수
+       있는 참조 (기준)가 필요
+
+
+
+
+                     1. 단계 1: 기준 정답을 독립된 문장으로 분리하여 준비
+
+                     2. 단계 2: 각 문장의 정보를 검색된 컨텍스트에서 찾을 수 있는지 확인
+
+                     3. 단계 3: 단계 2의 결과를 기반으로 재현율을 계산
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+컨텍스트 재현율 예시
+ 질문: 프랑스는 어디에 위치해 있으며 수도는 어디인가요?
+
+ 기준 정답 (GT): 프랑스는 서유럽에 속하며 수도는 파리입니다.
+
+
+ 재현율이 높은 컨텍스트:
+ 서유럽에 있는 프랑스는 중세 도시, 고산 마을, 지중해 해변을
+ 아우르는 나라입니다. 수도인 파리는 패션 하우스, 루브르 박물관을
+                                                                              CR = 1
+ 비롯한 클래식 미술관, 에펠탑과 같은 기념물로 유명합니다.
+
+
+ 재현율이 낮은 컨텍스트:
+ 서유럽에 위치한 프랑스는 중세 도시, 고산 마을, 지중해 해변을
+ 아우르는 나라입니다. 이 나라는 와인과 세련된 요리로도                                               CR = 0.5
+ 유명합니다. 라스코(Lascaux)의 고대 동굴 벽화, 리옹(Lyon)의 로마
+ 극장, 광활한 베르사유 궁전은 프랑스의 유구한 역사를 증명합니다.
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+충실도 (Faithfulness)
+ •     LLM의 답변이 주어진 문맥 (컨텍스트)에 충실한지 평가하는 지표
+ •     허위 정보나 환각 (Hallucination)이 없는지 측정하는 지표
+ •     답변의 각 부분이 원본 문서의 내용과 일치하는지 확인하는 척도
+ •     응답이 소스 문서의 사실에 기반하여 생성되었는지 검증하는 평가 방식
+
+
+
+
+                                      1. 응답에 있는 모든 주장들을 식별
+
+                                      2. 각 주장이 검색된 컨텍스트로부터 추론될 수 있는지 확인
+
+                                      3. 공식을 사용하여 충실도 점수를 계산
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+충실도 예시
+ 질문: 스티브 잡스는 어느 회사를 설립했나요?
+
+ 주어진 컨텍스트: 스티브 잡스는 1976년 스티브 워즈니악과 함께
+ 애플 컴퓨터를 설립했습니다.
+
+
+ Faithful한 답변:
+  "스티브 잡스는 애플 컴퓨터를 설립했습니다." (컨텍스트에 있는
+                                                                               F=1
+  정보만을 충실하게 답변)
+
+
+ Unfaithful한 답변:
+  "스티브 잡스는 애플과 픽사, 그리고 넥스트를 설립했습니다. 그는
+  또한 실리콘밸리의 혁신가로서 아이폰을 발명했습니다."                                                F = 0.2
+  (컨텍스트에 없는 픽사, 넥스트, 아이폰 관련 정보를 추가하여 환각
+  발생)
+
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+응답 연관도 (Response or Answer Relevancy)
+ •     LLM의 답변이 사용자의 질문과 얼마나 관련이 있는지 측정하는 지표
+ •     생성된 답변이 원래 질문의 의도와 얼마나 잘 부합하는지 평가
+ •     답변이 질문의 주제나 맥락에서 벗어나지 않고 얼마나 잘 유지되는지 확인하는 척도
+ •     사용자 질의와 AI 응답 간의 의미적 연관성을 0~1 사이 값으로 수치화
+
+
+
+
+                      1. 응답을 기반으로 인공적인 질문들 (기본값 3개)을 생성
+                                  •        이 질문들은 응답의 내용을 반영하도록 설계
+                      2. 사용자 입력의 임베딩(Eo)과 각 생성된 질문의 임베딩(Egi) 사이의 코사인 유사도를 계산
+                      3. 이러한 코사인 유사도 점수들의 평균을 계산
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.   https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/answer_relevance/#how-its-calculated
+응답 연관도 예시
+ 질문: 프랑스는 어디에 위치해 있으며 수도는 어디인가요?
+
+ 낮은 연관도의 답변: 프랑스는 서유럽에 있습니다.
+ 높은 연관도의 답변: 프랑스는 서유럽에 있으며 수도는 파리입니다.
+
+
+ 답변의 질문에 대한 연관성을 계산하기 위해 다음 두 단계를 따릅니다:
+ 1.       1단계: 생성된 답변으로부터 대규모 언어 모델 (LLM)을 사용하여 'n'개의 질문
+          변형을 역으로 생성합니다. 예를 들어, 첫 번째 답변에 대해 LLM은 다음과 같은
+          가능한 질문들을 생성할 수 있습니다.
+          •          질문 1: "프랑스는 유럽의 어느 지역에 위치해 있나요?"
+          •          질문 2: "유럽 내에서 프랑스의 지리적 위치는 어디인가요?"                           리버스 엔지니어링 과정에서
+                                                                                   원래 질문과 차이가 발생!
+          •          질문 3: "프랑스가 위치한 유럽의 지역을 말씀해주실 수 있나요?"
+ 2.       2단계: 생성된 질문들과 실제 질문 간의 평균 코사인 유사도를 계산합니다.
+
+
+ 기본 개념은 답변이 질문을 정확하게 다루고 있다면, 답변만으로도 원래
+ 질문을 재구성할 수 있을 가능성이 높다는 것입니다.
+
+      © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+응답 정확성 (Answer Correctness or Accuracy)
+ •     LLM이 생성한 답변이 사실적으로 얼마나 정확한지 평가하는 지표
+ •     답변의 각 문장이나 주장이 객관적 사실과 얼마나 일치하는지 측정
+ •     제공된 컨텍스트와 일반적 지식을 기반으로 답변의 정확도를 판단하는 척도
+ •     생성된 답변이 참 (True)인지 거짓 (False)인지를 검증
+
+
+
+
+                                                                                 Precision (정밀도) = TP/(TP+FP)
+                                                                                  Recall (재현율) = TP/(TP+FN)
+
+ 1. LLM(대규모 언어 모델)을 사용하여 응답과 참조를 각각의 주장들로 분해
+ 2. 자연어 추론을 사용하여 응답과 참조 사이의 사실적 중복을 판단
+ 3. 사실적 중복은 정밀도 (Precision), 재현율 (Recall), F1 점수를 사용하여 수치화
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+응답 정확성 예시
+    1. 답변 정확도 계산 구성 요소
+               •        사실적 정확도 (Factual Correctness)
+               •        의미적 유사도 (Semantic Similarity)
+    2. 사실적 정확도 계산을 위한 요소
+               •        TP (True Positive): 기준 정답과 생성된 답변 모두에 있는 사실
+               •        FP (False Positive): 생성된 답변에만 있는 사실
+               •        FN (False Negative): 기준 정답에만 있는 사실
+                                                                                       •|TP| = 1 (1879년에 태어났다는 사실)
+    3. 예시
+                                                                                       •|FP| = 1 (스페인에서 태어났다는 잘못된 사실)
+               •        기준 정답: "아인슈타인은 1879년에 독일에서 태어났다"                               •|FN| = 1 (독일에서 태어났다는 누락된 사실)
+               •        생성된 답변: "아인슈타인은 1879년에 스페인에서 태어났다"
+    4. 분류
+                                                                                F1 = |TP| / (|TP| + 0.5 × (|FP| + |FN|)) =
+               •        TP: [아인슈타인은 1879년에 태어났다]                                1 / (1 + 0.5 × (1 + 1)) = 1 / (1 + 0.5 × 2) = 1 / (1 + 1) = 1/2 = 0.5
+               •        FP: [아인슈타인은 스페인에서 태어났다]
+               •        FN: [아인슈타인은 독일에서 태어났다]
+    5. F1 점수 계산
+               •        F1 = |TP| / (|TP| + 0.5 × (|FP| + |FN|))             의미적 유사도
+    6. 최종 답변 정확도 계산                                                          • 기준 정답: "아인슈타인은 1879년에 독일에서 태어났다"
+                                                                             • 생성 답변: "아인슈타인은 1879년에 스페인에서 태어났다"
+               •        의미적 유사도와 F1 점수의 가중 평균                                • 이 두 문장은 태어난 장소만 다르고 나머지 구조와 내용이 동일하므로,
+               •        [weights] 매개변수로 가중치 조정                                  의미적 유사도를 약 0.6 정도로 가정한다면, 가중치가 0.5, 0.5일때
+                                                                             = (0.5 x 0.5) + (0.5 x 0.6) = 0.25 + 0.3 = 0.55 = 55%
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

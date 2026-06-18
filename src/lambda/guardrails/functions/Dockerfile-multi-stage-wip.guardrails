@@ -1,0 +1,24 @@
+# Build stage - genai_core 준비
+FROM public.ecr.aws/lambda/python:3.12 as builder
+
+RUN yum update -y && yum install -y gcc
+COPY functions/requirements.txt .
+RUN pip install -r requirements.txt --target /tmp/dependencies --no-cache-dir
+
+# Main stage
+FROM public.ecr.aws/lambda/python:3.12
+
+# 빌드된 의존성 복사 (/var/runtime으로)
+COPY --from=builder /tmp/dependencies ${LAMBDA_RUNTIME_DIR}
+# genai_core 모듈 복사 (/var/runtime/genai_core로)
+COPY genai_core/ ${LAMBDA_RUNTIME_DIR}/genai_core/
+
+# Guardrails 설정
+#ARG GUARDRAILS_AI_TOKEN
+#RUN guardrails configure --token ${GUARDRAILS_AI_TOKEN} --disable-metrics --disable-remote-inferencing
+#RUN guardrails hub install hub://guardrails/regex_match
+
+# Lambda 함수 코드 복사 (/var/task로)
+COPY functions/ ${LAMBDA_TASK_ROOT}/
+
+CMD ["index.lambda_handler"]

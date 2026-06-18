@@ -1,0 +1,227 @@
+import { Model, Workspace, Agent } from "../../API";
+import { LoadingStatus, ModelInterface } from "../../common/types";
+import { SelectProps } from "@cloudscape-design/components";
+
+export interface ChatBotConfiguration {
+  streaming: boolean;
+  showMetadata: boolean;
+  useSemanticSearch: boolean;
+  applyGuardrailsIfConfigured: boolean;
+  expandContextIfSupported: boolean;
+  expandContextMaxChars: number;
+  contextDocumentLimit: number;
+  maxTokens: number;
+  temperature: number;
+  topP: number;
+  seed: number;
+  images: SessionFile[] | null;
+  documents: SessionFile[] | null;
+  videos: SessionFile[] | null;
+  filesBlob: ChatBotFilesBlob;
+}
+
+export interface ChatBotFilesBlob {
+  images: File[] | null;
+  documents: File[] | null;
+  videos: File[] | null;
+}
+
+export interface ChatInputState {
+  value: string;
+  workspaces?: Workspace[];
+  models?: Model[];
+  agents?: Agent[];
+  selectedModel: SelectProps.Option | null;
+  selectedModelMetadata: Model | null;
+  selectedAgent: SelectProps.Option | null;
+  selectedWorkspace: SelectProps.Option | null;
+  modelsStatus: LoadingStatus;
+  agentsStatus: LoadingStatus;
+  workspacesStatus: LoadingStatus;
+  applicationStatus?: LoadingStatus;
+}
+
+export enum ChatBotMessageType {
+  AI = "ai",
+  Human = "human",
+}
+
+export enum ChatBotAction {
+  Heartbeat = "heartbeat",
+  Run = "run",
+  FinalResponse = "final_response",
+  LLMNewToken = "llm_new_token",
+  ThinkingStep = "thinking_step",
+  AgentToolUse = "agent_tool_use",
+  Error = "error",
+}
+
+export enum ChatBotModelInterface {
+  Langchain = "langchain",
+  Multimodal = "multimodal",
+  Idefics = "idefics",
+}
+
+export enum ChatBotMode {
+  Chain = "chain",
+  ImageGeneration = "image_generation",
+  VideoGeneration = "video_generation",
+}
+
+export enum FileStorageProvider {
+  S3 = "s3",
+}
+
+export interface SessionFile {
+  provider: FileStorageProvider;
+  type: string;
+  key: string;
+  url: string;
+  modality: ChabotInputModality;
+}
+
+export interface ChatBotHeartbeatRequest {
+  action: ChatBotAction.Heartbeat;
+  modelInterface: ModelInterface;
+  data: {
+    sessionId: string;
+  };
+}
+
+export interface ChatBotRunRequest {
+  action: ChatBotAction.Run;
+  modelInterface?: ModelInterface;
+  data?: {
+    modelName?: string;
+    provider?: string;
+    agentRuntimeArns?: string[];  // Changed from agentRuntimeArn to array
+    sessionId: string;
+    documents: SessionFile[] | null;
+    images: SessionFile[] | null;
+    videos: SessionFile[] | null;
+    text: string;
+    mode?: string;
+    workspaceId?: string;
+    useSemanticSearch?: boolean;
+    applyGuardrailsIfConfigured?: boolean;
+    expandContextIfSupported?: boolean;
+    expandContextMaxChars?: number;
+    contextDocumentLimit?: number;
+    modelKwargs?: Record<string, string | boolean | number>;
+  };
+  applicationId?: string;
+}
+
+export interface ChatBotToken {
+  sequenceNumber: number;
+  runId?: string;
+  value: string;
+}
+
+export interface RagDocument {
+  page_content: string;
+  metadata: {
+    chunk_id: string;
+    workspace_id: string;
+    document_id: string;
+    document_sub_id: string | null;
+    document_type: string;
+    document_sub_type: string | null;
+    path: string;
+    title: string | null;
+    score: number;
+    content_type?: string;
+    page_start?: number;
+    page_end?: number;
+    page_idx?: number;
+    section_text?: string;
+    section_item_idx?: number;
+    source_item_idxs?: number[];
+    expanded_source_item_idxs?: number[];
+    multimodal_data?: {
+      type?: string;
+      image_base64?: string;
+      img_path?: string;
+      img_s3_uri?: string;
+      summary?: string;
+      table_body?: string;
+      original_size?: string;
+      resized_size?: string;
+    } | null;
+  };
+}
+
+export interface AgentToolUseStep {
+  tool: string;
+  status: "start" | "end";
+  resultStatus?: string;
+  timestamp: number;
+}
+
+export interface ChatBotHistoryItem {
+  type: ChatBotMessageType;
+  content: string;
+  metadata: Record<
+    string,
+    | string
+    | boolean
+    | number
+    | null
+    | undefined
+    | SessionFile[]
+    | string[]
+    | string[][]
+    | RagDocument[]
+    | ChatBotFilesBlob
+  >;
+  tokens?: ChatBotToken[];
+  thinkingSteps?: string[];
+  toolUseSteps?: AgentToolUseStep[];
+  isFinalized?: boolean;
+}
+
+export interface ChatBotMessageResponse {
+  action: ChatBotAction;
+  data: {
+    sessionId: string;
+    token?: ChatBotToken;
+    content?: string;
+    metadata: Record<
+      string,
+      | string
+      | boolean
+      | number
+      | null
+      | undefined
+      | SessionFile[]
+      | string[]
+      | string[][]
+      | RagDocument[]
+      | ChatBotFilesBlob
+    >;
+  };
+}
+
+export enum ChabotInputModality {
+  Text = "TEXT",
+  Image = "IMAGE",
+  Document = "DOCUMENT",
+  Video = "VIDEO",
+}
+
+export enum ChabotOutputModality {
+  Text = "TEXT",
+  Image = "IMAGE",
+  Embedding = "EMBEDDING",
+  Video = "VIDEO",
+}
+
+export interface FeedbackData {
+  sessionId: string;
+  key: number;
+  feedback: number;
+  prompt: string;
+  completion: string;
+  model: string;
+  applicationId?: string;
+}

@@ -1,0 +1,1860 @@
+{
+  "common": {
+    "cancel": "취소"
+  },
+  "app": {
+    "name": "AX on Mastery",
+    "theme": {
+      "light-mode": "라이트 모드",
+      "dark-mode": "다크 모드"
+    },
+    "global-header": {
+      "menu": {
+        "profile": {
+          "session-info": "세션 정보",
+          "sign-out": "로그아웃"
+        }
+      },
+      "modal": {
+        "session-info": {
+          "header": "세션 정보",
+          "item-title-user-id": "사용자 ID:",
+          "item-title-groups": "그룹:",
+          "aria-label-copy-user-id": "사용자 ID 복사",
+          "aria-label-copy-group": "그룹 복사",
+          "toast-copied": "복사됨!"
+        }
+      }
+    },
+    "home": {
+      "description": "AWS CDK를 활용하여 AWS 환경에 배포할 수 있는 모듈형 챗봇 솔루션으로, 여러 AI 모델을 동시에 활용할 수 있으며 다중 RAG(검색 강화 생성) 기능을 통해 정확하고 신뢰성 있는 응답을 제공합니다. 각 모듈은 독립적으로 구성되어 있어 필요한 기능만 선택적으로 활용할 수 있으며, 확장성과 유연성을 고려한 포괄적인 아키텍처를 제공합니다.",
+      "title": "범용 환경 기반 AI 트랜스포메이션",
+      "cards": {
+        "type": {
+          "label": "유형",
+          "aws-fully-managed": "AWS 완전관리형",
+          "aws-self-hosted": "AWS내 자체 호스팅",
+          "external-api": "외부 API"
+        },
+        "amazon-bedrock": {
+          "description": "Amazon Bedrock은 Amazon과 주요 AI 스타트업들의 기반 모델(FM)들을 API를 통해 사용할 수 있게 해주는 완전 관리형 서비스입니다."
+        },
+        "amazon-sagemaker": {
+          "description": "Amazon SageMaker에서 자체 호스팅 모델을 배포하고 실행하기 위한 CDK 구성요소입니다. SageMaker Foundation/Jumpstart와 HuggingFace의 사전 학습된 모델들을 배포할 수 있습니다."
+        },
+        "3p-models": {
+          "description": "AI21 Labs, OpenAI, HuggingFace Interface Endpoints 등과 같은 제3자 모델들과 제공된 API를 통해 연동할 수 있습니다."
+        },
+        "rag": {
+          "sources": {
+            "amazon-aurora": {
+              "name": "Pgvector 지원 아마존 오로라",
+              "description": "Amazon Aurora PostgreSQL 호환 에디션은 이제 pgvector 확장을 지원하여 머신 러닝(ML) 모델의 임베딩을 데이터베이스에 저장하고 효율적인 유사도 검색을 수행할 수 있습니다."
+            },
+            "amazon-opensearch": {
+              "name": "아마존 오픈서치 벡터 검색",
+              "description": "OpenSearch Service의 벡터 데이터베이스 기능을 통해 의미 검색, LLM을 활용한 검색 강화 생성(RAG), 추천 엔진 및 리치 미디어 검색을 구현할 수 있습니다."
+            },
+            "amazon-bedrock-knowledge-base": {
+              "name": "아마존 베드락 Knowledge Bases",
+              "description": "Amazon Bedrock의 Knowledge Bases를 사용하면 기반 모델(FM)과 에이전트에 회사의 비공개 데이터 소스에서 가져온 맥락 정보를 제공하여, 검색 강화 생성(RAG)을 통해 더 관련성 높고 정확하며 맞춤화된 응답을 제공할 수 있습니다."
+            },
+            "amazon-kendra": {
+              "name": "아마존 켄드라",
+              "description": "Amazon Kendra는 머신 러닝(ML)을 기반으로 하는 지능형 검색 서비스입니다."
+            }
+          }
+        }
+      },
+      "container": {
+        "full-fledged-user-interface": {
+          "description": "CDK를 통해 배포되는 React 기반 웹 애플리케이션",
+          "header": "완전한 기능을 갖춘 사용자 인터페이스",
+          "paragraph-1": "웹 앱은 <Link1>Amazon S3</Link1>에서 호스팅되며 <Link2>Amazon CloudFront</Link2>를 통해 제공되고 <Link3>Cognito 인증</Link3>이 적용되어 있어, <strong>다중 모델</strong>, <strong>다중 RAG 소스</strong>, <strong>대화 이력 지원</strong> 및 <strong>문서 업로드</strong> 기능을 실험하고 상호작용할 수 있습니다.",
+          "paragraph-2": "UI와 백엔드 간의 인터페이스 계층은 <Link1>Amazon AppSync 구독</Link1> 기반으로 구축되어 있습니다.",
+          "paragraph-3": "UI 컴포넌트들은 <Link1>AWS Cloudscape 디자인 라이브러리</Link1>를 통하여 구현되었습니다."
+        },
+        "capabilities": {
+          "header": "기능",
+          "multi-modal-chat": {
+            "header": "멀티모달 채팅",
+            "paragraph": "<Link1>채팅</Link1>을 통해 텍스트로 대화하거나 이미지를 업로드하여 멀티모달 채팅을 사용할 수 있습니다. 현재 Amazon Bedrock의 Anthropic Claude 3와 SageMaker를 통해 배포된 Idefics를 통해 멀티모달 기능을 지원합니다."
+          },
+          "compare-llms-and-rag-sources": {
+            "header": "여러 LLM 및 RAG 소스 비교",
+            "paragraph": "<Link1>멀티 채팅 플레이그라운드</Link1>에서는 여러 모델과 RAG 소스를 동시에 사용하여 답변을 비교할 수 있습니다."
+          },
+          "test-rag-sources-embedding-and-cross-encoders": {
+            "header": "RAG 소스, 임베딩 및 크로스 인코더 테스트",
+            "paragraph": "RAG 데이터 소스에서의 검색, 텍스트 임베딩, 크로스 인코더 점수를 테스트할 수 있는 사용하기 쉬운 인터페이스를 제공합니다."
+          }
+        }
+      },
+      "rag": {
+        "description": "검색 증강 생성 소스 중 하나 또는 그 이상을 선택하여 환각 (Hallucination)을 줄일 수 있는 검색 증강 생성 시스템을 구현할 수 있습니다.",
+        "header": "검색 증강 생성 (RAG; Retrieval Augmented Generation) 소스"
+      },
+      "button": {
+        "get-started": "시작하기"
+      },
+      "architecture": {
+        "description": "다음 다이어그램은 전체 시스템 아키텍처를 나타낸 것입니다.",
+        "header": "시스템 아키텍처"
+      }
+    },
+    "global": {
+      "messages": {
+        "general-error": "문제가 발생하였습니다. 브라우저의 콘솔 메시지에서 문제의 원인을 확인할 수 있습니다.",
+        "invalid-characters-in-workspace-name": "워크스페이스 이름은 문자 (한글 포함), 숫자, 언더스코어, 그리고 대시 (하이픈)만 포함할 수 있습니다."
+      }
+    }
+  },
+  "components": {
+    "table": {
+      "state": {
+        "empty": {
+          "no-resource-short": "{{resourceName}} 리소스가 없습니다.",
+          "no-resource-long": "이 리소스와 연결된 {{resourceName}}이(가) 없습니다.",
+          "create": "{{resourceName}} 생성"
+        }
+      }
+    }
+  },
+  "navigation-panel": {
+    "home": "홈",
+    "chatbot": "챗봇",
+    "playground": "플레이그라운드",
+    "multichat-playground": "멀티챗 플레이그라운드",
+    "ir-playground": "사고대응 플레이그라운드",
+    "sessions": "세션",
+    "models": "모델",
+    "rag": "검색 증강 생성 (RAG)",
+    "dashboard": "대시보드",
+    "semantic-search": "의미 기반 검색",
+    "workspaces": "워크스페이스",
+    "embeddings": "임베딩",
+    "cross-encoders": "크로스 인코더",
+    "engines": "엔진",
+    "documentations": "관련 문서",
+    "admin": "관리",
+    "applications": "애플리케이션 설정",
+    "agents": "에이전트",
+    "my-agents": "나의 에이전트",
+    "management": "에이전트 관리",
+    "agent-ide": "에이전트 IDE (실험적)"
+  },
+  "chatbot": {
+    "chat": {
+      "agent": {
+        "status": {
+          "thinking": "생각하는 중...",
+          "thought-prefix": "생각 프로세스 (",
+          "thought-suffix": " 스텝)"
+        },
+        "tools": {
+          "header": "🤖 전문 에이전트",
+          "running": "호출 중..."
+        }
+      },
+      "config": {
+        "title": "설정",
+        "session-id-label": "세션 ID",
+        "streaming-label": "스트리밍",
+        "streaming-enabled": "활성화 (모델이 지원할 경우)",
+        "metadata-label": "메터데이터",
+        "show-metadata": "메타데이터 표시",
+        "use-semantic-search-label": "의미 기반 검색",
+        "use-semantic-search": "의미 기반 검색 사용",
+        "apply-guardrails-if-configured-label": "가드레일 적용",
+        "apply-guardrails-if-configured": "가드레일이 구성되어 있을 경우 가드레일로 입/출력을 검증",
+        "expand-context-if-supported-label": "컨텍스트 확장",
+        "expand-context-if-supported": "워크스페이스가 지원할 경우 섹션 기반 컨텍스트 확장",
+        "expand-context-max-chars-label": "확장 청크 최대 크기 (자)",
+        "context-document-limit-label": "컨텍스트에 포함될 최대 문서 (청크) 갯수",
+        "max-tokens-label": "최대 토큰",
+        "max-tokens-description": "LLM이 생성하는 최대 토큰 수입니다. 숫자가 클수록 응답이 길어집니다. 이것은 대상 모델과 밀접하게 관련되어 있습니다.",
+        "temperature-label": "다양성 조절값 (Temperature)",
+        "temperature-description": "더 높은 값으로 설정하면 일반적으로 보다 다양하고 독창적인 응답을 생성하지만 주제에서 벗어날 가능성도 높아집니다.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P는 토큰들의 확률 합계를 기준으로 상위 토큰들을 선택합니다. 핵 샘플링(nucleus sampling)으로도 알려진 이 하이퍼파라미터는 언어 모델 출력의 무작위성을 제어합니다. 이 방식은 전체 어휘를 무작위로 샘플링하는 기존 방식보다 더 다양하고 흥미로운 출력을 생성할 수 있습니다.",
+        "seed-label": "시드",
+        "seed-description": "비디오와 이미지 생성에서는 시드(seed) 값을 사용하여 동일한 출력을 여러 번 생성할 수 있습니다. 다른 시드 값을 사용하면 서로 다른 결과물이 생성됨을 보장합니다."
+      },
+      "error": {
+        "temperature-range": "온도 값은 0과 1.0 사이여야 합니다."
+      },
+      "textarea-placeholder": "메시지를 입력하세요.",
+      "textarea-generating-response": "응답을 생성하고 있습니다...",
+      "textareaa-describe-image": "생성할 이미지를 묘사해주세요.",
+      "textareaa-describe-video": "생성할 비디오를 묘사해주세요.",
+      "textarea-listening": "수신 중...",
+      "workspace-placeholder": "워크스페이스 미사용 (RAG 데이터소스)",
+      "create-new-workspace": "새로운 워크스페이스 생성",
+      "info-title": "채팅 사용하기",
+      "info-description": "채팅 플레이그라운드에서는 지정한 LLM과 추가적인 RAG 검색기와 상호작용할 수 있습니다. <Link>워크스페이스</Link> 콘솔에서 새로운 RAG 워크스페이스를 생성할 수 있습니다.",
+      "info-settings-title": "설정",
+      "info-settings-description": "우측 하단의 톱니바퀴 모양 설정 버튼을 통해 LLM에 대한 추가 설정을 구성할 수 있습니다. 답변 생성에 사용될 Temperature와 Top P 값을 변경할 수 있습니다. 또한 스트리밍을 지원하는 모델의 경우 스트리밍 모드를 활성화하거나 비활성화할 수 있습니다 (모델이 스트리밍을 지원하지 않는 경우 이 설정은 무시됩니다). 메타데이터를 켜면 LLM과 상호작용하는 데 사용되는 프롬프트나 RAG 저장소에서 검색된 문서 구절과 같은 답변에 대한 추가 정보가 표시됩니다.",
+      "info-multimodal-chat-title": "멀티모달 채팅",
+      "info-multimodal-chat-description": "멀티모달 모델 (예: Anthropic Claude 3)을 선택하면 대화에서 사용할 이미지를 업로드할 수 있습니다.",
+      "info-session-history-title": "세션 기록",
+      "info-session-history-description": "이전 세션의 대화 기록을 확인하려면 왼쪽 메뉴에서 <Link>세션</Link> 링크를 클릭하세요.",
+      "loading-models-text": "모델 로딩 중 (잠시 기다려 주세요)...",
+      "select-model-placeholder-text": "모델 선택",
+      "ready-state-connecting": "연결 중",
+      "ready-state-connected": "연결됨",
+      "ready-state-open": "열림",
+      "ready-state-closing": "닫는 중",
+      "ready-state-closed": "닫힘",
+      "ready-state-uninstantiated": "미체결",
+      "textarea-image": "생성하려는 이미지를 설명해 주세요.",
+      "textarea-video": "생성하려는 비디오를 설명해 주세요.",
+      "loading-agents-text": "에이전트 로딩 중 (잠시 기다려 주세요)...",
+      "select-agent-placeholder-text": "에이전트 선택 (선택 사항)",
+      "no-agent-available-text": "사용할 수 있는 에이전트가 없습니다.",
+      "loading-workspaces-text": "워크스페이스 로딩 중 (잠시 기다려 주세요)...",
+      "select-workspace-placeholder-text": "워크스페이스 선택 (RAG 데이터 소스)",
+      "no-workspace-available-text": "사용할 수 있는 워크스페이스가 없습니다.",
+      "multi-agent": {
+        "mode": "멀티 에이전트 모드",
+        "agents-selected": "{{count}}개 에이전트 선택됨",
+        "orchestrate": "Supervisor 에이전트가 {{count}}개의 전문 에이전트를 조율하여 응답합니다.",
+        "performance-notice": "성능 안내",
+        "performance-warning": "참고: 3개 이상의 에이전트를 사용하면 응답 시간이 길어질 수 있습니다.",
+        "performance-warning-agents": "{{count}}개의 에이전트를 사용하면 응답 시간이 길어질 수 있습니다",
+        "select-agents": "에이전트 선택",
+        "unnamed-agent": "이름 없는 에이전트"
+      }
+    },
+    "multichat": {
+      "config": {
+        "title": "설정",
+        "session-id-label": "세션 ID",
+        "streaming-label": "스트리밍",
+        "streaming-enabled": "활성화 (모델이 지원할 경우)",
+        "metadata-label": "메타데이터",
+        "show-metadata": "메타데이터 표시",
+        "use-semantic-search-label": "의미 기반 검색",
+        "use-semantic-search": "의미 기반 검색 사용",
+        "apply-guardrails-if-configured-label": "가드레일 적용",
+        "apply-guardrails-if-configured": "가드레일이 구성되어 있을 경우 가드레일로 입/출력을 검증",
+        "expand-context-if-supported-label": "컨텍스트 확장",
+        "expand-context-if-supported": "워크스페이스가 지원할 경우 섹션 기반 컨텍스트 확장",
+        "expand-context-max-chars-label": "확장 청크 최대 크기 (자)",
+        "context-document-limit-label": "컨텍스트에 포함될 최대 문서 (청크) 갯수",
+        "max-tokens-label": "최대 토큰",
+        "max-tokens-description": "LLM이 생성하는 최대 토큰 수입니다. 숫자가 클수록 응답이 길어집니다. 이것은 대상 모델과 밀접하게 관련되어 있습니다.",
+        "temperature-label": "다양성 조절값 (Temperature)",
+        "temperature-description": "더 높은 값으로 설정하면 일반적으로 보다 다양하고 독창적인 응답을 생성하지만 주제에서 벗어날 가능성도 높아집니다.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P는 토큰들의 확률 합계를 기준으로 상위 토큰들을 선택합니다. 핵 샘플링(nucleus sampling)으로도 알려진 이 하이퍼파라미터는 언어 모델 출력의 무작위성을 제어합니다. 이 방식은 전체 어휘를 무작위로 샘플링하는 기존 방식보다 더 다양하고 흥미로운 출력을 생성할 수 있습니다.",
+        "seed-label": "시드",
+        "seed-description": "비디오와 이미지 생성에서는 시드(seed) 값을 사용하여 동일한 출력을 여러 번 생성할 수 있습니다. 다른 시드 값을 사용하면 서로 다른 결과물이 생성됨을 보장합니다.",
+        "add-model-button-text": "모델 추가",
+        "clear-message-button-text": "메시지 초기화"
+      },
+      "error": {
+        "temperature-range": "온도 값은 0과 1.0 사이여야 합니다."
+      },
+      "textarea-placeholder": "메시지를 입력하세요.",
+      "textarea-generating-ressponse": "응답을 생성하고 있습니다...",
+      "textarea-listening": "수신 중...",
+      "workspace-placeholder": "워크스페이스 미사용 (RAG 데이터소스)",
+      "create-new-workspace": "새로운 워크스페이스 생성",
+      "info-title": "멀티채팅 사용하기",
+      "info-description": "멀티 채팅 플레이그라운드에서는 최대 4개의 LLM과 RAG <Link>워크스페이스</Link> 조합과 활용할 수 있습니다.",
+      "info-settings-title": "설정",
+      "info-settings-description": "우측 하단의 톱니바퀴 모양 설정 버튼을 통해 LLM에 대한 추가 설정을 구성할 수 있습니다. 답변 생성에 사용될 Temperature와 Top P 값을 변경할 수 있습니다. 또한 스트리밍을 지원하는 모델의 경우 스트리밍 모드를 활성화하거나 비활성화할 수 있습니다 (모델이 스트리밍을 지원하지 않는 경우 이 설정은 무시됩니다). 메타데이터를 켜면 LLM과 상호작용하는 데 사용되는 프롬프트나 RAG 저장소에서 검색된 문서 구절과 같은 답변에 대한 추가 정보가 표시됩니다.",
+      "info-session-history-title": "세션 기록",
+      "info-session-history-description": "모든 개별 대화는 저장되며 네비게이션 바의 <Link>세션</Link>을 통해 나중에 조회할 수 있습니다. 예를 들어, 3개의 채팅이 있다면 히스토리에 3개의 세션이 저장됩니다.",
+      "loading-models-text": "모델 로딩 중 (잠시 기다려 주세요)...",
+      "select-model-placeholder-text": "모델 선택",
+      "ready-state-connecting": "연결 중",
+      "ready-state-connected": "연결됨",
+      "ready-state-open": "열림",
+      "ready-state-closing": "닫는 중",
+      "ready-state-closed": "닫힘",
+      "ready-state-uninstantiated": "미체결"
+    },
+    "ir-chat": {
+      "config": {
+        "title": "설정",
+        "session-id-label": "세션 ID",
+        "streaming-label": "스트리밍",
+        "streaming-enabled": "활성화 (모델이 지원할 경우)",
+        "metadata-label": "메터데이터",
+        "show-metadata": "메타데이터 표시",
+        "max-tokens-label": "최대 토큰",
+        "max-tokens-description": "LLM이 생성하는 최대 토큰 수입니다. 숫자가 클수록 응답이 길어집니다. 이것은 대상 모델과 밀접하게 관련되어 있습니다.",
+        "temperature-label": "다양성 조절값 (Temperature)",
+        "temperature-description": "더 높은 값으로 설정하면 일반적으로 보다 다양하고 독창적인 응답을 생성하지만 주제에서 벗어날 가능성도 높아집니다.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P는 토큰들의 확률 합계를 기준으로 상위 토큰들을 선택합니다. 핵 샘플링(nucleus sampling)으로도 알려진 이 하이퍼파라미터는 언어 모델 출력의 무작위성을 제어합니다. 이 방식은 전체 어휘를 무작위로 샘플링하는 기존 방식보다 더 다양하고 흥미로운 출력을 생성할 수 있습니다.",
+        "seed-label": "시드",
+        "seed-description": "비디오와 이미지 생성에서는 시드(seed) 값을 사용하여 동일한 출력을 여러 번 생성할 수 있습니다. 다른 시드 값을 사용하면 서로 다른 결과물이 생성됨을 보장합니다."
+      },
+      "error": {
+        "temperature-range": "온도 값은 0과 1.0 사이여야 합니다."
+      },
+      "textarea-placeholder": "메시지를 입력하세요.",
+      "textareaa-describe-image": "생성할 이미지를 묘사해주세요.",
+      "textareaa-describe-video": "생성할 비디오를 묘사해주세요.",
+      "textarea-listening": "수신 중...",
+      "workspace-placeholder": "워크스페이스 미사용 (RAG 데이터소스)",
+      "create-new-workspace": "새로운 워크스페이스 생성",
+      "info-title": "채팅 사용하기",
+      "info-description": "채팅 플레이그라운드에서는 지정한 LLM과 추가적인 RAG 검색기와 상호작용할 수 있습니다. <Link>워크스페이스</Link> 콘솔에서 새로운 RAG 워크스페이스를 생성할 수 있습니다.",
+      "info-settings-title": "설정",
+      "info-settings-description": "우측 하단의 톱니바퀴 모양 설정 버튼을 통해 LLM에 대한 추가 설정을 구성할 수 있습니다. 답변 생성에 사용될 Temperature와 Top P 값을 변경할 수 있습니다. 또한 스트리밍을 지원하는 모델의 경우 스트리밍 모드를 활성화하거나 비활성화할 수 있습니다 (모델이 스트리밍을 지원하지 않는 경우 이 설정은 무시됩니다). 메타데이터를 켜면 LLM과 상호작용하는 데 사용되는 프롬프트나 RAG 저장소에서 검색된 문서 구절과 같은 답변에 대한 추가 정보가 표시됩니다.",
+      "info-multimodal-chat-title": "멀티모달 채팅",
+      "info-multimodal-chat-description": "멀티모달 모델 (예: Anthropic Claude 3)을 선택하면 대화에서 사용할 이미지를 업로드할 수 있습니다.",
+      "info-session-history-title": "세션 기록",
+      "info-session-history-description": "이전 세션의 대화 기록을 확인하려면 왼쪽 메뉴에서 <Link>세션</Link> 링크를 클릭하세요.",
+      "loading-models-text": "모델 로딩 중 (잠시 기다려 주세요)...",
+      "select-model-placeholder-text": "모델 선택",
+      "ready-state-connecting": "연결 중",
+      "ready-state-connected": "연결됨",
+      "ready-state-open": "열림",
+      "ready-state-closing": "닫는 중",
+      "ready-state-closed": "닫힘",
+      "ready-state-uninstantiated": "미체결",
+      "drawer": {
+        "header": "프롬프트",
+        "frequent-prompts-header": "자주 사용하는 프롬프트",
+        "frequent-prompts-apply": "적용"
+      }
+    }
+  },
+  "rag": {
+    "constants": {
+      "chunking-strategy": {
+        "recursive": {
+          "text": "재귀적 (Recursive)",
+          "description": "재귀적 청킹은 문서의 내용을 재귀적으로 분할하여 각 청크가 최대 길이를 초과하지 않도록 합니다. 이 방법은 문서의 구조를 유지하면서도 청크의 크기를 조절할 수 있습니다."
+        },
+        "semantic": {
+          "text": "의미 기반 (Semantic)",
+          "description": "의미 기반 청킹은 문서의 내용을 의미적으로 분할합니다. 이 방법은 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다."
+        }
+      }
+    },
+    "languages": {
+      "simple": "일반",
+      "arabic": "아랍어",
+      "armenian": "아르메니아어",
+      "basque": "바스크어",
+      "catalan": "카탈로니아어",
+      "danish": "덴마크어",
+      "dutch": "네덜란드어",
+      "english": "영어",
+      "finnish": "핀란드어",
+      "french": "프랑스어",
+      "german": "독일어",
+      "greek": "그리스어",
+      "hindi": "힌디어",
+      "hungarian": "헝가리어",
+      "indonesian": "인도네시아어",
+      "irish": "아일랜드어",
+      "italian": "이탈리아어",
+      "korean": "한국어",
+      "lithuanian": "리투아니아어",
+      "nepali": "네팔어",
+      "norwegian": "노르웨이어",
+      "portuguese": "포르투갈어",
+      "romanian": "루마니아어",
+      "russian": "러시아어",
+      "serbian": "세르비아어",
+      "spanish": "스페인어",
+      "swedish": "스웨덴어"
+    },
+    "similarityMetrics": {
+      "inner": "음의 내적 (<#>)",
+      "cosine": "코사인 유사도 (<=>)",
+      "l2": "유클리드 거리 (L2 노름) (<->)"
+    },
+    "page": {
+      "dashboard": {
+        "title": "대시보드",
+        "button": {
+          "add-data": "데이터 추가",
+          "semantic-search": "의미 기반 검색",
+          "upload-file": "파일 업로드",
+          "add-text": "텍스트 추가",
+          "add-qna": "Q&A 추가",
+          "crawl-website": "웹 사이트 크롤링"
+        },
+        "statistics": {
+          "title": "통계",
+          "workspaces": "워크스페이스",
+          "documents": "문서",
+          "vectors": "벡터",
+          "size": "크기"
+        },
+        "workspaces": {
+          "table": {
+            "header": {
+              "name": "이름",
+              "engine": "엔진",
+              "parsing-strategy": "파싱 전략",
+              "chunking-strategy": "청킹 전략",
+              "status": "상태",
+              "vectors": "벡터",
+              "documents": "문서",
+              "creation-date": "생성일시"
+            }
+          },
+          "button": {
+            "view": "조회",
+            "create-workspace": "워크스페이스 생성"
+          },
+          "title": "워크스페이스",
+          "view-all-workspaces": "모든 워크스페이스 보기"
+        }
+      },
+      "semantic-search": {
+        "title": "의미 기반 검색",
+        "workspace-select": {
+          "title": "워크스페이스",
+          "loading-workspaces": "워크스페이스 로딩 중 (잠시만 기다려주세요)...",
+          "placeholder": "워크스페이스를 선택하세요.",
+          "no-workspace-available": "사용 가능한 워크스페이스가 없습니다."
+        },
+        "query-text": {
+          "title": "검색 질의"
+        },
+        "query-result": {
+          "no-result-found": "검색 결과가 없습니다.",
+          "source-types": "소스 유형",
+          "document-type": "문서 유형",
+          "item-title": "타이틀",
+          "item-path": "경로",
+          "ranking-score-by-cross-encoder": "랭킹 점수 (크로스 인코더)",
+          "vector-search-score": "벡터 검색 점수",
+          "keyword-search-score": "키워드 검색 점수",
+          "tabs": {
+            "results": "결과",
+            "vector-search": "벡터 검색",
+            "keyword-search": "키워드 검색"
+          }
+        },
+        "info": {
+          "title": "의미 기반 검색",
+          "paragraph-1": "워크스페이스 내에서 주어진 질의에 대해 의미 기반으로 검색합니다."
+        },
+        "result": {
+          "details": {
+            "title": "상세 내용",
+            "workspace-id": "워크스페이스 ID",
+            "engine": "엔진",
+            "vector-search-metric": "벡터 검색 메트릭",
+            "workspace-languages": "워크스페이스 언어",
+            "detected-languages": "식별된 언어",
+            "effective-languages": "적용된 언어"
+          }
+        },
+        "button": {
+          "search": "검색"
+        }
+      },
+      "cross-encoders": {
+        "title": "크로스인코더 (리랭킹)",
+        "description": "크로스 인코더 모델은 데이터의 벡터 임베딩을 생성하는 대신 데이터 쌍에 대한 분류 방식을 사용합니다.",
+        "button": {
+          "rank-passages": "문장 순위화"
+        },
+        "container": {
+          "model": {
+            "header": "모델",
+            "cross-encoder-model-label": "크로스 인코더 모델",
+            "cross-encoder-model-placeholder": "크로스 인코더 모델을 선택하세요.",
+            "cross-encoder-model-loading": "크로스 인코더 모델 로딩 중 (잠시만 기다려 주세요)..."
+          },
+          "inputs": {
+            "header": "입력",
+            "item-label": "질의 텍스트",
+            "load-sample-data": "샘플 데이터 로드 (한국어)",
+            "load-sample-data-2": "샘플 데이터 로드 (영어)"
+          },
+          "passages": {
+            "header": "문장",
+            "item-label": {
+              "prefix": "문장"
+            },
+            "remove-passage": "입력값 제거",
+            "add-new-passage": "입력값 추가"
+          }
+        },
+        "info": {
+          "title": "크로스 인코더",
+          "paragraph-1": "크로스 인코더는 두 개의 입력 텍스트를 트랜스포머 레이어를 통해 동시에 처리하여 하나의 유사도 점수를 생성하는 신경망 모델로, 바이 인코더에 비해 계산 비용이 많이 들지만 텍스트 쌍 분류와 순위 지정 작업에서 높은 정확도를 보입니다."
+        }
+      },
+      "workspaces": {
+        "table": {
+          "loading": "워크스페이스 로딩 중 (잠시 기다려 주세요)...",
+          "filter": {
+            "placeholder": "워크스페이스 검색"
+          },
+          "header": {
+            "name": "이름",
+            "engine": "엔진",
+            "parsing-strategy": "파싱 전략",
+            "chunking-strategy": "청킹 전략",
+            "status": "상태",
+            "vectors": "벡터",
+            "documents": "문서",
+            "creation-date": "생성 일시"
+          }
+        },
+        "info": {
+          "title": "RAG 워크스페이스",
+          "paragraph-1": "RAG 워크스페이스는 <Link>RAG 엔진</Link>을 사용하여 구축됩니다.",
+          "paragraph-2": "RAG 엔진은 다음 명령어를 통해 배포 시에 설정할 수 있습니다."
+        },
+        "button": {
+          "view-details": "상세 정보",
+          "delete": "삭제",
+          "create-workspace": "워크스페이스 생성",
+          "semantic-search": "의미론적 검색",
+          "duplicate": "복사",
+          "upload-file": "파일 업로드",
+          "add-text": "텍스트 추가",
+          "add-qna": "Q&A 추가",
+          "crawl-website": "웹사이트 크롤링",
+          "add-rss-subscription": "RSS 구독 추가",
+          "add-data": "데이터 추가",
+          "choose-files": "파일 선택",
+          "choose-file": "파일 선택"
+        },
+        "title": "워크스페이스",
+        "tab": {
+          "files": {
+            "label": "파일",
+            "columns": {
+              "header": {
+                "name": "이름",
+                "status": "상태",
+                "upload-date": "업로드 일시",
+                "size": "크기",
+                "processing-time": "처리 시간",
+                "analysis-result": "분석 결과"
+              }
+            }
+          },
+          "texts": {
+            "label": "텍스트",
+            "columns": {
+              "header": {
+                "title": "제목",
+                "status": "상태",
+                "upload-date": "업로드 일시"
+              }
+            }
+          },
+          "qna": {
+            "label": "Q&A"
+          },
+          "websites": {
+            "label": "웹 사이트",
+            "columns": {
+              "header": {
+                "name": "이름",
+                "status": "상태",
+                "type": "타입",
+                "pages": "페이지",
+                "upload-date": "업로드 일시"
+              }
+            }
+          },
+          "rss-feeds": {
+            "label": "RSS 피드",
+            "columns": {
+              "header": {
+                "title": "제목",
+                "rss-feed-url": "RSS 피드 URL",
+                "rss-subscription-status": "RSS 구독 상태"
+              }
+            }
+          },
+          "qnas": {
+            "columns": {
+              "header": {
+                "title": "질문",
+                "status": "상태",
+                "upload-date": "업로드 일시"
+              }
+            }
+          },
+          "common": {
+            "description": "변경 사항이 반영되기까지 다소 시간이 걸릴 수 있습니다. 변경 사항을 확인하려면 새로 고침 버튼을 누르세요.",
+            "columns": {
+              "header": {
+                "delete": "삭제"
+              }
+            }
+          }
+        },
+        "add-data": {
+          "title": "데이터 추가",
+          "container": {
+            "workspace": {
+              "label": "레이블"
+            }
+          },
+          "tab": {
+            "upload-files": {
+              "label": "파일 업로드"
+            },
+            "add-texts": {
+              "label": "텍스트 추가"
+            },
+            "add-qnas": {
+              "label": "질의 응답 추가"
+            },
+            "crawl-website": {
+              "label": "웹 사이트 크롤링"
+            },
+            "rss-feeds": {
+              "label": "RSS 피드"
+            }
+          },
+          "upload-file": {
+            "constraint-text": "다음 파일 유형에 대해 100MB까지 업로드를 지원합니다.",
+            "gpu-settings-per-file": {
+              "header": "파일별 GPU 설정 (실험적 기능)",
+              "column-header-file-name": "파일 이름",
+              "column-header-override-use-gpu": "GPU 사용 재정의",
+              "use-gpu-for-this-file": "이 파일에 GPU 사용"
+            }
+          },
+          "add-texts": {
+            "form": {
+              "title": {
+                "label": "제목",
+                "placeholder": "내 문서"
+              },
+              "content": {
+                "label": "내용"
+              }
+            }
+          },
+          "add-qnas": {
+            "form": {
+              "question": {
+                "label": "질의"
+              },
+              "answer": {
+                "label": "응답"
+              }
+            }
+          },
+          "crawl-website": {
+            "option": {
+              "website": "웹 사이트",
+              "sitemap": "사이트맵"
+            },
+            "website-address": {
+              "label": "웹 사이트 주소",
+              "description": "주소는 http:// 혹은 https://로 시작해야 합니다."
+            },
+            "sitemap": {
+              "label": "사이트맵",
+              "description": "주소는 http:// 혹은 https://로 시작해야 합니다."
+            },
+            "follow-links": {
+              "label": "링크 추적",
+              "description": "웹사이트 내 링크를 탐색하여 더 많은 페이지를 추가로 수집합니다"
+            },
+            "page-limit": {
+              "label": "페이지 제한",
+              "description": "수집할 페이지 최대 개수"
+            },
+            "enabled-content-type": {
+              "label": "콘텐츠 유형",
+              "description": "수집 대상 콘텐츠 유형"
+            }
+          },
+          "add-rss-subscription": {
+            "rss-feed-url-label": "RSS 피드 URL",
+            "rss-feed-url-description": "주소는 http:// 혹은 https://로 시작해야 합니다.",
+            "rss-feed-title-label": "RSS 피드 타이틀",
+            "rss-feed-title-description": "나중에 식별할 수 있도록 피드에 제목을 지정하세요.",
+            "follow-links-label": "링크 추적",
+            "follow-links-description": "더 많은 페이지를 크롤링하기 위해 웹사이트의 링크를 따라갑니다.",
+            "link-limit-label": "페이지 제한",
+            "link-limit-description": "RSS 피드의 각 게시물마다 크롤링할 최대 페이지 수",
+            "content-types-label": "수집할 콘텐츠 유형",
+            "content-types-description": "크롤링을 허용할 콘텐츠 유형"
+          }
+        },
+        "dialog": {
+          "delete": {
+            "header": "워크스페이스 삭제",
+            "message": "정말로 이 워크스페이스를 삭제하시겠습니까 - ",
+            "warning-undo-impossible": "이 작업은 되돌릴 수 없습니다.",
+            "workspace-id": "워크스페이스 ID",
+            "proceeding-with-this-action": "계속 진행하면 워크스페이스 및 포함된 데이터가 삭제됩니다."
+          },
+          "delete-document": {
+            "header": "문서 삭제",
+            "message": "정말로 이 문서를 삭제하시겠습니다까 - ",
+            "warning-undo-impossible": "이 작업은 되돌릴 수 없습니다.",
+            "document-id": "문서 ID",
+            "proceeding-with-this-action": "계속 진행하면 문서 및 문서의 내용이 삭제됩니다."
+          }
+        }
+      },
+      "embeddings": {
+        "title": "임베딩",
+        "description": "텍스트는 임베딩 과정을 통해 벡터 공간에서 수치적으로 표현됩니다.",
+        "info": {
+          "title": "임베딩",
+          "paragraph-1": "하나 이상의 모델을 선택하고 여러 텍스트 단위 (청크)를 입력할 수 있습니다.",
+          "paragraph-2": "<Link1>코사인 유사도</Link1>와 <Link2>L2 노름(유클리드 노름이라고도 함)</Link2>를 통한 의미적 유사도가 계산되어 쉽게 비교할 수 있도록 행렬 형식으로 표시됩니다.",
+          "paragraph-3": "색상의 강도는 유사도에 따라 상대적입니다: 색상이 진할수록 텍스트 초작들이 더 유사함을 나타냅니다."
+        },
+        "status": {
+          "loading": "로딩 중..."
+        },
+        "container": {
+          "model": {
+            "header": "모델",
+            "embeddings-models-label": "임베딩 모델",
+            "embeddings-models-loading": "임베딩 모델 로딩 중 (잠시만 기다려 주세요)...",
+            "embeddings-models-placeholder": "임베딩 모델을 선택하세요."
+          },
+          "inputs": {
+            "header": "입력값",
+            "item-label": {
+              "prefix": "입력값"
+            },
+            "remove-input": "입력값 제거",
+            "load-sample-data": "샘플 데이터 로드 (한국어)",
+            "add-new-input": "입력값 추가",
+            "load-sample-data-2": "샘플 데이터 로드 (영어)"
+          }
+        },
+        "result": {
+          "relative-to-the-first-input": "첫번째 토큰 기준 상대값"
+        },
+        "button": {
+          "generate": "임베딩 생성"
+        }
+      },
+      "engines": {
+        "description": "Aurora Serverless v2 PostgreSQL은 pgvector를 활용하고, Amazon OpenSearch Serverless는 벡터 엔진을 사용하며, Kendra는 Retrieve API를 사용합니다.",
+        "title": "엔진",
+        "cards": {
+          "engine-id": "엔진 ID",
+          "state": "상태"
+        },
+        "state": {
+          "enabled": "활성화",
+          "disabled": "비활성화"
+        },
+        "loading-text": "엔진 로딩 중 (잠시만 기다려 주세요)..."
+      },
+      "create-workspace": {
+        "form": {
+          "aurora": {
+            "header": "오로라 워크스페이스 구성",
+            "metric": {
+              "label": "메트릭 (거리/유사도 함수)"
+            },
+            "indexing": {
+              "label": "인덱싱",
+              "description": "기본적으로 pgVector는 완벽한 Recall 수치를 지원하는 정확한 최근접 이웃 검색을 수행합니다. 성능을 위해 일부 Recall 수치를 희생하는 근사 최근접 이웃 검색을 사용하기 위해 인덱스를 추가할 수 있습니다. 일반적인 인덱스와 달리, 근사 인덱스를 추가한 후에는 쿼리에 대해 다른 결과가 나타날 수 있습니다.",
+              "create-index-toggle": "인덱스 생성"
+            },
+            "workspace-name": {
+              "label": "한글-label",
+              "placeholder": "한글-placeholder"
+            }
+          },
+          "common": {
+            "select-placeholder": "선택하세요",
+            "additional-settings": {
+              "parsing-strategy": {
+                "label": "파싱 전략",
+                "description": "문서에서 콘텐츠를 추출하고 처리하기 위한 파싱 전략을 선택하세요. 파싱 전략은 청킹 전에 다양한 문서 유형이 어떻게 처리되는지를 결정합니다."
+              },
+              "chunking-strategy": {
+                "label": "청크 분할 전략",
+                "description": "문서 내용을 작은 청크로 분할하기 위한 청킹 전략을 선택하세요. 청킹 전략은 문서 내용을 작은 청크로 분할하는 데 사용되며, 이후 각 청크는 벡터화됩니다.",
+                "recursive": {
+                  "label": "재귀적 (Recursive)",
+                  "description": "문서의 내용을 재귀적으로 분할하여 각 청크가 최대 길이를 초과하지 않도록 합니다."
+                },
+                "semantic": {
+                  "label": "의미 기반 (Semantic)",
+                  "description": "문서의 내용을 의미적으로 분할합니다. 이 방법은 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다.",
+                  "breakpoint-threshold-amount": {
+                    "label": "분할 임계값 (백분위)",
+                    "description": "분할 임계값은 청크 분할을 위한 의미적 유사도 기준값입니다. 낮은 값은 더 많은 분할을, 높은 값은 더 많은 문맥을 유지합니다 (기본값: 93)."
+                  }
+                }
+              },
+              "header": "추가 설정",
+              "text-splitter": {
+                "semantic-chunking": {
+                  "label": "텍스트 분할기",
+                  "description": "문서 내용을 의미적으로 분할하여 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다."
+                },
+                "label": "텍스트 분할기",
+                "description": "청크 크기는 벡터화되는 각 청크의 문자 제한 수입니다.",
+                "chunk-size": {
+                  "label": "청크 크기"
+                },
+                "chunk-overlap": {
+                  "label": "청크 중첩"
+                }
+              },
+              "cross-encoder": {
+                "label": "크로스 인코더",
+                "description": "엔진이 반환한 결과를 재순위화하기 위해 크로스 인코더 모델을 사용합니다.",
+                "placeholder": "크로스 인코더 모델을 선택하세요.",
+                "loading": "크로스 인코더 모델 로딩 중 (잠시만 기다려 주세요)..."
+              },
+              "hybrid-search": {
+                "label": "하이브리드 검색",
+                "description": "하이브리드 검색을 위해 OpenSearch 전문(全文) 검색 쿼리와 함께 벡터 유사도를 사용합니다. 결과의 순위를 매기기 위해서는 크로스 인코딩이 필요합니다.",
+                "use-hybrid-search-toggle": "하이브리드 검색 사용"
+              },
+              "custom-loaders": {
+                "label": "사용자 정의 로더",
+                "description": "사용자 정의 문서 로더를 사용하여 문서를 처리합니다.",
+                "toggle": "사용자 정의 로더 사용"
+              },
+              "advanced-rag": {
+                "label": "고급 RAG",
+                "description": "본 구현은 질의어 변환을 통한 문서 검색 향상을 위해 고급 RAG 기술을 사용합니다. 현재는 질의어 확장 방식이 구현되어 있으며, 질의어 확장이 LLM 추론을 필요로 하므로 OpenAI API 키가 필요합니다."
+              },
+              "advanced-rag-toggle": "고급 RAG 사용"
+            },
+            "load-and-store-settings": {
+              "header": "추가 설정 - 적재 (Load & Store)",
+              "extract-metadata": {
+                "label": "메타데이터 추출",
+                "description": "문서의 각 청크로부터 메타데이터를 추출하여 검색 단계에 사용할 수 있도록 합니다. 여기에는 제품/서비스 이름, 제목, 저자, 생성일자 등이 포함되며, 적재 시간이 다소 늘어날 수 있습니다. 또한 OpenAI API Key가 필요합니다.",
+                "toggle": "문서 청크로부터 메타데이터 추출"
+              },
+              "create-rag-agent": {
+                "label": "RAG Agent 자동 생성",
+                "description": "이 워크스페이스 전용 RAG Agent를 자동으로 생성하여 Agent Catalog에 등록합니다.",
+                "toggle": "RAG Agent 생성"
+              }
+            },
+            "retrieval-settings": {
+              "header": "추가 설정 - 조회 (Retrieval)"
+            },
+            "workspace-name": {
+              "label": "워크스페이스 이름",
+              "placeholder": "MyWorkspace"
+            },
+            "embeddings-model": {
+              "label": "임베딩 모델",
+              "placeholder": "임베딩 모델을 선택하세요.",
+              "loading": "임베딩 모델 로딩 중 (잠시만 기다려 주세요)..."
+            },
+            "data-languages": {
+              "label": "데이터 언어",
+              "placeholder": "데이터 언어를 선택하세요.",
+              "empty": "일치하는 데이터 언어가 없습니다."
+            },
+            "vector-search-parameters": {
+              "aoss-engine": {
+                "label": "OpenSearch 벡터 엔진",
+                "description": "벡터 유사도 검색에 사용되는 내부 라이브러리를 지정하는 옵션 (FAISS, Lucene, nmslib). (Default: FAISS)",
+                "placeholder": "OpenSearch 벡터 엔진을 선택하세요."
+              },
+              "similarity-metric": {
+                "label": "유사도 지표",
+                "description": "두 벡터가 얼마나 가까운지를 측정하는 수학적 함수 (예: 코사인, 내적, 유클리드 거리). (Default: L2)",
+                "placeholder": "유사도 지표를 선택하세요."
+              },
+              "m": {
+                "label": "M",
+                "description": "그래프를 구성할 때 각 노드가 가질 수 있는 최대 연결(이웃) 수. (Default: 16)"
+              },
+              "ef-construction": {
+                "label": "EF Construction",
+                "description": "인덱스를 구축할 때 탐색하는 이웃의 수. (Default: 100)"
+              },
+              "ef-search": {
+                "label": "EF Search",
+                "description": "검색할 때 탐색하는 이웃의 수. (Default: 100)"
+              }
+            }
+          },
+          "opensearch": {
+            "header": "오픈서치 워크스페이스 구성"
+          }
+        },
+        "description": "워크스페이스는 파일을 업로드하여 벡터 데이터베이스 중 하나에 인덱싱하고 저장할 수 있는 논리적 네임스페이스입니다. 원하는 임베딩 모델과 텍스트 분할 설정을 선택할 수 있습니다.",
+        "title": "워크스페이스 생성",
+        "container": {
+          "vector-engine": {
+            "header": "워크스페이스 엔진",
+            "label": "벡터 엔진",
+            "description": {
+              "aurora": "Pgvector는 PostgreSQL을 위한 오픈소스 벡터 유사도 검색 도구입니다.",
+              "opensearch": "Amazon OpenSearch Serverless의 벡터 엔진은 간단하고 확장 가능하며 고성능의 벡터 저장 및 검색 기능을 제공합니다.",
+              "kendra": "Kendra Retrieve API를 검색 강화 생성(RAG) 시스템의 검색기(Retriever)로 사용합니다.",
+              "bedrock_kb": "Bedrock Knowledge Base Retrieve API를 검색 강화 생성(RAG) 시스템의 검색기(Retriever)로 사용합니다.",
+              "neo4j": "Neo4j를 활용한 그래프 기반 저장소를 사용합니다. 엔터티 추출, 그래프 순회, 그리고 벡터 스토어 지원을 포함합니다."
+            }
+          }
+        },
+        "button": {
+          "create-workspace": "워크스페이스 생성"
+        }
+      },
+      "workspace-settings": {
+        "aurora": {
+          "header": "오로라 워크스페이스 설정",
+          "additional-settings": {
+            "indexing": {
+              "label": "인덱싱"
+            }
+          }
+        },
+        "common": {
+          "workspace-id": {
+            "label": "워크스페이스 ID"
+          },
+          "engine": {
+            "label": "엔진"
+          },
+          "name": {
+            "label": "이름"
+          },
+          "languages": {
+            "label": " 언어"
+          },
+          "status": {
+            "label": "상태"
+          },
+          "embeddings-provider": {
+            "label": "임베딩 공급자"
+          },
+          "embeddings-model": {
+            "label": "임베딩 모델"
+          },
+          "embeddings-dimension": {
+            "label": "임베딩 차원"
+          },
+          "additional-settings": {
+            "parsing-strategy": {
+              "label": "파싱 전략"
+            },
+            "chunking-strategy": {
+              "label": "청크 분할 전략",
+              "semantic": {
+                "label": "의미 기반 (Semantic)",
+                "description": "문서의 내용을 의미적으로 분할합니다. 이 방법은 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다.",
+                "breakpoint-threshold-amount": {
+                  "label": "분할 임계값 (백분위)",
+                  "description": "분할 임계값은 청크 분할을 위한 의미적 유사도 기준값입니다. 낮은 값은 더 많은 분할을, 높은 값은 더 많은 문맥을 유지합니다 (기본값: 93)."
+                }
+              }
+            },
+            "cross-encoder-provider": {
+              "label": "크로스 인코더 공급자"
+            },
+            "cross-encoder-model": {
+              "label": "크로스 인코더 모델"
+            },
+            "metric": {
+              "label": "메트릭 (거리/유사도 함수)"
+            },
+            "hybrid-search": {
+              "label": "하이브리드 검색"
+            },
+            "chunk-size": {
+              "label": "청크 크기"
+            },
+            "chunk-overlap": {
+              "label": "청크 중첩"
+            },
+            "advanced-rag": {
+              "label": "고급 RAG"
+            },
+            "custom-loaders": {
+              "label": "사용자 정의 로더"
+            }
+          },
+          "load-and-store-settings": {
+            "extract-metadata": {
+              "label": "메타데이터 추출"
+            }
+          },
+          "statistics": {
+            "vectors": {
+              "label": "벡터"
+            }
+          }
+        },
+        "opensearch": {
+          "header": "오픈서치 워크스페이스 설정"
+        }
+      }
+    },
+    "strings": {
+      "document-type-to-add-string": {
+        "files": "파일 업로드",
+        "texts": "텍스트 추가",
+        "qnas": "Q&A 추가",
+        "websites": "웹 사이트 크롤링",
+        "rssfeeds": "RSS 피드에 구독 추가",
+        "rssposts": "RSS 포스트 추가"
+      },
+      "document-type-to-string": {
+        "file": "파일",
+        "text": "텍스트",
+        "qna": "Q&A",
+        "website": "웹 사이트",
+        "rssfeed": "RSS 피드",
+        "rsspost": "RSS 포스트"
+      },
+      "document-type-to-title-string": {
+        "files": "파일",
+        "texts": "텍스트",
+        "qnas": "Q&A",
+        "websites": "웹 사이트",
+        "rssfeeds": "RSS 피드",
+        "rssposts": "RSS 포스트"
+      }
+    },
+    "source": {
+      "type": {
+        "vector-database": "벡터 데이터베이스",
+        "search-engine": "검색 엔진"
+      }
+    }
+  },
+  "workspace": {
+    "engineMap": {
+      "aurora": "오로라 서버리스 Serverless v2 (pgvector)",
+      "opensearch": "오픈서치 서버리스",
+      "kendra": "켄드라",
+      "bedrock_kb": "베드락 지식 베이스"
+    },
+    "statusTypeMap": {
+      "unknown": "알 수 없음",
+      "pending": "대기",
+      "submitted": "요청됨",
+      "creating": "생성 중",
+      "ready": "사용 가능",
+      "created": "생성 완료",
+      "processing": "처리 중",
+      "processed": "처리 완료",
+      "deleting": "삭제 중",
+      "error": "에러",
+      "disabled": "비활성",
+      "enabled": "활성"
+    },
+    "statusMap": {
+      "unknown": "알 수 없음",
+      "pending": "대기",
+      "submitted": "요청됨",
+      "creating": "생성 중",
+      "ready": "사용 가능",
+      "created": "생성 완료",
+      "processing": "처리 중",
+      "processed": "처리 완료",
+      "deleting": "삭제 중",
+      "error": "에러",
+      "disabled": "비활성",
+      "enabled": "활성"
+    },
+    "distanceFunctionScoreMapAurora": {
+      "inner": "음의 내적",
+      "cosine": "코사인 유사도",
+      "l2": "유클리드 거리 / L2 노름"
+    },
+    "distanceFunctionScoreMapOpenSearch": {
+      "l2": "1 / (1 + L2 Norm)"
+    },
+    "sourceTypeMap": {
+      "vector_search": "벡터 검색",
+      "keyword_search": "키워드 검색",
+      "kendra": "켄드라"
+    },
+    "documentTypeMap": {
+      "file": "파일",
+      "text": "텍스트",
+      "website": "웹 사이트",
+      "qna": "Q&A",
+      "rss": "RSS 피드"
+    }
+  },
+  "breadcrumb": {
+    "sessions": "세션",
+    "models": "모델",
+    "workspaces": "워크스페이스",
+    "semantic-search": "의미 기반 검색",
+    "embeddings": "임베딩",
+    "cross-encoders": "크로스 인코더",
+    "engines": "엔진",
+    "create-workspace": "워크스페이스 생성",
+    "applications": "애플리케이션",
+    "agents": "에이전트",
+    "agent-ide": "에이전트 IDE"
+  },
+  "agentIde": {
+    "title": "에이전트 IDE",
+    "editAgent": "에이전트 편집",
+    "header": {
+      "newFromTemplate": "템플릿으로 시작",
+      "backToAgents": "에이전트로 돌아가기"
+    },
+    "fileExplorer": {
+      "title": "파일",
+      "newFile": "새 파일"
+    },
+    "editor": {
+      "selectTemplate": "템플릿을 선택하여 시작하세요",
+      "selectFile": "탐색기에서 파일을 선택하세요"
+    },
+    "newFile": {
+      "header": "새 파일",
+      "label": "파일 이름",
+      "description": "확장자를 포함하세요 (예: tools.py, config.yaml)",
+      "cancel": "취소",
+      "create": "생성"
+    },
+    "deploy": {
+      "agentName": "에이전트 이름",
+      "description": "설명",
+      "descriptionPlaceholder": "에이전트의 역할, 사용 도구, 예상 동작을 상세히 기술하세요...",
+      "save": "저장",
+      "deployToAgentCore": "AgentCore에 배포"
+    },
+    "template": {
+      "header": "에이전트 템플릿 선택",
+      "cancel": "취소",
+      "create": "프로젝트 생성",
+      "recommended": "추천",
+      "files": "파일",
+      "strands": {
+        "name": "Strands 에이전트 (추천)",
+        "description": "Strands Agents 프레임워크를 사용한 도구 호출 기반 단일 에이전트 패턴. 프로덕션 RAG 에이전트에 최적화되어 있습니다."
+      },
+      "crewai": {
+        "name": "CrewAI 멀티 에이전트",
+        "description": "CrewAI 프레임워크를 사용한 전문 역할 기반 멀티 에이전트 크루. 다단계 추론과 검증이 필요한 복잡한 워크플로우에 적합합니다."
+      },
+      "langgraph": {
+        "name": "LangGraph 워크플로우",
+        "description": "LangGraph를 사용한 상태 기반 그래프 워크플로우. 구조화된 데이터 파이프라인, 조건 분기, 복잡한 오케스트레이션 패턴에 적합합니다."
+      }
+    },
+    "output": {
+      "title": "출력",
+      "placeholder": "저장 또는 배포 시 출력이 여기에 표시됩니다...",
+      "loadingSource": "[INFO] 에이전트 소스 로드 중: {{agentId}}...",
+      "loadedSource": "[OK] \"{{name}}\"의 파일 {{count}}개를 로드했습니다",
+      "noSourceFound": "[WARN] {{agentId}}에 대한 저장된 소스를 찾을 수 없습니다",
+      "loadSourceError": "[ERROR] 소스 로드 실패: {{msg}}",
+      "createdProject": "[INFO] {{framework}} 템플릿으로 새 프로젝트를 생성했습니다",
+      "projectFiles": "[INFO] 파일: {{files}}",
+      "createdFile": "[INFO] 파일 생성: {{fileName}}",
+      "deletedFile": "[INFO] 파일 삭제: {{path}}",
+      "savingSource": "[INFO] 에이전트 소스 파일 저장 중...",
+      "saveSuccess": "[OK] {{count}}개 파일을 저장했습니다",
+      "saveError": "[ERROR] 저장 실패: {{msg}}",
+      "checkAgentStatus": "[INFO] 에이전트 페이지에서 상태를 확인하세요.",
+      "deployError": "[ERROR] 배포 실패: {{msg}}"
+    }
+  },
+  "sessions": {
+    "page": {
+      "title": "세션 기록",
+      "description": "이전 대화 세션 목록",
+      "button": {
+        "new-session": "새 세션",
+        "refresh-session": "새로 고침",
+        "delete-session": "세션 삭제",
+        "delete-all-sessions": "모든 세션 삭제"
+      },
+      "table": {
+        "header": {
+          "title": "제목",
+          "time": "시간"
+        }
+      },
+      "preferences": {
+        "title": "설정",
+        "item": {
+          "page-size": "페이지 크기"
+        }
+      }
+    }
+  },
+  "models": {
+    "page": {
+      "title": "모델",
+      "table": {
+        "header": {
+          "provider": "공급자",
+          "name": "이름",
+          "rag-supported": "RAG 지원",
+          "input-modalities": "입력 양태 (모달리티)",
+          "output-modalities": "출력 양태 (모달리티)",
+          "streaming": "스트리밍"
+        }
+      },
+      "info-title": "기반 모델",
+      "info-paragraph-1": "Amazon Bedrock의 경우 설정된 AWS 리전에서 사용 가능한 모든 모델을 표시합니다.",
+      "info-paragraph-2": "Amazon Bedrock <Link>모델 액세스</Link> 페이지를 통해 사용하려는 모델에 대한 액세스를 요청해야 할 수도 있습니다.",
+      "filter": {
+        "placeholder": "모델 검색"
+      }
+    }
+  },
+  "filter-props": {
+    "filteringAriaLabel": "선택",
+    "dismissAriaLabel": "확인",
+    "groupValuesText": "값",
+    "groupPropertiesText": "그룹 속성",
+    "operatorsText": "연산자",
+    "operationAndText": "그리고",
+    "operationOrText": "혹은",
+    "operatorLessText": "미만",
+    "operatorLessOrEqualText": "이하",
+    "operatorGreaterText": "초과",
+    "operatorGreaterOrEqualText": "이상",
+    "operatorContainsText": "포함",
+    "operatorDoesNotContainText": "포함하지 않음",
+    "operatorEqualsText": "일치",
+    "operatorDoesNotEqualText": "일치하지 않음",
+    "editTokenHeader": "필터 편집",
+    "propertyText": "속성",
+    "operatorText": "연산자",
+    "valueText": "값",
+    "cancelActionText": "취소",
+    "applyActionText": "적용",
+    "allPropertiesLabel": "모든 속성",
+    "tokenLimitShowMore": "더 보기",
+    "tokenLimitShowFewer": "줄여 보기",
+    "clearFiltersText": "필터 지우기",
+    "removeTokenButtonAriaLabelPrefix": "토큰 제거",
+    "enteredTextLabelPrefix": "사용:"
+  },
+  "admin": {
+    "page": {
+      "applications": {
+        "button": {
+          "create-application-configuration": "애플리케이션 생성"
+        },
+        "title": "애플리케이션",
+        "configuration": {
+          "resource-name": "애플리케이션",
+          "header": "애플리케이션 구성",
+          "form": {
+            "name-label": "애플리케이션 이름",
+            "name-description": "이 이름은 최종 사용자에게 표시됩니다.",
+            "name-placeholder": "내 애플리케이션",
+            "model-label": "모델",
+            "model-placeholder": "모멜을 선택하세요.",
+            "workspace-label": "워크스페이스",
+            "workspace-placeholder": "워크스페이스를 선택하세요 (RAG 데이터 소스)",
+            "workspace-empty": "워크스페이스가 없습니다.",
+            "roles-label": "역할",
+            "roles-placeholder": "역할을 선택하세요.",
+            "model-settings": {
+              "header": "모델 설정",
+              "system-prompt-label": "시스템 프롬프트. 설정되지 않은 경우 기본 프롬프트가 사용됩니다.",
+              "system-prompt-description": "이 프롬프트는 워크스페이스가 선택되지 않은 경우에만 사용됩니다.",
+              "system-prompt-placeholder": "시스템 프롬프트",
+              "workspace-system-prompt-label": "워크스페이스 사용 시의 시스템 프롬프트입니다. 설정되지 않은 경우 기본 프롬프트가 사용됩니다.",
+              "workspace-system-prompt-description": "이 프롬프트는 워크스페이스가 선택된 경우에만 사용됩니다.",
+              "workspace-system-prompt-placeholder": "워크스페이스 사용 시 시스템 프롬프트",
+              "condense-system-prompt-label": "축약 시스템 프롬프트입니다. 설정하지 않으면 기본 프롬프트가 사용됩니다.",
+              "condense-system-prompt-description": "워크스페이스 엔진이 사용하는 하나의 짧은 쿼리로 사용자 세션 기록을 압축합니다.",
+              "condense-system-prompt-placeholder": "축약 시스템 프롬프트",
+              "image-input-label": "이미지 입력",
+              "image-input-description": "모델이 지원하는 경우, 사용자가 이미지를 세션에 업로드하여 모델이 분석할 수 있습니다.",
+              "image-input-toggle": "이미지 입력 허용",
+              "video-input-label": "비디오 입력",
+              "video-input-description": "모델이 지원하는 경우, 사용자가 비디오를 세션에 업로드하여 모델이 분석할 수 있습니다.",
+              "video-input-toggle": "비디오 입력 허용",
+              "document-input-label": "문서 입력",
+              "document-input-description": "모델이 지원하는 경우, 사용자가 텍스트 문서를 세션에 업로드할 수 있습니다. 예를 들어, 문서를 요약할 수 있습니다.",
+              "document-input-toggle": "문서 입력 허용",
+              "streaming-label": "스트리밍",
+              "streaming-description": "선택한 모델이 지원하는 경우 (가드레일은 선택된 Bedrock 모델을 제외하고 스트리밍을 비활성화합니다).",
+              "streaming-toggle": "활성화",
+              "max-token-label": "최대 토큰",
+              "max-token-description": "LLM이 생성하는 최대 토큰 수입니다. 숫자가 높을수록 응답이 길어집니다. 이는 대상 모델과 직접적으로 관련이 있습니다.",
+              "temperature-label": "온도",
+              "temperature-description": "높은 온도 설정은 일반적으로 더 다양하고 창의적인 출력을 생성하지만, 주제에서 벗어날 가능성도 높아질 수 있습니다.",
+              "top-p-label": "Top-P",
+              "top-p-description": "Top-P는 확률의 합계를 기반으로 상위 토큰을 선택합니다. 핵 샘플링이라고도 하며, 언어 모델 출력의 무작위성을 제어하는 또 다른 하이퍼파라미터입니다. 이 방법은 전체 어휘를 무작위로 샘플링하는 전통적인 방법보다 더 다양하고 흥미로운 출력을 생성할 수 있습니다."
+            }
+          }
+        },
+        "filter": {
+          "placeholder": "애플리케이션 펄터링"
+        },
+        "table": {
+          "header": {
+            "name": "이름",
+            "model": "모델",
+            "workspace": "워크스페이스",
+            "roles": "역할",
+            "image-input": "이미지 입력",
+            "video-input": "비디오 입력",
+            "document-input": "문서 입력",
+            "creation-date": "생성 일자"
+          }
+        },
+        "manage-application": {
+          "description": "애플리케이션은 최종 사용자가 상호작용할 수 있는 모델과 RAG 워크스페이스를 정의합니다.",
+          "header": "애플리케이션 관리"
+        }
+      },
+      "agents": {
+        "table": {
+          "loading": "에이전트 로딩 중...",
+          "filter": {
+            "placeholder": "에이전트 검색"
+          },
+          "header": {
+            "agent-name": "에이전트 이름",
+            "type": "타입",
+            "deployment-type": "배포 타입",
+            "description": "설명",
+            "status": "상태",
+            "version": "버전",
+            "created": "생성 일시",
+            "actions": "작업"
+          }
+        },
+        "button": {
+          "upload-agent": "에이전트 업로드",
+          "delete": "삭제",
+          "view-details": "상세 정보",
+          "refresh": "새로고침",
+          "create-agent": "에이전트 생성",
+          "create-team": "에이전트 팀 생성",
+          "register-external": "외부 에이전트 등록"
+        },
+        "status": {
+          "creating": "생성 중",
+          "updating": "업데이트 중",
+          "deleting": "삭제 중",
+          "active": "활성",
+          "failed": "실패",
+          "deleted": "삭제됨"
+        },
+        "type": {
+          "custom": "커스텀",
+          "agentcore-runtime": "AgentCore 런타임"
+        },
+        "deployment-type": {
+          "direct-code": "직접 코드",
+          "container": "컨테이너"
+        },
+        "empty-state": {
+          "title": "에이전트 없음",
+          "description": "표시할 에이전트가 없습니다. 첫 번째 에이전트를 업로드하여 시작하세요."
+        },
+        "delete-modal": {
+          "header": "에이전트 삭제",
+          "confirm-message": "에이전트를 삭제하시겠습니까",
+          "warning-title": "다음 리소스가 영구적으로 삭제됩니다:",
+          "warning-items": {
+            "runtime": "AgentCore 런타임",
+            "ecr": "모든 버전 이미지가 포함된 ECR 리포지토리",
+            "s3": "S3 소스 파일",
+            "iam": "IAM 실행 역할",
+            "dynamodb": "DynamoDB 레코드"
+          },
+          "warning-footer": "이 작업은 취소할 수 없습니다.",
+          "button-cancel": "취소",
+          "button-delete": "에이전트 삭제"
+        },
+        "flash-message": {
+          "upload-success": "에이전트 \"{{agentName}}\"이(가) 성공적으로 업로드되었으며 배포가 시작되었습니다. 테이블에서 상태를 확인하세요.",
+          "delete-success": "에이전트 \"{{agentName}}\"을(를) 성공적으로 삭제했습니다.",
+          "delete-error": "에이전트 삭제 실패: {{error}}",
+          "team-create-started": "에이전트 팀 생성이 시작되었습니다"
+        },
+        "title": "에이전트",
+        "tab": {
+          "agents": "에이전트",
+          "teams": "팀",
+          "accessMgmt": "접근 권한 관리",
+          "management": "관리"
+        },
+        "myAgents": {
+          "title": "내 에이전트",
+          "filterPlaceholder": "에이전트 검색",
+          "empty": "사용 가능한 에이전트가 없습니다",
+          "noMatch": "검색 결과가 없습니다",
+          "browseCatalog": "에이전트 카탈로그",
+          "pendingApprovals": "건의 승인 대기 중인 구독 요청",
+          "approve": "승인",
+          "reject": "거부",
+          "unsubscribeHeader": "구독 해지",
+          "unsubscribe": "구독 해지",
+          "unsubscribeConfirm": "\"{{agentName}}\" 에이전트의 구독을 해지하시겠습니까?",
+          "unsubscribeSuccess": "\"{{agentName}}\" 에이전트의 구독을 해지했습니다.",
+          "deleteAgentHeader": "에이전트 삭제",
+          "deleteAgentConfirm": "\"{{agentName}}\" 에이전트를 카탈로그에서 삭제하시겠습니까?",
+          "deleteAgentWarning": "구독자가 있는 경우 DEPRECATED 상태로 전환됩니다. 구독자가 없으면 즉시 삭제됩니다.",
+          "col": {
+            "name": "에이전트 이름",
+            "category": "카테고리",
+            "access": "접근",
+            "status": "상태",
+            "version": "버전",
+            "description": "설명",
+            "actions": "작업"
+          },
+          "access": {
+            "owned": "소유",
+            "subscribed": "구독",
+            "catalog": "카탈로그"
+          },
+          "status": {
+            "pendingApproval": "승인 대기",
+            "deploying": "배포 중...",
+            "failed": "실패",
+            "rejected": "거부됨"
+          }
+        },
+        "catalogModal": {
+          "title": "에이전트 카탈로그",
+          "search": "에이전트 검색...",
+          "empty": "카탈로그에 등록된 에이전트가 없습니다",
+          "filterStatus": "상태",
+          "filterType": "유형",
+          "viewAll": "전체 보기",
+          "viewByCategory": "카테고리별 보기",
+          "subscribed": "구독됨",
+          "pendingApproval": "승인 대기",
+          "subscribe": "구독 신청",
+          "subscribeConfirm": "구독 확인",
+          "confidentialWarning": "구독 신청 후 관리자 승인이 필요합니다.",
+          "approvalRequired": "구독 신청 후 관리자 승인이 필요합니다.",
+          "reasonLabel": "요청 사유",
+          "reasonDesc": "선택 사항. 관리자가 승인 시 참고합니다.",
+          "reasonPlaceholder": "이 에이전트를 사용하려는 이유를 입력하세요...",
+          "col": {
+            "name": "이름",
+            "version": "버전",
+            "type": "유형",
+            "status": "상태",
+            "owner": "소유자",
+            "classification": "분류",
+            "description": "설명"
+          }
+        },
+        "accessMgmt": {
+          "tabPending": "승인 대기",
+          "tabAll": "전체 현황",
+          "tabGrant": "구독 부여",
+          "pendingTitle": "승인 대기 요청",
+          "allTitle": "전체 접근 권한",
+          "noPending": "승인 대기 중인 요청이 없습니다",
+          "noRecords": "접근 권한 기록이 없습니다",
+          "approve": "승인",
+          "reject": "거부",
+          "revoke": "해지",
+          "grantTitle": "에이전트 구독 직접 부여",
+          "grantDesc": "선택한 사용자에게 에이전트 구독을 즉시 부여합니다 (승인 절차 없이).",
+          "grantBtn": "구독 부여",
+          "grantModalTitle": "에이전트 구독 부여",
+          "grantUser": "사용자 선택",
+          "grantUserPlaceholder": "사용자를 선택하세요",
+          "grantAgent": "에이전트 선택",
+          "grantAgentPlaceholder": "에이전트를 선택하세요",
+          "col": {
+            "user": "사용자",
+            "agent": "에이전트",
+            "status": "상태",
+            "requested": "요청일",
+            "reason": "요청 사유",
+            "approvedBy": "승인자",
+            "actions": "작업"
+          }
+        },
+        "token": {
+          "issueButton": "토큰 발급",
+          "integrationInfoButton": "통합 정보",
+          "issueModal": {
+            "title": "JWT 토큰 발급",
+            "description": "15분간 유효한 Bearer 토큰을 발급합니다. 토큰은 메모리에만 보관되며 모달을 닫으면 사라집니다.",
+            "agentLabel": "에이전트",
+            "agentCardIdLabel": "에이전트 카드 ID (aud)",
+            "issueCta": "발급",
+            "reissueCta": "재발급",
+            "jwtLabel": "JWT (Bearer Token)",
+            "copy": "복사",
+            "copied": "복사됨",
+            "expiresIn": "만료까지",
+            "expired": "만료됨",
+            "revokeCta": "이 토큰 해지",
+            "revoking": "해지 중...",
+            "revoked": "해지됨 (denylist 등록됨, 자연 만료까지 실제 차단은 exp 이후)",
+            "agentUrl": "에이전트 엔드포인트",
+            "examples": "사용 예시",
+            "tabCurl": "curl",
+            "tabPython": "Python",
+            "tabNode": "Node.js",
+            "close": "닫기",
+            "errorNoSubscription": "활성 구독이 없습니다.",
+            "errorGeneral": "토큰 발급 실패: {{error}}",
+            "errorRevoke": "토큰 해지 실패: {{error}}"
+          },
+          "integrationModal": {
+            "title": "Agent 통합 정보",
+            "description": "외부 Agent에서 이 정보로 JWT를 로컬 검증하세요. JWKS를 1시간 캐시하고 aud==agentCardId를 강제해야 합니다.",
+            "issuer": "Issuer",
+            "jwks": "JWKS URI",
+            "audience": "Expected Audience (agentCardId)",
+            "tokenEndpoint": "Token Endpoint",
+            "revocationEndpoint": "Revocation Endpoint",
+            "codeExamples": "검증 코드 예시",
+            "tabPython": "Python (PyJWT)",
+            "tabNode": "Node.js (jose)",
+            "tabGo": "Go (go-jose)",
+            "docsLink": "통합 가이드 전체 문서 보기",
+            "copied": "복사됨",
+            "close": "닫기"
+          },
+          "activeTokens": {
+            "title": "내 활성 토큰",
+            "subtitle": "현재 유효한 JWT 목록 (exp 도달 시 자동 제거됩니다)",
+            "col": {
+              "agent": "Agent",
+              "jti": "토큰 ID",
+              "issued": "발급",
+              "expires": "만료",
+              "remaining": "남은 시간"
+            },
+            "empty": "활성 토큰이 없습니다.",
+            "revokeHint": "개별 jti 해지 UI는 Phase 2에서 제공됩니다. 지금은 구독을 해지하면 cascade로 전체 해지됩니다.",
+            "autoRefresh": "60초마다 자동 갱신",
+            "refresh": "새로고침"
+          }
+        },
+        "teams": {
+          "title": "에이전트 팀",
+          "empty": "생성된 팀이 없습니다. 첫 번째 팀을 생성해 보세요.",
+          "column": {
+            "name": "팀 이름",
+            "agents": "에이전트",
+            "status": "상태",
+            "created": "생성일",
+            "lastUsed": "마지막 사용",
+            "actions": "작업"
+          },
+          "button": {
+            "create": "팀 생성",
+            "delete": "삭제",
+            "viewDetails": "상세정보",
+            "cancel": "취소",
+            "confirmDelete": "팀 삭제"
+          },
+          "status": {
+            "creating": "생성 중",
+            "ready": "준비 완료",
+            "failed": "실패",
+            "deleting": "삭제 중"
+          },
+          "create-modal": {
+            "header": "에이전트 팀 생성",
+            "team-name": "팀 이름",
+            "select-agents": "에이전트 선택 (2-10개)",
+            "info": "수퍼바이저 에이전트가 자동으로 생성됩니다.",
+            "select-workspace": "워크스페이스 (선택사항)",
+            "workspace-info": "워크스페이스를 선택하면 팀에서 RAG 문서 검색을 사용할 수 있습니다.",
+            "supervisor-model": "수퍼바이저 모델 (선택사항)",
+            "supervisor-model-info": "스페셜리스트 에이전트를 조율하는 수퍼바이저 에이전트의 LLM 모델입니다.",
+            "specialist-model": "스페셜리스트 모델 (선택사항)",
+            "specialist-model-info": "스페셜리스트 에이전트의 LLM 모델입니다. 미설정 시 수퍼바이저 모델을 사용합니다."
+          },
+          "delete-confirm": {
+            "header": "팀 삭제",
+            "body": "\"{{name}}\" 팀을 삭제하시겠습니까? 수퍼바이저 에이전트도 함께 삭제됩니다."
+          },
+          "detail": {
+            "back": "목록으로",
+            "team-id": "팀 ID",
+            "status": "상태",
+            "created": "생성일",
+            "last-accessed": "마지막 접근",
+            "invocations": "호출 횟수",
+            "errors": "오류 횟수",
+            "supervisor-model": "수퍼바이저 모델",
+            "specialist-model": "스페셜리스트 모델",
+            "workspace": "워크스페이스",
+            "supervisor-agent": "수퍼바이저 에이전트",
+            "runtime-arn": "런타임 ARN",
+            "system-prompt": "시스템 프롬프트",
+            "view-prompt": "현재 프롬프트 보기",
+            "edit-prompt": "시스템 프롬프트 수정",
+            "edit-prompt-header": "수퍼바이저 시스템 프롬프트 수정",
+            "edit-prompt-desc": "수퍼바이저 에이전트의 시스템 프롬프트를 수정합니다. 업데이트 후 재배포에 2-3분 소요됩니다.",
+            "reset-default": "기본 프롬프트로 복구",
+            "update-redeploy": "업데이트 및 재배포",
+            "team-structure": "팀 구조",
+            "member-agents": "멤버 에이전트",
+            "test-invocation": "테스트 호출",
+            "connected": "연결됨",
+            "new-conversation": "새 대화",
+            "enter-message": "메시지를 입력하세요...",
+            "send": "전송",
+            "start-conversation": "에이전트 팀과 대화를 시작하세요",
+            "you": "나",
+            "agent-team": "에이전트 팀",
+            "processing": "처리 중...",
+            "default": "기본값",
+            "agent-default": "에이전트 기본값",
+            "same-as-supervisor": "수퍼바이저와 동일",
+            "none": "없음"
+          }
+        },
+        "aria-label": {
+          "refresh": "에이전트 목록 새로고침",
+          "auto-refresh-enabled": "자동 새로고침 비활성화",
+          "auto-refresh-disabled": "자동 새로고침 활성화"
+        },
+        "upload-modal": {
+          "header-upload": "에이전트 업로드",
+          "header-update": "에이전트 업데이트",
+          "button-cancel": "취소",
+          "button-upload": "업로드 및 배포",
+          "button-update": "업데이트 및 배포",
+          "field": {
+            "agent-name": {
+              "label": "에이전트 이름",
+              "placeholder": "my_custom_agent",
+              "constraint-text": "문자로 시작해야 하며, 문자, 숫자, 밑줄만 포함 가능 (최대 48자)",
+              "constraint-text-readonly": "업데이트 중에는 에이전트 이름을 변경할 수 없습니다",
+              "error-required": "에이전트 이름은 필수입니다",
+              "error-max-length": "에이전트 이름은 48자 이하여야 합니다",
+              "error-start-letter": "에이전트 이름은 문자로 시작해야 합니다",
+              "error-invalid-chars": "에이전트 이름은 문자, 숫자, 밑줄만 포함할 수 있습니다"
+            },
+            "description": {
+              "label": "설명",
+              "placeholder": "이 에이전트가 수행하는 작업을 설명하세요...",
+              "constraint-text": "선택 사항"
+            },
+            "deployment-type": {
+              "label": "배포 타입",
+              "constraint-text-readonly": "업데이트 중에는 배포 타입을 변경할 수 없습니다",
+              "direct-code": {
+                "label": "직접 코드 배포",
+                "description": "Python 코드를 직접 배포 (최대 200MB, 빠른 콜드 스타트)"
+              },
+              "container": {
+                "label": "컨테이너 배포",
+                "description": "Docker 컨테이너로 배포 (최대 10GB, 커스텀 종속성 지원)"
+              }
+            },
+            "agent-code": {
+              "label": "에이전트 코드 (ZIP)",
+              "label-update": "새 에이전트 코드 (ZIP)",
+              "constraint-text": "최대 크기: 200MB",
+              "description-update": "새 버전을 생성하려면 새 코드를 업로드하세요",
+              "description-required": "필수 파일:",
+              "required-files": {
+                "python": "BedrockAgentCoreApp이 포함된 Python 파일",
+                "requirements": "bedrock-agentcore가 포함된 requirements.txt",
+                "dockerfile": "Dockerfile (선택 사항 - 포함되지 않은 경우 자동 생성됨)"
+              },
+              "file-upload": {
+                "upload-button-single": "파일 선택",
+                "upload-button-multiple": "파일 선택",
+                "dropzone-single": "업로드할 파일을 드롭하세요",
+                "dropzone-multiple": "업로드할 파일들을 드롭하세요",
+                "remove-file": "파일 {index} 제거",
+                "show-fewer": "파일 적게 표시",
+                "show-more": "파일 더 표시",
+                "error-icon": "오류"
+              },
+              "constraint-text-zip": ".zip 파일만 지원됩니다"
+            },
+            "upload-progress": {
+              "label": "업로드 진행률",
+              "uploading": "에이전트 업로드 중...",
+              "description-uploading": "에이전트가 업로드되는 동안 기다려 주세요...",
+              "description-complete": "업로드 완료! 곧 배포가 시작됩니다."
+            }
+          },
+          "error": {
+            "context-unavailable": "애플리케이션 컨텍스트를 사용할 수 없습니다",
+            "name-required": "에이전트 이름은 필수입니다",
+            "file-required": "업로드할 zip 파일을 선택하세요",
+            "file-type": ".zip 파일만 지원됩니다",
+            "file-size": "파일 크기는 200MB 미만이어야 합니다 (현재: {{size}}MB)",
+            "upload-init-failed": "에이전트 업로드 초기화 실패",
+            "no-upload-url": "서버에서 업로드 URL을 받지 못했습니다",
+            "parse-failed": "사전 서명된 POST 데이터 파싱 실패: {{error}}",
+            "s3-upload-failed": "S3 업로드 실패 ({{status}}): {{error}}"
+          }
+        },
+        "detail": {
+          "breadcrumb": "에이전트 상세",
+          "loading": "에이전트 로딩 중...",
+          "not-found": {
+            "header": "에이전트를 찾을 수 없음",
+            "message": "ID가 \"{agentId}\"인 에이전트를 찾을 수 없습니다.",
+            "button-back": "에이전트 목록으로"
+          },
+          "button": {
+            "back": "에이전트 목록으로",
+            "update": "에이전트 업데이트",
+            "delete": "에이전트 삭제"
+          },
+          "section": {
+            "details": "에이전트 상세 정보",
+            "version-history": "버전 히스토리"
+          },
+          "field": {
+            "agent-name": "에이전트 이름",
+            "agent-id": "에이전트 ID",
+            "description": "설명",
+            "status": "상태",
+            "current-version": "현재 버전",
+            "deployment-type": "배포 타입",
+            "created-at": "생성일시",
+            "updated-at": "수정일시"
+          },
+          "version-history": {
+            "loading": "버전 로딩 중...",
+            "empty": {
+              "title": "버전 없음",
+              "description": "사용 가능한 버전 히스토리가 없습니다."
+            },
+            "table": {
+              "header": {
+                "version": "버전",
+                "image-tag": "이미지 태그",
+                "status": "상태",
+                "created": "생성일시",
+                "actions": "작업"
+              },
+              "badge-active": "활성"
+            }
+          },
+          "delete-modal": {
+            "header": "에이전트 삭제",
+            "confirm-message": "정말로 에이전트를 삭제하시겠습니까",
+            "warning-title": "다음 항목이 영구적으로 삭제됩니다:",
+            "warning-items": {
+              "runtime": "AgentCore Runtime",
+              "ecr": "모든 ECR 이미지 (모든 버전)",
+              "s3": "모든 S3 파일",
+              "iam": "IAM 실행 역할",
+              "dynamodb": "DynamoDB 레코드"
+            },
+            "warning-footer": "이 작업은 되돌릴 수 없습니다.",
+            "button-cancel": "취소",
+            "button-delete": "에이전트 삭제"
+          },
+          "flash-message": {
+            "update-success": "에이전트 \"{{agentName}}\" 업데이트가 시작되었습니다. 새 버전이 생성됩니다.",
+            "delete-success": "에이전트 \"{{agentName}}\"를 성공적으로 삭제했습니다",
+            "delete-error": "에이전트 삭제 실패: {{error}}",
+            "versions-error": "버전 로드 실패: {{error}}"
+          },
+          "error": {
+            "header": "에이전트를 로드할 수 없습니다."
+          }
+        },
+        "register-external": {
+          "header": "외부 에이전트 등록",
+          "register": "등록",
+          "required": "필수",
+          "field": {
+            "name": "에이전트 이름",
+            "version": "버전",
+            "version-hint": "시맨틱 버전 (예: 1.0.0)",
+            "description": "설명",
+            "endpoint-url": "엔드포인트 URL",
+            "https-required": "HTTPS 필수",
+            "protocol": "프로토콜",
+            "health-check-url": "헬스 체크 URL",
+            "health-check-desc": "선택 사항 — 에이전트 상태 모니터링에 사용",
+            "auth-method": "인증 방식",
+            "header-name": "헤더 이름",
+            "api-key-header-desc": "API Key를 전달할 HTTP 헤더 이름",
+            "bearer-header-desc": "기본값: Authorization",
+            "token-endpoint": "토큰 엔드포인트",
+            "oauth2-required": "OAuth2에 필수",
+            "skills": "스킬",
+            "tags": "태그",
+            "tags-desc": "쉼표로 구분",
+            "input-schema": "입력 스키마 (JSON)",
+            "output-schema": "출력 스키마 (JSON)"
+          },
+          "section": {
+            "auth": "인증",
+            "advanced": "고급 설정"
+          }
+        },
+        "management": {
+          "pending": "대기 중",
+          "all": "전체",
+          "sub-mgmt": "구독 관리",
+          "agent-mgmt": "에이전트 관리",
+          "grant-btn": "구독 부여",
+          "grant-modal-title": "에이전트 구독 부여",
+          "grant-user": "사용자 선택",
+          "grant-user-placeholder": "사용자를 선택하세요",
+          "grant-agent": "에이전트 선택",
+          "grant-agent-placeholder": "에이전트를 선택하세요",
+          "approve": "승인",
+          "reject": "거부",
+          "revoke": "해지",
+          "delete": "삭제",
+          "force-delete": "강제 삭제",
+          "no-pending": "대기 중인 요청이 없습니다",
+          "no-records": "기록이 없습니다",
+          "no-agents": "에이전트가 없습니다",
+          "col": {
+            "user": "사용자",
+            "agent": "에이전트",
+            "status": "상태",
+            "reason": "사유",
+            "requested": "요청일",
+            "actions": "작업",
+            "type": "유형",
+            "owner": "소유자",
+            "version": "버전",
+            "created": "생성일"
+          }
+        },
+        "subscriptions": {
+          "my": "내 구독",
+          "pending": "승인 대기",
+          "no-subscriptions": "구독이 없습니다",
+          "no-pending": "승인 대기 중인 요청이 없습니다",
+          "approve": "승인",
+          "reject": "거부",
+          "col": {
+            "agent": "에이전트",
+            "status": "상태",
+            "user": "사용자",
+            "created": "생성일",
+            "approved-by": "승인자",
+            "actions": "작업"
+          }
+        },
+        "table": {
+          "filter": {
+            "agent-names": "에이전트 이름",
+            "statuses": "상태"
+          },
+          "error": "오류",
+          "unable-to-load": "에이전트를 로드할 수 없습니다."
+        }
+      }
+    }
+  }
+}

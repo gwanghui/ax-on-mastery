@@ -1,0 +1,70 @@
+#!/bin/bash
+
+# Pre-commit hook that runs multiple operations before each commit:
+# 1. NFD to NFC conversion for Korean filenames
+# 2. File synchronization to target directories (if configured)
+
+set -e  # Exit on any error
+
+PROJECT_ROOT=$(git rev-parse --show-toplevel)
+HOOKS_DIR="$PROJECT_ROOT/hooks"
+
+echo "=== Running pre-commit hooks ==="
+echo ""
+
+# ============================================================================
+# 1. NFD to NFC conversion for Korean filenames
+# ============================================================================
+
+SLIDES_DIR="book/slides"
+SCRIPT_NAME="nfd2nfc.py"
+
+# Check if the slides directory exists
+if [ ! -d "$SLIDES_DIR" ]; then
+    echo "Directory $SLIDES_DIR not found, skipping NFD to NFC conversion"
+else
+    # Check if the conversion script exists
+    if [ ! -f "$SLIDES_DIR/$SCRIPT_NAME" ]; then
+        echo "Script $SLIDES_DIR/$SCRIPT_NAME not found, skipping NFD to NFC conversion"
+    else
+        # Run the NFD to NFC conversion
+        echo "1. Running NFD to NFC filename conversion in $SLIDES_DIR..."
+        cd "$SLIDES_DIR" || exit 1
+
+        # Run the Python script and capture output
+        OUTPUT=$(python "$SCRIPT_NAME" 2>&1)
+
+        # If there was output (files were renamed), add them to git
+        if [ -n "$OUTPUT" ]; then
+            echo "$OUTPUT"
+            cd - > /dev/null || exit 1
+
+            # Re-stage all files in the slides directory that were affected
+            git add "$SLIDES_DIR"
+
+            echo "   ✓ NFD filenames converted to NFC and re-staged for commit"
+        else
+            cd - > /dev/null || exit 1
+            echo "   ✓ No NFD filenames found"
+        fi
+        echo ""
+    fi
+fi
+
+# ============================================================================
+# 2. File synchronization to target directories
+# ============================================================================
+
+if [ -x "$HOOKS_DIR/pre-commit-sync" ]; then
+    echo "2. Running file synchronization..."
+    "$HOOKS_DIR/pre-commit-sync"
+    echo ""
+else
+    echo "2. File synchronization script not found or not executable, skipping"
+    echo ""
+fi
+
+# ============================================================================
+
+echo "=== Pre-commit hooks completed ==="
+exit 0

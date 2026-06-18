@@ -1,0 +1,70 @@
+PROMPT = """
+A Korean girl in a sporty black and white outfit posing with a clear umbrella.
+
+1. She is wearing a black Adidas track jacket with white stripes on the sleeves
+2. She has on black knee-length shorts or culottes
+3. She is wearing black and white striped socks
+4. She has on black and white Adidas sneakers
+5. She is holding a transparent umbrella in her right hand
+6. She is standing in front of a brown fence with brick pillars
+7. Standing sideways but turning her gaze to face forward, with her right foot on the ground and her left foot raised behind her in an L-shape
+8. There are green trees visible in the background
+9. There is a yellow line or marking on the ground
+10. She has short black hair with bangs
+11. The overall composition has an urban, casual street style aesthetic
+"""
+
+# PROMPT = "a korean woman wearing a white t-shirt and jeans"
+# PROMPT = """
+# Korean woman in her early twenties wearing cropped knit sweater, high-waisted denim jeans not short, platform sneakers,
+# mini handbag, gold hoop earings, sitting in a trendy coffee shop.
+# """
+
+# MEDIUM
+# 프롬프트 - Filename: musinsa_01_33_c623a8246664464da0586895800e2e0f.jpg
+# PROMPT = """
+# a Korean woman standing on a bridge overlooking the city.
+# The image shows a woman standing on a bridge overlooking a city. She is wearing a backpack and has a camera in her hand.\
+# The background features a beautiful view of the city, with buildings and greenery visible in the distance.
+# The woman is looking out towards the city, taking in the sights and sounds of the area.
+# """
+
+# MEDIUM - No perosn vs. Person
+# 프롬프트 - Filename: musinsa_09_36_efad6fb25e2947ba9a754dcd1b8a5b00.jpg
+# PROMPT = """
+# a woman in white shorts and a white shirt posing for a photo near a tent 2 on a mountain.
+# The image shows a young woman wearing white shorts and a white shirt standing on a grassy hill overlooking a valley.
+# She is posing for a photo with a red tent in the background.
+# The scenery is beautiful, with mountains and greenery visible in the distance.
+# The woman appears to be enjoying her time outdoors, perhaps on a camping trip or a day out in nature.
+# """
+
+# NOT GOOD: Western woman
+# PROMPT = """
+# a woman taking a selfie in a store with her phone 1 the image may contain clothing, person, hat, shirt, pants, shoes, and bag
+# """
+
+# musinsa_10_32_6d6b07b43da945b1bc5d0c689c98912c.jpg
+# PROMPT = """
+# a woman in white dress and red cardigan posing on a porch 2 the korean fashion blog vogue korea, korean fashion, korean street style, korean fashion trends, korean fashion outfits, korean fashion inspiration, korean fashion bloggers, korean fashion designers, korean fashion brands
+# """
+
+# {"file_name": "images/musinsa_23_30_d664d8a24a8d493aa906b80e0032a819.jpg", "text": "a woman wearing jeans and a hat poses for the camera 1 vintage denim, vintage denim jacket, vintage denim pants, vintage denim shirt, vintage denim shorts, vintage denim skirt, vintage denim jacket, vintage denim pants, vintage denim shirt <s>"}
+# PROMPT = """
+# a woman wearing jeans and a hat poses for the camera 1 vintage denim, vintage denim jacket, vintage denim pants, vintage denim shirt, vintage denim shorts, vintage denim skirt, vintage denim jacket, vintage denim pants, vintage denim shirt <s>
+# """
+
+# musinsa_40_25_ad97008c58a54da68a5d6d8614669d2e.jpg
+PROMPT = """
+a Korean girl in a black and white outfit holding an umbrella.
+1 the girl is wearing a black and white outfit with a black jacket and shorts.
+2 she is holding an umbrella.
+3 the umbrella is white.
+4 the girl is standing on a sidewalk.
+5 the girl is smiling.
+6 the girl is posing for a photo.
+7 the girl is holding the umbrella with one hand.
+8 the girl is standing next to a fence
+9 the girl is wearing sneakers
+10 Standing sideways but turning her gaze to face forward, with her right foot on the ground and her left foot raised behind her in an L-shape
+"""

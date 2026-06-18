@@ -1,0 +1,1028 @@
+AX - 5일차
+
+
+박세희
+Delivery Consultant
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             박세희
+                                             Delivery Consultant
+                                             AWS Professional Services
+
+                                             • 보안 및 네트워크
+                                             • AI & ML
+                                             • 프롬프트 엔지니어링
+                                             • 클라우드 전환
+                                             • 애플리케이션 현대화
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+      학습 영역                                                        일차                               주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+          데이터
+                                                                        2      문서처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 5 Agenda
+교시             시간                                                                강의 내용                  강의 교재 / 실습 파일
+
+ 1    09:00 - 09:50                      (이론) Fine-tuning 이론 교육                          D5-T1-Fine-Tuning.pptx
+
+ 2    10:00 - 10:50                      (실습) Fine-tuning 실습                             day5_lab234_fine_tuning.ipynb
+
+ 3    11:00 - 12:00                      (실습) Fine-tuning 실습                             (위와 동일)
+
+      12:00 - 13:00                      점심 시간
+
+ 4    13:00 - 13:50                      (실습) Fine-tuning 실습                             (위와 동일)
+
+ 5    14:00 - 14:50                      (이론) 생성형 AI 보안                                  D5-T5-생성형 AI 보안.pptx
+
+ 6    15:00 - 15:50                      (실습) 생성형 AI 취약점 발현 실습                           day5_lab67_genai_app_threat_architecture.md
+
+                                                                                         day5_lab67_genai_app_threat_architecture.md
+ 7    16:00 - 16:50                      (실습) 생성형 AI 취약점 대응
+                                                                                         day5_lab78_enforce_deterministic_authorization.md
+
+ 8    17:00 - 17:50                      (실습) 생성형 AI 취약점 대응                              day5_lab78_enforce_deterministic_authorization.md
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵                                                                                                                  WE ARE HERE
+
+                                                                                 프롬프트
+
+                                                                                                       Retrieval               요청             생성
+                                                                                                     Augmentation
+  서비스                                사용자                                                                            증강된 프롬프트         LLM            답변
+
+
+(Generation
+  Pipeline)                             프롬프트                                                        관련 컨텍스트
+
+
+
+
+                                        임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                          -0.02
+
+                                                                                                                  임베딩          청킹
+  데이터                                              벡터 검색                                            인덱싱
+                                                                                                          -0.53
+
+                                                                                                                   생성          처리          전처리
+                                                                                                          0.95
+
+
+                                                                                                          0.17
+
+(Ingestion
+ Pipeline)
+                                                                                           벡터 스토어                 임베딩   청크          정제된 문서         원천 문서
+                                                                                                          -0.38
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝
+
+
+박세희
+Delivery Consultant
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+ •    환경 설정
+
+     ü Service Quota
+
+ •    파인튜닝
+
+     ü LLM Recap 및 기반 모델의 도전 과제
+
+     ü 파인튜닝 개요
+
+     ü 파인튜닝의 종류
+
+     ü 매개변수 효율적 미세 조정 (PEFT)
+
+ •    Stable Diffusion
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – Service Quota
+
+• GPU Quota 확인
+• 현재 사용 계정에 아래의 Resource Quota가 준비되어야 합니다.
+• [What is Service Quotas?]
+  https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+• ml.g5.4xlarge for notebook instance usage
+• ml.g5.4xlarge for training job usage
+• ml.g5.4xlarge for endpoint usage
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – Service Quota
+
+1. AWS 콘솔의 서비스 검색창
+2. 검색창에서 "Quota" 입력
+3. "Quota increase request" 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – Service Quota
+
+1. "Oregon (us-west-2)" 리전임을
+  확인합니다.
+2. Sagemaker 입력 후
+3. Amazon SageMaker 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Service Quota - 노트북 인스턴스
+
+
+
+
+  © 2026,
+    2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 노트북 인스턴스
+
+1. 검색창에서 "ml.g5.4xlarge"
+  입력                                                                               아래의 5가 0으로
+                                                                                   되어 있을 수 있음
+2. "ml.g5.4xlarge for notebook                                                          .
+  instance usage" 클릭
+3. "Applied account-level quota
+  value"가 0이면 수정 필요
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 노트북 인스턴스
+1. "Applied account-level quota value"가 0일 경우, "Request increase at account level" 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 노트북 인스턴스
+
+1. Increase quota value 를 2로 설정
+   ü ✅ 아래 스크린 샷에는 "5"로 적혀
+      있지만 이는 강사가 반복적으로
+      설명을 진행하면서 수행된
+      결과이므로 우리는 "2"를
+      입력합니다.
+2. Request 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 노트북 인스턴스
+
+
+
+                                                           아래 숫자가 2로
+                                                           변경됨을 확인
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Service Quota - 학습 작업
+
+
+
+
+  © 2026,
+    2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 학습 작업 (Training Job)
+
+1. 검색창에서 "ml.g5.4xlarge"
+  입력
+2. " ml.p3.2xlarge for notebook
+  training job usage" 클릭
+3. "Applied account-level quota
+  value"가 0이면 수정 필요
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 학습 작업 (Training Job)
+1. "Applied account-level quota value"가 0일 경우, "Request increase at account level" 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 학습 작업 (Training Job)
+
+
+1. Increase quota value 를 2로 설정
+2. Request 클릭
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 학습 작업 (Training Job)
+
+
+                                                       아래 숫자가 2로
+                                                       변경됨을 확인
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Service Quota - 모델 서빙 엔드포인트
+
+
+
+
+  © 2026,
+    2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 모델 서빙 엔드포인트
+
+1. 검색창에서 "ml.g5.4xlarge"
+  입력
+2. "ml.g5.4xlarge for endpoint
+  usage" 클릭
+3. "Applied account-level quota
+  value"가 0이면 수정 필요
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 모델 서빙 엔드포인트
+1. "Applied account-level quota value"가 0일 경우, "Request increase at account level" 클릭
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 모델 서빙 엔드포인트
+
+
+1. Increase quota value 를 2로 설정
+2. Request 클릭
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+환경 설정 – 모델 서빙 엔드포인트
+
+
+                                                       아래 숫자가 2로
+                                                       변경됨을 확인
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝 (= 미세 조정)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM Recap 및 기반 모델의 도전 과제
+
+
+
+
+  © 2026,
+    2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+> Question: 생성형 AI란 무엇인가요?
+> 생성형 AI는 새로운 데이터를 만드는 데 중점을 둔 AI의 한 분야입니다.
+이는 머신러닝의 하위 분야입니다. 생성형 AI의 목표는 모델을 훈련시키는 데
+사용된 데이터와 유사한 새로운 데이터를 만드는 것입니다.
+LLM (Recap)
+
+• 현재의 성공적인 LLM은 Transformer
+
+ Model의 디코더 부분을 발전시킨
+ 모델입니다.
+
+• 다음에 나올 단어를 확률적으로
+
+ 예측합니다 (Next Token Prediction).
+
+• Magic Box – Empirical (경험적)
+
+ 활용을 통해 유용성이 증대됩니다.
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 커스텀 패턴
+
+                                        프롬프트 엔지니어링 (In-context Learning)
+
+
+                                                                              검색 증강 생성 (RAG)
+
+
+                                                                                  파인튜닝
+
+
+                                                                              독자적인 LLM 학습
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 애플리케이션 고도화 여정
+
+
+
+
+                    https://arxiv.org/pdf/2312.10997
+기반 모델을 커스터마이징하는 여러가지 방법
+
+                                                                                                    사전 학습
+
+
+
+
+                                                                                         파인튜닝
+                    성능
+
+
+
+                                                                                         검색 증강
+                                                          프롬프트                           생성 (RAG)
+                                                          엔지니어링
+
+
+
+
+                                                                              복잡도 및 비용
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 커스터마이징 비교: 요구되는 역량
+                                                                                         고객 프로파일
+ 용이
+                                                                               프롬프트
+                                                                               엔지니어링
+                                                                                            3 그룹
+                                                                                          API 사용자
+                                                                              검색 증강 생성
+                                                                                (RAG)
+
+                                                                                           2 그룹
+                                                                               파인튜닝      파인튜닝 전문가
+
+
+
+                                                                              사전 학습        1 그룹
+                                                                                          모델 빌더
+ 복잡
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 커스터마이징 비교: 비용
+                                                                                         고객 프로파일
+ 낮음
+                                                                               프롬프트
+                                                                               엔지니어링
+                                                                                            3 그룹
+                                                                                          API 사용자
+                                                                              검색 증강 생성
+                                                                                (RAG)
+
+                                                                                           2 그룹
+                                                                               파인튜닝      파인튜닝 전문가
+
+
+
+                                                                              사전 학습        1 그룹
+                                                                                          모델 빌더
+ 높음
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+사전 학습 (Pre-training)
+
+ • 세상의 지식을 배우는 단계
+
+ • 방대한 규모의 웹 텍스트 데이터
+
+ • 대규모 GPU 컴퓨팅 자원 필요
+
+ • 학습 방식: 텍스트 데이터의 일부를 마스킹하여 예측하는 방식으로 진행
+
+ • 일반적으로 소수의 대규모 기업들이 다량의 GPU 자원을 활용하여 모델을 개발
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+사전 학습된 기반 모델
+         사전 학습                                                               사전 학습 모델
+                                                                              • 독점 및 공개 모델
+             Large corpus +
+             custom task or
+                                                                             활용 영역
+                 corpus                                                       • 요약
+                                                                              • 분류
+                                                                              • 질문 답변
+            Unsupervised                                                      • 코드 생성
+           /Self-Supervised                                                   • 텍스트 생성
+               Learning                                                       • 다국어 작업
+                                                                              • 임베딩 : 텍스트를 벡터 표현으로 변환
+                                                                              • 리랭킹 (Reranking)
+                Pre-Trained
+                   Model                                                     목적
+                                                                             • LLM에게 일반적인 언어 이해력과 기반 지식 부여
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기반 모델의 도전 과제
+
+      • 많은 예산
+      • 대용량 데이터 필요
+      • 인프라 요구사항
+      • 프론트엔드 개발
+      • 이해력 부족
+      • 신뢰할 수 없는 답변
+      • 편향성 Bias
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝 개요
+
+
+
+
+ © 2026,
+   2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝
+                                                                                                Large
+                                                                                              Amount of
+• Transfer Learning (전이 학습):                                                                    data
+
+
+
+  ü 사전 학습된 모델을 활용하여 새로운 과제를                                                                                Pre-trained model
+    위해 새로운 데이터 셋으로 가중치를
+    조정하는 것 è 특정 과제에 맞춘 적응 학습
+
+• 다음과 같은 제약이 있을 때 유용함:
+                                                                                              Model Fine
+                                                                              Task specific
+  ü 특정 과제를 위한 데이터 부족                                                          labelled Data
+                                                                                               Tuning
+
+
+
+  ü 시간과 자원의 한계
+
+• 편향과 논란 감소                                                                                                 Fine-tuned model
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝
+
+
+• 제한된 규모의 특정 데이터를 활용한 모델 추가 학습
+
+• 일반적으로 사전 학습에 비해 현저히 낮은 계산 비용 소요
+
+• 학습 방식의 기본 원리는 사전 학습과 유사
+
+• 대표적 기법으로는 지시어 튜닝 (Instruction-Tuning)과 매개변수
+
+ 효율적 미세조정 (PEFT)
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+사전 학습 vs 파인튜닝
+
+사전 학습                                                                           파인튜닝
+• 레이블되지 않은 대규모 데이터(책, 문서 등)를                                                    • 특정 주제의 소규모 레이블 데이터를 통한 모델
+ 활용한 모델의 기초 학습                                                                   정교화
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝의 종류
+
+전체 파인튜닝 (Full Fine-tuning)                                                      부분 파인튜닝 (Partial Fine-tuning)
+•   모델의 모든 레이어와 파라미터를                                                           •   모델의 일부 레이어만 업데이트하고
+    업데이트                                                                            나머지는 고정
+
+•   가장 좋은 성능을 제공하지만 계산                                                          •   주로 외부 레이어만 훈련하여 일반적
+    자원이 많이 필요함                                                                      특성은 유지하면서 세부 분석 능력
+
+•   새로운 데이터셋이 크고 원본 학습                                                              향상
+
+    데이터와 상당히 다를 때 적합                                                            •   계산 요구사항을 줄이면서 성능에
+                                                                                    중요한 파라미터만 업데이트
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝 전략
+특성 기반 미세 조정 (1):
+• 사전 학습된 LLM 모델을 특징 추출기로 활용 => 고정(동결)
+• 추출된 특징들을 바탕으로 새로운 분류 모델 학습
+
+
+매개변수 효율적 미세 조정 - PEFT (2)                                                             목표로 하는 작업 (과업)을 잘 수행할 수
+                                                                                       있도록 가중치 값을 조정하는 과정
+• 사전 학습된 LLM 모델을 특징 추출기로 활용 => 고정(동결)
+• 하나 또는 그 이상의 완전 연결 계층 (Dense Layer) 추가                                         (1)          (2)        (3)
+• (1)보다 조정할 매개변수 적음
+
+
+전체 미세 조정 (3)
+• 전체 네트워크의 Frozen 해제
+• 학습하는 동안 전체 모델의 모든 가중치가 변경됨
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝의 제약 사항
+
+
+ • 깊은 전문 지식 필요
+ • 시간과 자원 소모
+ • 미세조정을 위한 충분한 데이터 필요
+ • 데이터가 지속적으로 변할 수 있음
+ • 일부 LLM 모델은 미세조정이 불가능
+ • 사람의 의도/선호도 파악 필요
+
+
+
+                                                                              49
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+파인튜닝의 종류
+
+
+
+
+ © 2026,
+   2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+지시 기반 파인튜닝
+
+• 지시 기반 파인튜닝은 기존 미세 조정의 확장된 형태
+
+• 지시어로 설명된 데이터셋들을 활용해 언어 모델을 미세 조정하는 방식
+
+• 처음 접하는 과제들에 대한 제로샷 성능을 향상
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+지시 기반 파인튜닝
+사전 학습만 된 모델
+• “다음 단어 맞추기” 모델
+• 질문에 답을 하지 않을 수 있음
+                                                                               What is the capital of Korea?
+                                                                               What is the capital of Japan?
+         What is the capital of Korea?
+                                                                                  Where is the Korea?
+                                                                                            ….
+
+• 지시 (지시문 + 입력 텍스트)에 잘 따르도록 (올바른 응답)하는 미세 조정
+ 과정을 거침
+         What is the capital of Korea?                                         The capital of Korea is Seoul
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+지시 기반 파인튜닝
+
+• 사용자의 지시문 (Instruction + 입력 텍스트), LLM의 답변(Response) 형태로 된
+ 데이터를 학습시키는 과정
+
+• 모델에 따라 토크나이저와 스페셜 토큰이 중요한 역할을 함
+
+
+<|start_header_id|>user<|end_header_id|>                                                     <|start_header_id|>assistant<|end_header_id|>
+       What is the capital of Korea?                                                                  The capital of Korea is Seoul.
+                <|eot_id|>                                                                                     <|eot_id|>
+                                                                                  <Llama 3의 스페셜 토큰>
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+지시 기반 파인튜닝
+                                                                                              사전 학습
+• 지도 학습
+
+• 지시 형태로 포맷된 사례들을 수집하거나 생성해야 함                                                                         사전 학습된
+                                                                                                       모델
+
+
+• 두 가지 모두를 위한 지시 기반 파인튜닝:
+
+ • 다른 미세조정 기술들처럼 Single task learning                                          태스크 A, B, C에
+                                                                                대한 지시
+                                                                                              지시 기반
+                                                                                              파인튜닝
+
+
+ • Multiple tasks learning 및 unseen task 에 사용
+                                                                                                       파인튜닝되
+                                                                                   태스크 D에              모델에 지시
+                                                                                   대한 지시문              예제 제시
+
+
+
+
+                                                                                              태스크 D에
+                                                                                              대한 추론
+                                                                                               결과
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+선호도 미세 조정
+
+인간의 선호도를 AI모델에 반영하는 과정
+하나의 질문에 대해, 답변 A/B중 선호하는 답변 데이터를 수집
+
+RLHF (Reinforcement Learning from Human                                         DPO (Direct Preference Optimization)
+Feedback)
+                                                                                • 인간의 선호도를 직접 모델에 반영
+
+• 인간 평가자가 AI 응답의 품질 평가
+                                                                                • RLHF보다 계산 효율적이고 구현이 간단함
+
+• 평가 결과를 바탕으로 보상 모델 학습
+                                                                                • 선호도 데이터셋을 이용한 직접적인 최적화
+
+• 강화학습을 통해 LLM 최적화
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Reinforcement learning from Human Feedback (RLHF)
+
+• 인간의 피드백을 통한 LLM 미세조정의 인기 있는 기술
+
+• 강화학습 (RL)과 인간 피드백 (HF)의 조합으로 두 단계 과정이 포함됨
+
+• 모델의 응답을 인간의 가치와 일치시킴: 선호도, 윤리적 지침, 공정성, 무해성
+
+• 사용 사례: 모델 학습에 인간과의 직접적인 상호작용이 중요한 경우:
+
+  • 의사결정, 복잡한 게임 개발,
+    추천 시스템, 자율주행 차량 등
+
+• RLHF는 다소 복잡함
+
+  • 보상 모델 학습 → 정책 최적화 (여러 단계)
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Direct Preference Optimization (DPO)
+RLHF의 대안으로 등장
+Preference Training을 직접적인 모델 최적화 문제로 변환
+복잡한 강화학습 없이 선호도 데이터로 직접 학습
+맞는 답과 틀린 답의 확률 차이를 극대화하는 방법의 학습
+
+RLHF와의 차이점:
+ • 보상 모델 학습 단계 제거
+ • 강화학습 대신 단일 단계 최적화
+
+장점:
+• 구현과 학습이 더 간단하고 효율적
+• 계산 비용 감소
+• 더 안정적인 학습 과정                                                                 DirectPreferenceOptimization:YourLanguageModelisSecretlyaReward ModelbyRafailovetal.,2023
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM이 만들어지는 3단계
+
+
+          사전 학습                                                               지시 기반 파인튜닝           선호도 학습
+
+
+
+
+                                                                                           파인튜닝된            선호도 학습된
+                                               사선 학습 모델
+                                                                                             모델               모델
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+매개변수 효율적 미세 조정 (PEFT)
+
+
+
+
+  © 2026,
+    2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+매개변수 효율적 미세 조정 (PEFT)
+
+•       미세조정을 위한 새로운 접근 방식
+
+•       HuggingFace의 오픈소스 라이브러리 활용
+
+•       소수의 (추가) 모델 파라미터를 파인튜닝
+
+•       1~2% 파라미터 조정을 통해 전체 미세조정에 필적하는 성능을 달성
+
+•       지원되는 방법들
+    •       LoRA & QLoRA - 가장 널리 사용되고 효과적임
+
+    •       Prefix Tuning
+
+    •       AdaLora
+                                                                                    Github - HuggingFace - PEFT
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Low-Rank Adaptation (LoRA)
+
+LoRA (Low-Rank Adaptation)
+• Low-Rank 행렬을 사용하여 가중치
+ 업데이트를 표현
+
+• 원본 가중치 행렬을 직접 수정하지 않고
+ 업데이트 적용
+
+• 메모리 사용량과 계산 비용 대폭 감소
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Low-Rank Adaptation (LoRA)
+메모리 효율적이고 빠른 대형 모델 학습 방법
+
+
+                                                                                                         • 기존 가중치에 랭크 분해 가중치 (Rank-
+                                                                                                          decomposition Weight) 행렬 쌍을 추가
+                                                                                                         • 새로 추가된 가중치만 학습
+                                                                                                         • 기존 모델에서 레이어의 부분집합을 선택하고
+                                                                                                          그들의 가중치를 수정
+                                                                                                         • 전체 파라미터의 1~2% 정도의 파라미터를
+                                                                                                          미세 조정
+    𝑊 ← 𝑊 + ∆𝑊                                                                  ∆𝑊 = 𝑊𝐴 . 𝑊𝐵𝑇
+             ×
+        Where, 𝑊 ∈ ℝ𝑚 𝑛                                                                 ×           ×
+                                                                          Where, 𝑊𝐴 ∈ ℝ𝑚 𝑘 & 𝑊𝐵 ∈ ℝ𝑛 𝑘
+
+
+ LORA: LOW-RANK ADAPTATION OF LARGE LANGUAGE MODELS
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Low-Rank Adaptation (LoRA)
+메모리 효율적이고 빠른 대형 모델 학습 방법
+
+
+
+
+                                                                                Non-LoRA   LoRA
+ HuggingFace - Low-Rank Adaptation of Large Language Models (LoRA)
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Quantized Low-Ranking Adaptation (QLoRA)
+
+QLoRA
+•   메모리 사용량 대폭 감소
+
+•   단일 GPU에서 대형 모델 학습 가능
+                                                                                                                     *
+•   16비트 파인튜닝과 비슷한 성능
+
+
+예시                                                                               * 좀 더 정확한 값은 = 32 / (64 x 256) = 0.001953125
+
+• 오른쪽에 표시된 4비트 양자화된 QLoRA를 사용하면, 70억~130억
+  파라미터 이상의 LLM을 고성능 GPU 한 대로도 파인튜닝 및 추론이 가능
+• AWS, OpenAI, HuggingFace 등에서 고속 파인튜닝 및 저비용 LLM 운영에
+  QLoRA를 적극적으로 활용
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(예시) QLoRA 이중 양자화
+  첫 번째 양자화 (가중치 그룹화)                                                            두 번째 양자화 (스케일 팩터 그룹화)
+원본 가중치 64개: [0.21, 0.19, ..., 0.20] (64개)                                       256개의 스케일 팩터들: [0.22, 0.43, ..., 0.35]
+                                                                                (256개의 32비트 값)
+→ 이 그룹의 스케일 팩터: 0.22 (32비트)
+                                                                                → 이 그룹의 새로운 스케일 팩터: 0.43 (최대 절대값)
+→ 4비트로 양자화된 64개 값 저장
+                                                                                → 각 스케일 팩터를 8비트로 양자화
+
+다음 64개 가중치: [0.41, 0.38, ..., 0.40] (64개)
+                                                                                예시:
+→ 이 그룹의 스케일 팩터: 0.43 (32비트)
+                                                                                0.22/0.43 → 8비트 값
+→ 4비트로 양자화된 64개 값 저장
+                                                                                0.43/0.43 → 8비트 값
+                                                                                ...
+                                                                                0.35/0.43 → 8비트 값
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Quantization
+모델 압축
+
+
+
+
+                                                                               다음 장에도 이어집니다.
+
+                                                                                               67
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Quantization
+워크로드에 맞는 데이터 타입 선택 필요
+
+                                                                  SI           EXPONENT   MANTISSA
+                                                                       G
+                                                                           N   (RANGE)    (PRECISION)
+
+
+                                    FLOAT32
+
+                                   TFLOAT32
+
+                                   BFLOAT16
+
+                                    FLOAT16
+
+                                   C-FLOAT8
+
+                                   C-FLOAT8
+
+                                   C-FLOAT8
+
+                                        UINT8
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Quantization
+워크로드에 맞는 데이터 타입 선택 필요
+
+Performance
+
+              UINT8   C-FLOAT8
+
+
+
+                                 FLOAT16   BFLOAT16
+
+
+
+
+                                                      TFLOAT32
+
+
+
+
+                                                         FLOAT32
+
+
+
+
+                                                             Ease of use
+Quantized Low-Ranking Adaptation (QLoRA)
+QLoRA는 가중치 값을 양자화하여 효율성을 높이는 LoRA의 확장 버전
+
+  •       핵심 최적화 요소
+      §       4비트 NormalFloat (FP32 è NF4)
+
+
+
+      §       이중 양자화 (Double Quantization) (균일 단위 분산)
+      §       페이징 기반 옵티마이저 (Paged Optimizers)
+  •       단일 48GB GPU로 650억 (65B) 개 매개변수 모델의 미세조정 가능
+
+  QLORA: Efficient Finetuning of Quantized LLMs
+  Fine Tuning LLM: Parameter Efficient Fine Tuning (PEFT) — LoRA & QLoRA
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Stable Diffusion
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Stable Diffusion XL Base 1.0
+Open-source state-of-the-art text-to-image diffusion model released by Stability AI
+
+
+ Stable Diffusion XL Base 1.0 (2023년 7월)
+ ü Stability AI가 공개한 최첨단 오픈소스 텍스트-이미지
+   생성 디퓨전 모델
+ ü 기존 SD 1.5 대비 2.6배 큰 모델 규모
+ ü 2개의 CLIP 텍스트 인코더 사용 (SD 1.5는 1개)
+ ü 3.5B 파라미터 규모의 Base 모델 출시
+ ü 이미지 해상도 1024x1024 지원 (SD 1.5는 512x512)
+ ü 향상된 이미지 품질과 텍스트-이미지 정렬성
+ ü 개선된 얼굴, 손 등 세부 묘사 능력
+                                                               https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+ ü 코드 데이터셋 공개
+Stable Diffusion + LoRA 학습 과정
+   ①, ②
+
+
+              ③           LoRA 학습 중에 일어나는 일
+                          1. 학습 이미지(x₀)와 캡션을 가져옵니다.
+                          2. 랜덤 timestep t를 고릅니다.
+                  ⑤       3. 해당 단계에 맞게 노이즈 ε를 샘플링해서
+                             x_t를 만듭니다.
+                          4. 모델은 (x_t, t, text_embedding)을
+                             입력받아 ε를 예측합니다.
+                          5. 예측한 ε과 실제 ε의 차이를 Loss로
+                      ④      계산하고, 이를 줄이는 방향으로 LoRA
+                             가중치를 업데이트합니다.
+          ③
+Stable Diffusion + LoRA 학습 과정
+LoRA는 U-Net 노이즈 예측기의 QKV 부분인 교차-어텐션(cross-attention) 레이어들을 미세조정
+
+
+
+
+                                                           unet_lora_config = LoraConfig(
+                                                               r=args.rank,
+                                                              lora_alpha=args.rank,
+                                                               init_lora_weights="gaussian",
+                                                               target_modules=[
+                                                                   "to_k", "to_q", "to_v","to_out.0"
+                                                               ],
+                                                           )
+
+
+
+
+                        https://arxiv.org/abs/2112.10752
+Stable Diffusion + LoRA 학습 과정
+또한 LoRA는 텍스트 인코더의 트랜스포머 블록 내의 어텐션 레이어들도 미세조정
+
+
+
+
+                                                   text_lora_config = LoraConfig(
+                                                               r=args.rank,
+                                                               lora_alpha=args.rank,
+                                                               init_lora_weights="gaussian",
+                                                               target_modules=["q_proj",
+                                                   "k_proj", "v_proj", "out_proj"],
+                                                           )
+
+                                                   text_encoder_one.add_adapter(text_lora_con
+                                                   fig)
+
+                                                   text_encoder_two.add_adapter(text_lora_con
+                                                   fig)
+
+
+
+
+                https://arxiv.org/abs/2112.10752
+Thank you!
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

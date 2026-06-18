@@ -1,0 +1,257 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OpenDART Financial Data API",
+    "version": "1.0.0",
+    "description": "한국 기업의 재무 정보를 OpenDART API를 통해 조회하는 API"
+  },
+  "paths": {
+    "/get_corp_code": {
+      "post": {
+        "summary": "기업 코드 조회",
+        "description": "회사 이름으로 DynamoDB에서 기업 코드를 조회합니다. 예: '우리은행'을 입력하면 기업 코드 '00123456'을 반환합니다.",
+        "operationId": "getCorpCode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "corp_name": {
+                    "type": "string",
+                    "description": "조회할 회사의 정식 명칭 (예: '우리은행', '삼성전자', 'SK하이닉스')"
+                  }
+                },
+                "required": ["corp_name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "기업 코드 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "조회 성공 여부"
+                    },
+                    "corp_code": {
+                      "type": "string",
+                      "description": "8자리 기업 코드"
+                    },
+                    "corp_name": {
+                      "type": "string",
+                      "description": "회사 정식 명칭"
+                    },
+                    "stock_code": {
+                      "type": "string",
+                      "description": "주식 종목 코드 (있는 경우)"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "오류 메시지 (실패 시)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 요청",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "오류 메시지"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/get_financial_data": {
+      "post": {
+        "summary": "재무 정보 조회",
+        "description": "기업 코드와 회계 연도를 사용하여 OpenDART API에서 재무제표 정보를 조회합니다. 재무상태표, 손익계산서, 현금흐름표 등의 상세 데이터를 반환합니다.",
+        "operationId": "getFinancialData",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "corp_code": {
+                    "type": "string",
+                    "description": "8자리 기업 코드 (get_corp_code API로부터 얻은 값)"
+                  },
+                  "bsns_year": {
+                    "type": "string",
+                    "description": "회계 연도 (4자리, 예: '2024', '2023')"
+                  }
+                },
+                "required": ["corp_code", "bsns_year"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "재무 데이터 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "조회 성공 여부"
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "OpenDART API 응답 데이터 (재무제표 전체)",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "description": "API 응답 상태 코드"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "API 응답 메시지"
+                        },
+                        "list": {
+                          "type": "array",
+                          "description": "재무제표 항목 목록",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "rcept_no": {
+                                "type": "string",
+                                "description": "접수번호"
+                              },
+                              "reprt_code": {
+                                "type": "string",
+                                "description": "보고서 코드"
+                              },
+                              "bsns_year": {
+                                "type": "string",
+                                "description": "사업 연도"
+                              },
+                              "corp_code": {
+                                "type": "string",
+                                "description": "기업 코드"
+                              },
+                              "sj_div": {
+                                "type": "string",
+                                "description": "재무제표 구분 (BS: 재무상태표, IS: 손익계산서, CF: 현금흐름표)"
+                              },
+                              "sj_nm": {
+                                "type": "string",
+                                "description": "재무제표명"
+                              },
+                              "account_id": {
+                                "type": "string",
+                                "description": "계정 ID"
+                              },
+                              "account_nm": {
+                                "type": "string",
+                                "description": "계정명"
+                              },
+                              "account_detail": {
+                                "type": "string",
+                                "description": "계정 상세"
+                              },
+                              "thstrm_nm": {
+                                "type": "string",
+                                "description": "당기명"
+                              },
+                              "thstrm_amount": {
+                                "type": "string",
+                                "description": "당기 금액"
+                              },
+                              "frmtrm_nm": {
+                                "type": "string",
+                                "description": "전기명"
+                              },
+                              "frmtrm_amount": {
+                                "type": "string",
+                                "description": "전기 금액"
+                              },
+                              "bfefrmtrm_nm": {
+                                "type": "string",
+                                "description": "전전기명"
+                              },
+                              "bfefrmtrm_amount": {
+                                "type": "string",
+                                "description": "전전기 금액"
+                              },
+                              "ord": {
+                                "type": "string",
+                                "description": "계정 표시 순서"
+                              },
+                              "currency": {
+                                "type": "string",
+                                "description": "통화 단위"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "corp_code": {
+                      "type": "string",
+                      "description": "조회한 기업 코드"
+                    },
+                    "bsns_year": {
+                      "type": "string",
+                      "description": "조회한 회계 연도"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "오류 메시지 (실패 시)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 요청",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "오류 메시지"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

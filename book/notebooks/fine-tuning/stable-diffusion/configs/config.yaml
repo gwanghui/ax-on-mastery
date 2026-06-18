@@ -1,0 +1,61 @@
+environment:
+  iam_profile_name:
+  region_name: us-west-2
+  iam_role:
+  s3_bucket:
+  s3_base_prefix: stable-diffusion-fine-tuning
+  s3_dataset_prefix: dataset
+  s3_images_prefix: images
+  s3_captions_prefix: image_captions
+  s3_models_prefix: models
+  pexels_api_key:
+  unsplash_api_key:
+  hf_token:
+  wandb_api_key:
+
+data:
+  data_source: stable-diffusion
+  num_images: 2000
+  data_query: fashion model
+  is_street_snap: True
+  order_method: inc
+  is_best: False
+  caption_prompt: Can you describe the person (people) in the center of the photo, focusing on fashion?
+  prompt_prefix:
+  prompt_suffix:
+  outpaint_images: False
+  outpaint_prompt: a photo of a person (people)
+  skip_data_prep: True
+
+model:
+  ecr_data_prep_repo: stable-diffusion-data-prep
+  ecr_model_train_repo: stable-diffusion-model-train
+  sm_model_data: sdxl-lora-finetune-1751101552-1302-2025-06-28-09-05-52-556
+  sm_caption_instance_type: ml.g4dn.12xlarge
+  # sm_caption_instance_type: ml.g5.4xlarge
+  sm_outpaint_instance_type: ml.g4dn.2xlarge
+  # AWS Workshop 환경에서는 아래를 ml.p3.2xlarge로 설정할 것.
+  sm_train_instance_type: ml.g5.4xlarge
+  # sm_infer_instance_type: ml.g4dn.2xlarge
+  sm_infer_instance_type: ml.g5.4xlarge
+  use_multi_gpus: False
+  use_sdxl: True
+  use_dreambooth: False
+  num_train_epochs: 1
+  resolution: 1024
+  subject_name: musiansa
+  class_name: fashion street snap
+  center_crop: False
+  random_flip: True
+  train_text_encoder: True
+  batch_size: 1
+  max_train_steps: 2000
+  learning_rate: 1e-05
+  lr_scheduler: constant
+  checkpointing_steps: 500
+  push_to_hub: False
+  rank: 32
+  hf_model_id:
+  reduce_memory_usage: True
+  validation_prompt: a photo of a woman wearing a white t-shirt and jeans
+  sm_endpoint_name: stable-diffusion-fine-tuning

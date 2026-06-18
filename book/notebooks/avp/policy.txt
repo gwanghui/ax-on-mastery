@@ -1,0 +1,6 @@
+{
+    "static": {
+        "description": "Grant ReadCorporateData access to users in admin role",
+        "statement": "permit(principal, action in [OpenDARTAgent::Action::\"ReadCorporateData\"], resource) when { principal in OpenDARTAgent::Role::\"admin\" };"
+    }
+}

@@ -1,0 +1,24 @@
+graph LR
+    A[워크스페이스 문서의 청크] --> |①| B[Anthropic Claude 3.5 Haiku]
+    A --> C["Anthropic Claude 3.5 Sonnet V2"]
+
+    B -->|②| D[LLM에 의해 생성된 질문]
+    D --> E[OpenAI gpt-4o-mini]
+
+    D --> C
+
+    E -->|③| F["기준 답변 (Ground Truth)"]
+
+    C -->|④| G["모델 답변"]
+
+    F --> H["RAGAS가 사용하는 기준 LLM\n(기본값: OpenAI gpt-4o-mini)"]
+    G -->|⑤ Correctness| H
+
+    style A fill:#FFE4B5,color:#333
+    style B fill:#98FB98,color:#333
+    style C fill:#87CEEB,color:#333
+    style D fill:#FFF0F5,color:#333
+    style E fill:#DDA0DD,color:#333
+    style F fill:#F0FFF0,color:#333
+    style G fill:#E6E6FA,color:#333
+    style H fill:#FFB6C1,color:#333

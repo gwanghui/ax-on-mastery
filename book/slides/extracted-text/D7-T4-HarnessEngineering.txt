@@ -1,0 +1,420 @@
+AX - 7일차
+4교시 – Harness Engineering
+
+김웅식
+Delivery Consultant
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             김웅식
+                                             Delivery Consultant
+                                             AWS Professional Services
+
+                                             • Cloud Architect
+                                             • Security Consultant
+                                             • DevOps Architect
+                                             • Special At : DevOps, SaaS, Cloud Architecture, GenAI
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 7 Agenda
+교시             시간                                                                강의 내용                    강의 교재 / 실습 파일
+
+ 1    09:00 - 09:50                        (이론) Agentic AI                               D7-T1-AgenticAI.pdf
+
+
+ 2    10:00 - 10:50                        (실습) Agentic AI 구축                            day7_lab1_agentic_ai.ipynb
+
+
+ 3    11:00 - 12:00                        (이론) Agentic RAG                              D7-T2-AgenticRag.pdf
+
+
+      12:00 - 13:00                        점심 시간
+
+
+ 4    13:00 - 13:50                        (실습) Agentic RAG 실습                           day7_lab2_agentic_rag.ipynb
+
+
+ 5    14:00 - 14:50                        (이론) Multi Agent                              D7-T3-MultiAgent.pdf
+
+
+ 6    15:00 - 15:50                        (실습) Multi Agent                              day7_lab3_multi_agent.ipynb
+
+
+ 7    16:00 - 16:50                        (이론) Harness Engineering                      D7-T4-HarnessEngineering.pdf
+
+
+ 8    17:00 - 17:50                        (실습) Harness Engineering                      day7_lab4_harness_engineering.ipynb
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+CHAPTER 4
+
+
+Harness Engineering
+모델은 엔진, 하네스는 자동차 — 모델 컨트롤의 모든 것
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+엄밀함은 사라지지 않는다, 이동할 뿐이다
+Prompt Eng (2023) → Context Eng (2024) → Harness Eng (2025-26)
+
+
+   2023                                                                                2024                                   2025-26
+
+   Prompt Engineering                                                                  Context Engineering                    Harness Engineering
+
+   엄밀함이 '프롬프트 텍스트 자체'에 있던                                                              무엇을 프롬프트에 넣을 것인가로 이동                   모델을 둘러싼 전체 시스템으로 이동
+   시기
+
+
+   Step-by-step · Few-shot 예시 순서 · 마법의 주문                                            RAG · 도구 결과 요약 · 대화 압축 · 동적 컨텍스트 선택      에러 복구 · 검증 루프 · 보안 · 도구 오케스트레이
+                                                                                                                              션 · 상태 관리
+
+
+
+                                                                                  ↑ 각 시대는 이전 시대를 대체하지 않는다. 포섭(subsume)한다. ↑
+
+
+
+
+    “엄밀함은 사라지지 않는다. 이동할 뿐이다.”
+    — Chad Fowler
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agent = Model + Harness
+Chapter 1~3에서 배운 조각들이 실은 모두 '하네스'였다
+
+
+                                                                                지시/가이드                도구 오케스트레이션
+                                                                                system_prompt         tools=[] · 병렬/순차
+
+                                                                                ← Ch1                 ← Ch1
+                       Harness - 환경 제어
+
+                                                                                컨텍스트 관리               에러 복구
+                                                                                ConversationManager   Plugin hooks
+                                     Model                                      ← Ch1 Memory          Ch4 신규
+
+                                        (엔진)
+                                Claude · GPT · Llama                            보안                    검증 루프
+                                                                                Plugin + Guardrails   Agent-as-Tool
+
+                                                                                Ch4 신규                ← Ch3 확장
+
+
+
+
+                                                                                상태 관리
+                                                                                Agent 인스턴스
+  하네스는 모델 바깥의 모든 것 — 자동차의 차체
+  최고의 엔진도 핸들·브레이크 없이는 쓸모없다                                                      전체
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+2×2 하네스 분류 프레임워크
+시점 (Feedforward | Feedback) × 성격 (Deterministic | Non-deterministic)
+
+                                                                     Feedforward (사전)                                      Feedback (사후)
+
+                                     ① 가이드 (Guide)                                                       ② 계산적 검증 (Computational)                ★ 하네스의 꽃
+
+
+
+                                       · system_prompt — 행동 방향                                            · @tool run_lint — 린터
+     Deterministic                     · Tool docstring — 사용 설명서                                          · @tool run_tests — 테스트 러너
+           (결정론적)                      · AGENTS.md — 프로젝트 규약                                              · @tool run_typecheck — 타입 검사
+
+
+
+
+                                     ③ 페르소나 (Persona)                                                    ④ 검증 Agent (Verifier)
+
+                                       · system_prompt 역할 설정                                              · Agent-as-Tool — 독립 검증자
+ Non-deterministic                     · 우선순위·가치 부여                                                       · Evaluator-Optimizer 루프
+        (비결정론적)                        · 금지 사항 자연어 기술                                                     · 3-Agent 파이프라인 (Planner/Gen/Verify)
+
+
+
+
+                                                                                   다음 슬라이드 → 왜 ②가 '꽃'인가: 결정론 > 비결정론
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+결정론 > 비결정론 — 기계로 강제할 수 있으면, 부탁하지 않는다
+system_prompt '주의해서 짜줘' 100줄보다 “@tool run_lint()＂ 하나가 효과적
+
+
+   비결정론 방식 — 부탁하기                                                               결정론 방식 — 강제하기
+   system_prompt에 '주의해서 짜줘' 100줄                                                @tool로 린터·테스트·타입검사를 돌린다
+
+
+    · 모델이 지시를 무시할 수 있음                                                          · 거짓말 불가 — 결과가 통과/실패로 명확
+    · 모델·버전 바뀌면 행동이 달라짐                                                         · 자동화 가능 — CI/CD에 그대로 연결
+    · 검증·감사 불가 — 왜 지켰나 설명 못함                                                    · 비용 ≈ 0 — 토큰 소비 없음 (도구 실행)
+    · 프롬프트 길어질수록 지시끼리 충돌                                                        · 감사 가능 — 어떤 규칙이 언제 통과했는지 기록
+
+
+
+
+   실무 순서: ② Computational 을 먼저 촘촘히 채우고, 부족한 부분만 ③ 페르소나 · ④ Verifier Agent로 보강
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+강제력 사다리 — 어디에 규칙을 걸어두는가
+같은 규칙도 ‘적용하는 위치’에 따라 강제력이 달라진다
+
+강함                        Plugin.cancel_tool
+       5                  BeforeToolCallEvent(hook)에서 도구 호출을 런타임이 차단
+                                                                                 차단 — 무시 불가
+
+
+
+
+                          @tool 린터 · 테스트
+       4                  결과가 pass/fail — 실패 시 모델이 자동 수정
+                                                                                    검증됨
+
+
+
+
+                          AGENTS.md · docstring
+       3                  모델이 파일을 읽어야 유효 · 대부분 따르지만 가끔 무시
+                                                                                  설명 → 참고
+
+
+
+
+                          system_prompt
+       2                  효과적이지만 모델이 지시를 무시·재해석 가능
+                                                                                    권고
+
+
+
+
+                          구두 지시 · 채팅
+약함
+       1                  세션 종료 시 증발 · 다음 세션은 다시 0부터
+                                                                                    휘발
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+학생이 자기 시험을 채점하면 안 된다
+Self-eval은 같은 오류를 반복한다 — Generator / Verifier를 분리하자
+
+
+   Self-eval — 같은 Agent가 스스로의 결과를 검증                                                                           Generator / Verifier 분리
+
+   읽어본다 → '문제없어 보임' → 같은 맹점 반복
+
+
+                                                                                                                                     생성
+
+                                                                                                                      Generator                      Verifier
+                                                        Agent
+                                                                                                                       쓰기 권한                         읽기+테스트
+                                                      (생성+검증)
+                                                                                                                                     반려 시 재생성
+
+
+
+
+ 고급 — 3-Agent 파이프라인
+
+                                          Planner                                                  Generator                              Verifier
+                                          계획 수립                                                     코드 생성                                 독립 검증
+
+
+                                                                                 검증자는 Agent → 사람 순으로 에스컬레이션 (HITL — Slide 43 참조)
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Harness 설계 5대 원칙
+실수가 나오면 에이전트를 탓하지 말고, 하네스를 개선하자
+
+
+                    에이전트 탓 금지                                                        기계적 강제 > 문서화
+    1               실수는 에이전트 탓이 아니라 하네스가 허용한 탓                                  2    Plugin.cancel_tool > @tool > AGENTS.md > system_prompt > 구두
+                    — Plugin으로 차단하자.
+
+
+
+
+                    점진적 공개                                                           하네스는 비계(scaffolding)
+    3               매뉴얼 말고 지도(map)를 전달하자 — 필요할 때 탐색해서                           4    모델이 성장하면 뜯어낼 수 있어야 한다 — 모듈화 설계
+                    사용하도록
+
+
+
+
+                    보이지 않으면 존재하지 않는다
+    5               에이전트가 볼 수 없는 지식은 없는 것과 같다 — system_prompt·docstring·Plugin에 기록
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Ch1~3에서 우리는 이미 하네스를 배우고 있었습니다.
+배운 주제들을 하네스 프레임에 다시 배치해 봅시다.
+
+                                                                    Feedforward (사전)                           Feedback (사후)
+
+
+                                   ① Guide                                             ② Computational Verification
+    Deterministic
+                                    · Agent Prompt · Tool Description (Slide 20)       · Query Routing @tool (Slide 30)
+                                    · Tool Use · Function Calling (Slide 11)           · Query Decomposition (Slide 30)
+                                    · MCP 서버 메타데이터 (Slide 22)                          · Workflow DAG (Slide 38)
+                                    · Agent Memory — Short/Long-term (Slide 23)        · Eval 골든셋 (Slide 44)
+
+
+
+
+                                   ③ Persona                                           ④ Verifier Agent
+Non-deterministic
+                                    · Multi-Agent 역할 분담 (Slide 37)                     · Reflexion 패턴 (Slide 16)
+                                    · Supervisor/Writer 전문 프롬프트                        · Self-Reflection RAG (Slide 30)
+                                    · Swarm 핸드오프 규칙 (Slide 40)                         · Agents-as-Tools 검증자 (Slide 39)
+                                    · Reflexion Self-Reflect 페르소나                      · HITL 사람 승인 (Slide 43)
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+하네스는 공짜가 아니다 — 비용 · 지연 · 유지보수
+과투자 방지 — 하네스 두께를 결정하는 세 축
+
+
+                        비용 (Cost)                                                                지연 (Latency)                 유지보수 (Ops)
+
+ 증가 요인                                                                             증가 요인                         증가 요인
+
+ · Verifier Agent 추가 호출                                                            · cancel_tool 체크 오버헤드         · Plugin·Hook 개수↑ → 디버깅 난도↑
+ · Plugin 로그·감사 저장                                                                 · 검증 루프(생성→검증→재시도)            · 비결정성 테스트 어려움
+ · 재시도·서킷 브레이커 토큰                                                                  · Plugin 체인 훅 처리              · 모델 변경 시 하네스 재검증
+
+
+
+
+ 해결책                                                                               해결책                           해결책
+
+ · 샘플링 — 전수가 아닌 N건당 1회                                                             · Hot path와 Cold path 분리      · 관측성 계층화 (logs·metrics·traces)
+ · KV-Cache 히트 유지 (Stable Prefix)                                                  · 병렬 도구 실행 (기본값)              · Plugin 모듈화 — 개별 on/off
+ · Fallback 모델 (저렴 모델 먼저)                                                          · Diminishing Returns 조기 종료   · 골든셋 기반 회귀 테스트
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Ralph 패턴 — 사람 대신 CI/CD가 감독한다
+OpenAI Codex 팀의 교훈 — 규모 = 동시 Agent 수 × 각 Agent의 자율 정도
+
+
+   기존 — 사람이 리뷰 병목                                                                                           Ralph — 야간 자율 코딩
+
+
+    1. 에이전트가 PR 생성                                                                                             1. 밤사이 Agent 다수가 병렬로 작업 실행
+    2. 사람 리뷰어가 읽고 피드백                                                                                          2. 각 PR이 자동으로 린터·테스트·타입검사 통과
+    3. 에이전트가 수정 → 재리뷰                                                                                          3. CI/CD 게이트가 리뷰어 역할 수행
+    4. 머지 — 하루 수십 개에서 병목 발생                                                                                    4. 아침에 사람은 머지된 결과만 요약 확인
+
+
+
+
+                                                                                 전제: ② Computational Verification이 촘촘해야 성립
+
+
+
+                                                                                 스케일 공식: 규모 = 동시 Agent 수 × 자율 정도
+
+                                  단독 Agent                                                     병렬 10                                     병렬 100
+                    1             대화형 · 실시간                                            10      Feature 단위 분할                   100       야간 Ralph 배치
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+→ Lab 4: Harness로 게임 만드는 Agent 재조립
+Part 0~7 · 하네스 각 조각을 순차로 쌓아가기
+
+
+  Lab 4 — 학습 목표                                                                    이론 → 실습 매핑
+  Part 0~1 · 기본 도구 + @tool                                                         Agent = Model + Harness (Slide 48)
+  write_file · read_file · list_files · run_shell                                  → Part 2~5에서 하네스 부품을 하나씩 적재
+
+  Part 2 · 루프 제어 · TurnTracker                                                     2×2 프레임 (Slide 49)
+  턴 제한 · 타임아웃 · agent.cancel() 비교                                                  → Part 0~7 전 구간에 4사분면이 매핑됨
+
+  Part 3 · 컨텍스트 관리 · SlidingWindow                                                 결정론 우선 (Slide 50)
+  토큰 증가 관측 · Window 유/무 비교                                                         → Part 1 @tool · Part 4 Circuit Breaker
+
+  Part 4 · 복구 · 비용 · 서킷 브레이커                                                       강제력 사다리 (Slide 51)
+  ErrorRecovery · CostTracker · CircuitBreaker Plugin
+                                                                                   → Part 5 Plugin.cancel_tool = 사다리 최상단
+
+  Part 5 · SecurityPlugin · cancel_tool                                            Generator / Verifier (Slide 52)
+  경로 탈출 · 위험 명령 · 확장자 화이트리스트
+                                                                                   → Part 6 generator · tester 권한 분리
+
+  Part 6 · Generator / Verifier 분리
+                                                                                   5원칙 (Slide 53)
+  권한 분리 Agent — orchestrator.as_tool()
+                                                                                   → Part 7 통합 시 5원칙 체크리스트
+
+  Part 7 · 통합 — 5개 게임 자동 생성
+  Guessing · RPS · Hangman · Text RPG · Blackjack
+                                                                                   Ralph 패턴 (Slide 56)
+                                                                                   → Part 7 factory = 1회 Ralph 반복 모사
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+전체 핵심 정리
+Day 7 — Agentic AI 이론에서 프로덕션까지
+                AI Agent = Brain + Tools + Memory + Planning
+    1           ReAct Loop로 목표 달성까지 스스로 반복 · Tool Use는 JSON 생성
+
+
+                5가지 Agent 패턴
+    2           ReAct · Plan-Execute · ReWOO · Reflexion · Tree-of-Thoughts — 품질·지연·비용 trade-off
+
+
+                Agentic RAG = 검색 도구를 가진 Agent
+    3           Query Routing + Decomposition + Self-Reflection(Reflexion) — 3기법이 함께 동작
+
+
+                Multi-Agent 3패턴 = 누가 결정하는가
+    4           Workflow (개발자) · Agents-as-Tools (LLM) · Swarm (Agents) — 하이브리드가 현실
+
+
+                프로덕션 핵심: 평가 · HITL · 최적화
+    5           Task Completion Rate · 모델 라우팅 · 프롬프트 캐싱 · 위험도 기반 사람 승인
+
+
+                Harness Engineering — 모델 바깥의 모든 것
+    6           2×2 프레임 · 결정론 우선 · Generator/Verifier 분리 — 엄밀함은 이동한다
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

@@ -1,0 +1,34 @@
+services:
+  neo4j:
+    container_name: neo4j-server
+    # image: neo4j
+    # image: public.ecr.aws/docker/library/neo4j:community
+    # image: public.ecr.aws/docker/library/neo4j:5.26.12-community
+    image: public.ecr.aws/docker/library/neo4j:5.26.10-community
+    ports:
+      - 7474:7474
+      - 7687:7687
+    environment:
+      - NEO4J_AUTH=neo4j/Abraca00#1
+      - NEO4J_PLUGINS=["apoc", "genai"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,genai.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*,genai.*
+#    environment:
+#      - NEO4J_AUTH=neo4j/Abraca00#1
+#      - NEO4J_PLUGINS=["apoc", "genai", "bloom", "graph-data-science"]
+#      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,genai.*,gds.*
+#      - NEO4J_dbms_security_procedures_allowlist=apoc.*,genai.*,gds.*
+#    volumes:
+#      - data:/data
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/var/lib/neo4j/plugins
+volumes:
+#  data:
+#    driver: local
+  neo4j_data:
+  neo4j_logs:
+  neo4j_import:
+  neo4j_plugins:

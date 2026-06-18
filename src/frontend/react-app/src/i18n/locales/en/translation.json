@@ -1,0 +1,1753 @@
+{
+  "app": {
+    "name": "AX on Mastery",
+    "theme": {
+      "light-mode": "Light Mode",
+      "dark-mode": "Dark Mode"
+    },
+    "global-header": {
+      "menu": {
+        "profile": {
+          "session-info": "Session Info",
+          "sign-out": "Sign out"
+        }
+      },
+      "modal": {
+        "session-info": {
+          "header": "Session Info",
+          "item-title-user-id": "User ID:",
+          "item-title-groups": "Groups:",
+          "aria-label-copy-user-id": "Copy User ID",
+          "aria-label-copy-group": "Copy Group",
+          "toast-copied": "Copied!"
+        }
+      }
+    },
+    "home": {
+      "description": "An modular and comprehensive solution to deploy a multi-model and multi-RAG powered chatbot using AWS CDK on AWS.",
+      "title": "AI Transformation on General",
+      "cards": {
+        "type": {
+          "label": "Type",
+          "aws-fully-managed": "AWS Fully Managed",
+          "aws-self-hosted": "AWS Self hosted",
+          "external-api": "External API"
+        },
+        "amazon-bedrock": {
+          "description": "Amazon Bedrock is a fully managed service that makes foundation models (FMs) from Amazon and leading AI startups available through an API."
+        },
+        "amazon-sagemaker": {
+          "description": "CDK construct to deploy and run self hosted models on Amazon SageMaker. Deploy pre-trained models from SageMaker Foundation/Jumpstart and HuggingFace."
+        },
+        "3p-models": {
+          "description": "Interface with 3rd party models via provided API. Such as AI21 Labs, OpenAI, HuggingFace Interface Endpoints etc."
+        },
+        "rag": {
+          "sources": {
+            "amazon-aurora": {
+              "name": "Amazon Aurora with pgvector",
+              "description": "Amazon Aurora PostgreSQL-Compatible Edition now supports the pgvector extension to store embeddings from machine learning (ML) models in your database and to perform efficient similarity searches."
+            },
+            "amazon-opensearch": {
+              "name": "Amazon Opensearch VectorSearch",
+              "description": "With OpenSearch Service's vector database capabilities, you can implement semantic search, Retrieval Augmented Generation (RAG) with LLMs, recommendation engines, and search rich media."
+            },
+            "amazon-bedrock-knowledge-base": {
+              "name": "Amazon Bedrock Knowledge Bases",
+              "description": "With Knowledge Bases for Amazon Bedrock, you can give FMs and agents contextual information from your company's private data sources for Retrieval Augmented Generation (RAG) to deliver more relevant, accurate, and customized responses."
+            },
+            "amazon-kendra": {
+              "name": "Amazon Kendra",
+              "description": "Amazon Kendra is an intelligent search service powered by machine learning (ML)."
+            }
+          }
+        }
+      },
+      "container": {
+        "full-fledged-user-interface": {
+          "description": "CDK construct available to deploy a React based webapp",
+          "header": "Full-fledged user interface",
+          "paragraph-1": "The web app is hosted on <Link1>Amazon S3</Link1> behind <Link2>Amazon CloudFront</Link2> with <Link3>Cognito Authentication</Link3> to help you interact and experiment with <strong>multiple Models</strong>, <strong>multiple RAG sources</strong>, <strong>conversational history support</strong> and <strong>documents upload</strong>.",
+          "paragraph-2": "The interface layer between the UI and backend is build on top of <Link1>Amazon AppSync subscriptions</Link1>.",
+          "paragraph-3": "The UI components are provided by <Link1>AWS Cloudscape design system</Link1>."
+        },
+        "capabilities": {
+          "header": "Capabilities",
+          "multi-modal-chat": {
+            "header": "Multi-modal chat",
+            "paragraph": "You can <Link1>chat</Link2> with text or upload images and use multimodal chats. Currently we support multimodal capabilities with Anthropic Claude 3 via Amazon Bedrock and Idefics deployed via SageMaker."
+          },
+          "compare-llms-and-rag-sources": {
+            "header": "Compare multiple LLMs and RAG sources",
+            "paragraph": "In the <Link1>multi-chat playground</Link1> you can use multiple models and RAG sources simultaneously and compare their answers."
+          },
+          "test-rag-sources-embedding-and-cross-encoders": {
+            "header": "Test RAG sources, embedding and cross-encoders",
+            "paragraph": "We provide easy to use interface to test search in RAG data source, text embeddings and cross-encoder scoring."
+          }
+        }
+      },
+      "rag": {
+        "description": "You can optionally experiment with one or more of the following CDK constructs to implement RAG requests.",
+        "header": "Retrieval Augmented Generation (RAG) sources"
+      },
+      "button": {
+        "get-started": "Getting Started"
+      },
+      "architecture": {
+        "description": "The following diagram illustrates the overall system architecture.",
+        "header": "System Architecture"
+      }
+    },
+    "global": {
+      "messages": {
+        "general-error": "Something went wrong. Please browser console message.",
+        "invalid-characters-in-workspace-name": "Workspace name can only contain letters (including Korean), numbers, underscores, and dashes."
+      }
+    }
+  },
+  "components": {
+    "table": {
+      "state": {
+        "empty": {
+          "no-resource-short": "No {{resourceName}}s",
+          "no-resource-long": "No {{resourceName}}s associated with this resource.",
+          "create": "Create {{resourceName}}"
+        }
+      }
+    }
+  },
+  "navigation-panel": {
+    "home": "Home",
+    "chatbot": "Chatbot",
+    "playground": "Playground",
+    "multichat-playground": "Multi-chat playground",
+    "ir-playground": "IR playground",
+    "sessions": "Sessions",
+    "models": "Models",
+    "rag": "Retrieval-Augmented Generation (RAG)",
+    "dashboard": "Dashboard",
+    "semantic-search": "Semantic Search",
+    "workspaces": "Workspaces",
+    "embeddings": "Embeddings",
+    "cross-encoders": "Cross Encoders",
+    "engines": "Engines",
+    "documentations": "Documentations",
+    "admin": "Admin",
+    "applications": "Artifact Applications",
+    "agents": "Agents",
+    "my-agents": "My Agents",
+    "management": "Agent Management",
+    "agent-ide": "Agent IDE (Experimental)"
+  },
+  "chatbot": {
+    "chat": {
+      "agent": {
+        "status": {
+          "thinking": "Thinking...",
+          "thought-prefix": "Thought process (",
+          "thought-suffix": " steps)"
+        },
+        "tools": {
+          "header": "🤖 Specialist Agents",
+          "running": "Calling..."
+        }
+      },
+      "config": {
+        "title": "Configuration",
+        "session-id-label": "Session Id",
+        "streaming-label": "Streaming",
+        "streaming-enabled": "Enabled (if model supports)",
+        "metadata-label": "Metadata",
+        "show-metadata": "Show metadata",
+        "use-semantic-search-label": "Semantic search",
+        "use-semantic-search": "Use semantic search",
+        "apply-guardrails-if-configured-label": "Apply guardrails",
+        "apply-guardrails-if-configured": "When configured, apply guardrails to validate input or output",
+        "expand-context-if-supported-label": "Expand context",
+        "expand-context-if-supported": "Expand context based on sections if workspace supports it",
+        "expand-context-max-chars-label": "Max expanded chunk size (chars)",
+        "context-document-limit-label": "Maximum number of documents (chunks) for context",
+        "max-tokens-label": "Max Tokens",
+        "max-tokens-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
+        "temperature-label": "Temperature",
+        "temperature-description": "A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary.",
+        "seed-label": "Seed",
+        "seed-description": "For video and image generation, a seed value can be used to generate the same output multiple times. Using a different seed value guarantees to get different generations."
+      },
+      "error": {
+        "temperature-range": "Temperature must be between 0 and 1.0."
+      },
+      "textarea-placeholder": "Send a message.",
+      "textarea-generating-response": "Generating a response...",
+      "textareaa-describe-image": "Describe the image you want to generate.",
+      "textareaa-describe-video": "Describe the video you want to generate.",
+      "textarea-listening": "Listening...",
+      "workspace-placeholder": "No workspace (RAG data source)",
+      "create-new-workspace": "Create new workspace",
+      "info-title": "Using the chat",
+      "info-description": "This chat playground allows user to interact with a chosen LLM and optional RAG retriever. You can create new RAG workspaces via the <Link>Workspaces</Link> console.",
+      "info-settings-title": "Settings",
+      "info-settings-description": "You can configure additional settings for the LLM via the setting action at the bottom-right. You can change the Temperature and Top P values to be used for the answer generation. You can also enable and disable streaming mode for those models that support it (the setting is ignored if the model does not support streaming). Turning on Metadata displays additional information about the answer, such as the prompts being used to interact with the LLM and the document passages that might have been retrieved from the RAG storage.",
+      "info-multimodal-chat-title": "Multimodal chat",
+      "info-multimodal-chat-description": "If you select a multimodal model (like Anthropic Claude 3), you can upload images to use in the conversation.",
+      "info-session-history-title": "Session history",
+      "info-session-history-description": "All conversations are saved and can be later accessed via the <Link>Session</Link> in the navigation bar.",
+      "loading-models-text": "Loading models (might take few seconds)...",
+      "select-model-placeholder-text": "Select a model",
+      "ready-state-connecting": "Connecting",
+      "ready-state-connected": "Connected",
+      "ready-state-open": "Open",
+      "ready-state-closing": "Closing",
+      "ready-state-closed": "Closed",
+      "ready-state-uninstantiated": "Uninstantiated",
+      "textarea-image": "Describe the image you want to generate",
+      "textarea-video": "Describe the video you want to generate",
+      "loading-agents-text": "Loading agents (might take few seconds)...",
+      "select-agent-placeholder-text": "Select an agent (optional)",
+      "no-agent-available-text": "No Agent available",
+      "loading-workspaces-text": "Loading workspaces (might take few seconds)...",
+      "select-workspace-placeholder-text": "Select a workspace (RAG data source)",
+      "no-workspace-available-text": "No Workspace available",
+      "multi-agent": {
+        "mode": "Multi-Agent Mode",
+        "agents-selected": "{{count}} agents selected",
+        "orchestrate": "The Supervisor Agent will orchestrate responses from {{count}} specialist agents.",
+        "performance-notice": "Performance Notice",
+        "performance-warning": "Note: Using more than 3 agents may increase response time.",
+        "performance-warning-agents": "Using {{count}} agents may increase response time",
+        "select-agents": "Select Agent(s)",
+        "unnamed-agent": "Unnamed Agent"
+      }
+    },
+    "multichat": {
+      "config": {
+        "title": "Configuration",
+        "session-id-label": "Session Id",
+        "streaming-label": "Streaming",
+        "streaming-enabled": "Enabled (if model supports)",
+        "metadata-label": "Metadata",
+        "show-metadata": "Show metadata",
+        "use-semantic-search-label": "Semantic search",
+        "use-semantic-search": "Use semantic search",
+        "apply-guardrails-if-configured-label": "Apply guardrails",
+        "apply-guardrails-if-configured": "When configured, apply guardrails to validate input or output",
+        "expand-context-if-supported-label": "Expand context",
+        "expand-context-if-supported": "Expand context based on sections if workspace supports it",
+        "expand-context-max-chars-label": "Max expanded chunk size (chars)",
+        "context-document-limit-label": "Maximum number of documents (chunks) for context",
+        "max-tokens-label": "Max Tokens",
+        "max-tokens-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
+        "temperature-label": "Temperature",
+        "temperature-description": "A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary.",
+        "seed-label": "Seed",
+        "seed-description": "For video and image generation, a seed value can be used to generate the same output multiple times. Using a different seed value guarantees to get different generations.",
+        "add-model-button-text": "Add model",
+        "clear-message-button-text": "Clear message"
+      },
+      "error": {
+        "temperature-range": "Temperature must be between 0 and 1.0."
+      },
+      "textarea-placeholder": "Send a message.",
+      "textarea-generating-response": "Generating a response...",
+      "textarea-listening": "Listening...",
+      "workspace-placeholder": "No workspace (RAG data source)",
+      "create-new-workspace": "Create new workspace",
+      "info-title": "Using the multi-chat",
+      "info-description": "The multi-chat playground allows user to interact with up to 4 LLM and RAG <Link>workspaces</Link> combinations.",
+      "info-settings-title": "Settings",
+      "info-settings-description": "You can configure additional settings for the LLM via the setting action at the bottom-right. You can change the Temperature and Top P values to be used for the answer generation. You can also enable and disable streaming mode for those models that support it (the setting is ignored if the model does not support streaming). Turning on Metadata displays additional information about the answer, such as the prompts being used to interact with the LLM and the document passages that might have been retrieved from the RAG storage.",
+      "info-session-history-title": "Session history",
+      "info-session-history-description": "All individual conversations are saved and can be later accessed via the <Link>Session</Link> in the navigation bar. For example, if you have 3 chats, there will be 3 sessions saved in the history.",
+      "ready-state-connecting": "Connecting",
+      "ready-state-connected": "Connected",
+      "ready-state-open": "Open",
+      "ready-state-closing": "Closing",
+      "ready-state-closed": "Closed",
+      "ready-state-uninstantiated": "Uninstantiated",
+      "loading-models-text": "",
+      "select-model-placeholder-text": ""
+    },
+    "ir-chat": {
+      "config": {
+        "title": "Configuration",
+        "session-id-label": "Session Id",
+        "streaming-label": "Streaming",
+        "streaming-enabled": "Enabled (if model supports)",
+        "metadata-label": "Metadata",
+        "show-metadata": "Show metadata",
+        "max-tokens-label": "Max Tokens",
+        "max-tokens-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
+        "temperature-label": "Temperature",
+        "temperature-description": "A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic.",
+        "top-p-label": "Top-P",
+        "top-p-description": "Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary.",
+        "seed-label": "Seed",
+        "seed-description": "For video and image generation, a seed value can be used to generate the same output multiple times. Using a different seed value guarantees to get different generations."
+      },
+      "error": {
+        "temperature-range": "Temperature must be between 0 and 1.0."
+      },
+      "textarea-placeholder": "Send a message.",
+      "textareaa-describe-image": "Describe the image you want to generate.",
+      "textareaa-describe-video": "Describe the video you want to generate.",
+      "textarea-listening": "Listening...",
+      "workspace-placeholder": "No workspace (RAG data source)",
+      "create-new-workspace": "Create new workspace",
+      "info-title": "Using the chat",
+      "info-description": "This chat playground allows user to interact with a chosen LLM and optional RAG retriever. You can create new RAG workspaces via the <Link>Workspaces</Link> console.",
+      "info-settings-title": "Settings",
+      "info-settings-description": "You can configure additional settings for the LLM via the setting action at the bottom-right. You can change the Temperature and Top P values to be used for the answer generation. You can also enable and disable streaming mode for those models that support it (the setting is ignored if the model does not support streaming). Turning on Metadata displays additional information about the answer, such as the prompts being used to interact with the LLM and the document passages that might have been retrieved from the RAG storage.",
+      "info-multimodal-chat-title": "Multimodal chat",
+      "info-multimodal-chat-description": "If you select a multimodal model (like Anthropic Claude 3), you can upload images to use in the conversation.",
+      "info-session-history-title": "Session history",
+      "info-session-history-description": "All conversations are saved and can be later accessed via the <Link>Session</Link> in the navigation bar.",
+      "loading-models-text": "Loading models (might take few seconds)...",
+      "select-model-placeholder-text": "Select a model",
+      "ready-state-connecting": "Connecting",
+      "ready-state-connected": "Connected",
+      "ready-state-open": "Open",
+      "ready-state-closing": "Closing",
+      "ready-state-closed": "Closed",
+      "ready-state-uninstantiated": "Uninstantiated",
+      "drawer": {
+        "header": "Prompts",
+        "frequent-prompts-header": "Frequent prompts",
+        "frequent-prompts-apply": "Apply"
+      }
+    }
+  },
+  "rag": {
+    "constants": {
+      "chunking-strategy": {
+        "recursive": {
+          "text": "Recursive",
+          "description": "Recursive chunking divides document content recursively to ensure that each chunk does not exceed the maximum length. This method allows for size control of chunks while maintaining the document's structure."
+        },
+        "semantic": {
+          "text": "Semantic",
+          "description": "Semantic chunking divides document content based on meaning. This method allows for size control of chunks while maintaining the semantic context of the document."
+        }
+      }
+    },
+    "languages": {
+      "simple": "Simple",
+      "arabic": "Arabic",
+      "armenian": "Armenian",
+      "basque": "Basque",
+      "catalan": "Catalan",
+      "danish": "Danish",
+      "dutch": "Dutch",
+      "english": "English",
+      "finnish": "Finnish",
+      "french": "French",
+      "german": "German",
+      "greek": "Greek",
+      "hindi": "Hindi",
+      "hungarian": "Hungarian",
+      "indonesian": "Indonesian",
+      "irish": "Irish",
+      "italian": "Italian",
+      "korean": "Korean",
+      "lithuanian": "Lithuanian",
+      "nepali": "Nepali",
+      "norwegian": "Norwegian",
+      "portuguese": "Portuguese",
+      "romanian": "Romanian",
+      "russian": "Russian",
+      "serbian": "Serbian",
+      "spanish": "Spanish",
+      "swedish": "Swedish"
+    },
+    "similarityMetrics": {
+      "inner": "Negative inner product (<#>)",
+      "cosine": "Cosine distance (<=>)",
+      "l2": "Euclidean distance (L2 norm) (<->)"
+    },
+    "page": {
+      "dashboard": {
+        "title": "Dashboard",
+        "button": {
+          "add-data": "Add data",
+          "semantic-search": "Semantic search",
+          "upload-file": "Upload files",
+          "add-text": "Add texts",
+          "add-qna": "Add Q&A",
+          "crawl-website": "Crawl website"
+        },
+        "statistics": {
+          "title": "Statistics",
+          "workspaces": "Workspaces",
+          "documents": "Documents",
+          "vectors": "Vectors",
+          "size": "Size"
+        },
+        "workspaces": {
+          "table": {
+            "header": {
+              "name": "Name",
+              "engine": "Engine",
+              "parsing-strategy": "Parsing Strategy",
+              "chunking-strategy": "Chunking Strategy",
+              "status": "Status",
+              "vectors": "Vectors",
+              "documents": "Documents",
+              "creation-date": "Creation Date"
+            }
+          },
+          "button": {
+            "view": "View",
+            "create-workspace": "Create Workspace"
+          },
+          "title": "Workspaces",
+          "view-all-workspaces": "View all workspaces"
+        }
+      },
+      "semantic-search": {
+        "title": "의미 기반 검색",
+        "workspace-select": {
+          "title": "Workspace",
+          "loading-workspaces": "Loading workspaces (might take few seconds)...",
+          "placeholder": "Select a workspace",
+          "no-workspace-available": "No Workspaces available"
+        },
+        "query-text": {
+          "title": "Search Query"
+        },
+        "query-result": {
+          "no-result-found": "No results found",
+          "source-types": "Source types",
+          "document-type": "Document type",
+          "item-title": "Title",
+          "item-path": "Path",
+          "ranking-score-by-cross-encoder": "Ranking score (cross-encoder)",
+          "vector-search-score": "Vector search score",
+          "keyword-search-score": "Keyword search score",
+          "tabs": {
+            "results": "Results",
+            "vector-search": "Vector Search",
+            "keyword-search": "Keyword Search"
+          }
+        },
+        "info": {
+          "title": "Semantic search",
+          "paragraph-1": "Search in the workspace for the given query."
+        },
+        "result": {
+          "details": {
+            "title": "Details",
+            "workspace-id": "Workspace Id",
+            "engine": "Engine",
+            "vector-search-metric": "Vector search metric",
+            "workspace-languages": "Workspace languages",
+            "detected-languages": "Detected languages",
+            "effective-languages": "Effective languages"
+          }
+        },
+        "button": {
+          "search": "Search"
+        }
+      },
+      "cross-encoders": {
+        "title": "Cross-Encoders (Re-ranking)",
+        "description": "Cross-Encoder models employ a classification approach for data pairs rather than generating vector embeddings for the data.",
+        "button": {
+          "rank-passages": "Rank passages"
+        },
+        "container": {
+          "model": {
+            "header": "Model",
+            "cross-encoder-model-label": "Cross-Encoder Model",
+            "cross-encoder-model-placeholder": "Choose a cross-encoder model",
+            "cross-encoder-model-loading": "Loading cross-encoder models (might take few seconds)..."
+          },
+          "inputs": {
+            "header": "Inputs",
+            "item-label": "Query text",
+            "load-sample-data": "Load sample data (Korean)",
+            "load-sample-data-2": "Load sample data (English)"
+          },
+          "passages": {
+            "header": "Passages",
+            "item-label": {
+              "prefix": "Passage"
+            },
+            "remove-passage": "Remove",
+            "add-new-passage": "Add new passage"
+          }
+        },
+        "info": {
+          "title": "Cross-Encoders",
+          "paragraph-1": "Cross-encoders are neural network models that process two input texts simultaneously through transformer layers to produce a single similarity score, making them highly accurate for text pair classification and ranking tasks but computationally expensive compared to bi-encoders."
+        }
+      },
+      "workspaces": {
+        "table": {
+          "loading": "Loading workspaces (might take few seconds)...",
+          "filter": {
+            "placeholder": "Filter Workspaces"
+          },
+          "header": {
+            "name": "Name",
+            "engine": "Engine",
+            "parsing-strategy": "Parsing Strategy",
+            "chunking-strategy": "Chunking Strategy",
+            "status": "Status",
+            "vectors": "Vectors",
+            "documents": "Documents",
+            "creation-date": "Creation Date"
+          }
+        },
+        "info": {
+          "title": "RAG Workspaces",
+          "paragraph-1": "RAG workspaces are built on top of a <Link>RAG Engine</Link>.",
+          "paragraph-2": "RAG engines can be modified at deployment time by running"
+        },
+        "button": {
+          "view-details": "View",
+          "delete": "Delete",
+          "create-workspace": "Create Workspace",
+          "semantic-search": "Semantic search",
+          "duplicate": "Duplicate",
+          "upload-file": "Upload files",
+          "add-text": "Add texts",
+          "add-qna": "Add Q&A",
+          "crawl-website": "Crawl website",
+          "add-rss-subscription": "Add RSS subscription",
+          "add-data": "Add data",
+          "choose-files": "Choose files",
+          "choose-file": "Choose file"
+        },
+        "title": "Workspaces",
+        "tab": {
+          "files": {
+            "label": "Files",
+            "columns": {
+              "header": {
+                "name": "Name",
+                "status": "Status",
+                "upload-date": "Upload date",
+                "size": "Size",
+                "processing-time": "Processing time",
+                "analysis-result": "Analysis"
+              }
+            }
+          },
+          "texts": {
+            "label": "Texts",
+            "columns": {
+              "header": {
+                "title": "Title",
+                "status": "Status",
+                "upload-date": "Upload date"
+              }
+            }
+          },
+          "qna": {
+            "label": "Q&A"
+          },
+          "websites": {
+            "label": "Websites",
+            "columns": {
+              "header": {
+                "name": "Name",
+                "status": "Status",
+                "type": "Type",
+                "pages": "Pages",
+                "upload-date": "Upload date"
+              }
+            }
+          },
+          "rss-feeds": {
+            "label": "RSS Feeds",
+            "columns": {
+              "header": {
+                "title": "Title",
+                "rss-feed-url": "RSS Feed URL",
+                "rss-subscription-status": "RSS Subscription Status"
+              }
+            }
+          },
+          "qnas": {
+            "columns": {
+              "header": {
+                "title": "Question",
+                "status": "Status",
+                "upload-date": "Upload data"
+              }
+            }
+          },
+          "common": {
+            "description": "Please expect a delay for your changes to be reflected. Press the refresh button to see the latest changes.",
+            "columns": {
+              "header": {
+                "delete": "Delete"
+              }
+            }
+          }
+        },
+        "add-data": {
+          "title": "Add data",
+          "container": {
+            "workspace": {
+              "label": "Label"
+            }
+          },
+          "tab": {
+            "upload-files": {
+              "label": "Upload Files"
+            },
+            "add-texts": {
+              "label": "Add Text"
+            },
+            "add-qnas": {
+              "label": "Add Q&A"
+            },
+            "crawl-website": {
+              "label": "Crawl Website"
+            },
+            "rss-feeds": {
+              "label": "RSS Feeds"
+            }
+          },
+          "upload-file": {
+            "constraint-text": "Text documents up to 100MB supported",
+            "gpu-settings-per-file": {
+              "header": "GPU Settings per file (Experimental)",
+              "column-header-file-name": "File Name",
+              "column-header-override-use-gpu": "Override Use GPU",
+              "use-gpu-for-this-file": "Use GPU for this file"
+            }
+          },
+          "add-texts": {
+            "form": {
+              "title": {
+                "label": "Title",
+                "placeholder": "My Document"
+              },
+              "content": {
+                "label": "Content"
+              }
+            }
+          },
+          "add-qnas": {
+            "form": {
+              "question": {
+                "label": "Question"
+              },
+              "answer": {
+                "label": "Answer"
+              }
+            }
+          },
+          "crawl-website": {
+            "option": {
+              "website": "Website",
+              "sitemap": "Sitemap"
+            },
+            "website-address": {
+              "label": "Website Address",
+              "description": "Address should start with http:// or https://"
+            },
+            "sitemap": {
+              "label": "Sitemap",
+              "description": "Address should start with http:// or https://"
+            },
+            "follow-links": {
+              "label": "Follow Links",
+              "description": "Follow links on the website to crawl more pages"
+            },
+            "page-limit": {
+              "label": "Page Limit",
+              "description": "Maximum number of pages to crawl"
+            },
+            "enabled-content-type": {
+              "label": "Enabled Content Types",
+              "description": "Content Types to Enable for crawlingl"
+            }
+          },
+          "add-rss-subscription": {
+            "rss-feed-url-label": "RSS Feed URL",
+            "rss-feed-url-description": "Address should start with http:// or https://",
+            "rss-feed-title-label": "RSS Feed Title",
+            "rss-feed-title-description": "Give your feed a title to recognize it in the future",
+            "follow-links-label": "Follow Links",
+            "follow-links-description": "Follow links on the website to crawl more pages",
+            "link-limit-label": "Page Limit",
+            "link-limit-description": "Maximum number of pages to crawl for each post in the RSS Feed",
+            "content-types-label": "Enabled Content Types",
+            "content-types-description": "Content Types to Enable for crawling"
+          }
+        },
+        "dialog": {
+          "delete": {
+            "header": "Delete Workspace",
+            "message": "Permanently delete workspace ",
+            "warning-undo-impossible": "You can't undo this action.",
+            "workspace-id": "Workspace Id",
+            "proceeding-with-this-action": "Proceeding with this action will delete the workspace with all its content."
+          },
+          "delete-document": {
+            "header": "Delete Document",
+            "message": "Permanently delete document ",
+            "warning-undo-impossible": "You can't undo this action.",
+            "document-id": "Document Id",
+            "proceeding-with-this-action": "Proceeding with this action will delete the document with all its content."
+          }
+        }
+      },
+      "embeddings": {
+        "title": "Embeddings",
+        "description": "Embedding is the process by which text is given numerical representation in a vector space.",
+        "info": {
+          "title": "Embeddings",
+          "paragraph-1": "You can select one or more models and enter several text chunks.",
+          "paragraph-2": "Semantic similarity via <Link1>Cosine distance</Link1> and <Link2>L2 Norm (aka Euclidean norm)</Link2> will be calculated and displayed in matrix format for an easy comparison.",
+          "paragraph-3": "The intensity of the color is relative to the similarity: the darker the color, the more similar the text chunks."
+        },
+        "status": {
+          "loading": "Loading"
+        },
+        "container": {
+          "model": {
+            "header": "Model",
+            "embeddings-models-label": "Embedding Models",
+            "embeddings-models-loading": "Loading embeddings models (might take few seconds)...",
+            "embeddings-models-placeholder": "Choose embeddings models"
+          },
+          "inputs": {
+            "header": "Inputs",
+            "item-label": {
+              "prefix": "Input"
+            },
+            "remove-input": "Remove",
+            "load-sample-data": "Load sample data (Korean)",
+            "add-new-input": "Add new input",
+            "load-sample-data-2": "Load sample data (English)"
+          }
+        },
+        "result": {
+          "relative-to-the-first-input": "Relative to the first input"
+        },
+        "button": {
+          "generate": "Generate"
+        }
+      },
+      "engines": {
+        "description": "Aurora Serverless v2 PostgreSQL utilizes pgvector, Amazon OpenSearch Serverless uses a vector engine. Kendra uses the Retrieve API.",
+        "title": "Engines",
+        "cards": {
+          "engine-id": "Engine ID",
+          "state": "State"
+        },
+        "state": {
+          "enabled": "Enabled",
+          "disabled": "Disabled"
+        },
+        "loading-text": "Loading engines"
+      },
+      "create-workspace": {
+        "form": {
+          "aurora": {
+            "header": "Aurora Workspace Configuration",
+            "metric": {
+              "label": "Metric (Distance Function)"
+            },
+            "indexing": {
+              "label": "Indexing",
+              "description": "By default, pgVector performs exact nearest neighbor search, which provides perfect recall. You can add an index to use approximate nearest neighbor search, which trades some recall for performance. Unlike typical indexes, you will see different results for queries after adding an approximate index.",
+              "create-index-toggle": "Create an index"
+            },
+            "workspace-name": {
+              "label": "English-label",
+              "placeholder": "English-placeholder"
+            }
+          },
+          "common": {
+            "select-placeholder": "Select",
+            "additional-settings": {
+              "parsing-strategy": {
+                "label": "Parsing Strategy",
+                "description": "Choose a parsing strategy to extract and process content from documents. The parsing strategy determines how different document types are processed before chunking."
+              },
+              "chunking-strategy": {
+                "label": "Chunking Strategy",
+                "description": "Choose a chunking strategy to split the document content into smaller chunks. The chunking strategy is used to split the document content into smaller chunks, which are then vectorized.",
+                "recursive": {
+                  "label": "Recursive",
+                  "description": "Recursive chunking divides document content recursively to ensure that each chunk does not exceed the maximum length. This method allows for size control of chunks while maintaining the document's structure."
+                },
+                "semantic": {
+                  "label": "Semantic",
+                  "description": "Semantic chunking divides document content based on meaning. This method allows for size control of chunks while maintaining the semantic context of the document.",
+                  "breakpoint-threshold-amount": {
+                    "label": "Breakpoint Threshold Amount (Percentile)",
+                    "description": "Break point threshold amount determines the semantic similarity threshold for chunk splitting. Lower values create more splits, higher values maintain more context (Default: 93)."
+                  }
+                }
+              },
+              "header": "Additional Settings",
+              "text-splitter": {
+                "semantic-chunking": {
+                  "label": "Text Splitter",
+                  "description": "Document content is divided semantically, allowing for size control of chunks while maintaining the semantic meaning of the document."
+                },
+                "label": "Text Splitter",
+                "description": "Chunk size is the character limit of each chunk, which is then vectorized.",
+                "chunk-size": {
+                  "label": "Chunk Size"
+                },
+                "chunk-overlap": {
+                  "label": "Chunk Overlap"
+                }
+              },
+              "cross-encoder": {
+                "label": "Cross encoder",
+                "description": "Use a cross encoder model to re-rank the results returned by the engine.",
+                "placeholder": "Choose a cross-encoder model",
+                "loading": "Loading cross-encoder models (might take few seconds)..."
+              },
+              "hybrid-search": {
+                "label": "Hybrid Search",
+                "description": "Use vector similarity along with OpenSearch full-text search queries for hybrid search. Cross-encoding is required for ranking the results.",
+                "use-hybrid-search-toggle": "Use hybrid search"
+              },
+              "custom-loaders": {
+                "label": "Custom Loaders",
+                "description": "Use custom document loaders to process documents.",
+                "toggle": "Use custom loaders"
+              },
+              "advanced-rag": {
+                "label": "Advanced RAG",
+                "description": "This implementation uses advanced RAG techniques to enhance document retrieval through query transformations. Currently, Query Expansion is implemented to transform queries. Note that an OpenAI API key is required as query expansion relies on LLM inference."
+              },
+              "advanced-rag-toggle": "Use Advanced RAG"
+            },
+            "load-and-store-settings": {
+              "header": "Additional Settings - Load & Store",
+              "extract-metadata": {
+                "label": "Extract metadata",
+                "description": "Extract metadata from each chunk of document to be used in retrieval, such as, product name, title, author, creation date, etc. and it may take longer to complete load. OpenAI API key is needed to be effective.",
+                "toggle": "Extract metadata from document chunks"
+              },
+              "create-rag-agent": {
+                "label": "Auto-create RAG Agent",
+                "description": "Automatically creates a dedicated RAG Agent for this workspace and registers it in the Agent Catalog.",
+                "toggle": "Create RAG Agent"
+              }
+            },
+            "retrieval-settings": {
+              "header": "Additional Settings - Retrieval"
+            },
+            "workspace-name": {
+              "label": "Workspace Name",
+              "placeholder": "MyWorkspace"
+            },
+            "embeddings-model": {
+              "label": "Embeddings Model",
+              "placeholder": "Choose an embeddings model",
+              "loading": "Loading embeddings models (might take few seconds)..."
+            },
+            "data-languages": {
+              "label": "Data Languages",
+              "placeholder": "Choose data languages",
+              "empty": "We can't find a match"
+            },
+            "vector-search-parameters": {
+              "aoss-engine": {
+                "label": "OpenSearch Vector Engine",
+                "description": "Specifies the underlying library used for vector similarity search (choices: FAISS, Lucene, nmslib). (Default: FAISS)",
+                "placeholder": "Choose the OpenSearch vector engine"
+              },
+              "similarity-metric": {
+                "label": "Similarity Metric",
+                "description": "The mathematical function used to measure how close two vectors are (e.g., cosine, inner product, Euclidean). (Default: L2)",
+                "placeholder": "Choose the similarity metric"
+              },
+              "m": {
+                "label": "M",
+                "description": "Maximum number of connections (neighbors) per node during graph construction. (Default: 16)"
+              },
+              "ef-construction": {
+                "label": "EF Construction",
+                "description": "The number of neighbors explored during index construction. (Default: 100)"
+              },
+              "ef-search": {
+                "label": "EF Search",
+                "description": "The number of neighbors explored during search. (Default: 100)"
+              }
+            }
+          },
+          "opensearch": {
+            "header": "OpenSearch Workspace Configuration"
+          }
+        },
+        "description": "A workspace is a logical namespace where you can upload files for indexing and storage in one of the vector databases. You can select the embeddings model and text-splitting configuration of your choice.",
+        "title": "Create Workspace",
+        "container": {
+          "vector-engine": {
+            "header": "Workspace Engine",
+            "label": "Vector Engine",
+            "description": {
+              "aurora": "Pgvector is open-source vector similarity search for PostgreSQL.",
+              "opensearch": "The vector engine for Amazon OpenSearch Serverless introduces a simple, scalable, and high-performing vector storage and search capability.",
+              "kendra": "Uses Kendra Retrieve API as a retriever for retrieval augmented generation (RAG) systems.",
+              "bedrock_kb": "Uses Bedrock Knowledge Base Retrieve API as a retriever for retrieval augmented generation (RAG) systems.",
+              "neo4j": "Graph-based RAG using Neo4j — entity extraction, graph traversal, and vector search."
+            }
+          }
+        },
+        "button": {
+          "create-workspace": "Create Workspace"
+        }
+      },
+      "workspace-settings": {
+        "aurora": {
+          "header": "Aurora Workspace Settings",
+          "additional-settings": {
+            "indexing": {
+              "label": "Indexing"
+            }
+          }
+        },
+        "common": {
+          "workspace-id": {
+            "label": "Workspace Id"
+          },
+          "engine": {
+            "label": "Engine"
+          },
+          "name": {
+            "label": "Name"
+          },
+          "languages": {
+            "label": "Languages"
+          },
+          "status": {
+            "label": "Status"
+          },
+          "embeddings-provider": {
+            "label": "Embeddings provider"
+          },
+          "embeddings-model": {
+            "label": "Embeddings model"
+          },
+          "embeddings-dimension": {
+            "label": "Embeddings dimension"
+          },
+          "additional-settings": {
+            "parsing-strategy": {
+              "label": "Parsing strategy"
+            },
+            "chunking-strategy": {
+              "label": "Chunking strategy",
+              "semantic": {
+                "label": "Semantic",
+                "description": "Semantic chunking divides document content based on meaning. This method allows for size control of chunks while maintaining the semantic context of the document.",
+                "breakpoint-threshold-amount": {
+                  "label": "Breakpoint Threshold Amount (Percentile)",
+                  "description": "Break point threshold amount determines the semantic similarity threshold for chunk splitting. Lower values create more splits, higher values maintain more context (Default: 93)."
+                }
+              }
+            },
+            "cross-encoder-provider": {
+              "label": "Cross-encoder provider"
+            },
+            "cross-encoder-model": {
+              "label": "Cross-encoder model"
+            },
+            "metric": {
+              "label": "Metric (scoring function)"
+            },
+            "hybrid-search": {
+              "label": "Hybrid search"
+            },
+            "chunk-size": {
+              "label": "Chunk size"
+            },
+            "chunk-overlap": {
+              "label": "Chunk overlap"
+            },
+            "advanced-rag": {
+              "label": "Advanced RAG"
+            },
+            "custom-loaders": {
+              "label": "Custom Loaders"
+            }
+          },
+          "load-and-store-settings": {
+            "extract-metadata": {
+              "label": "Extract metadata"
+            }
+          },
+          "statistics": {
+            "vectors": {
+              "label": "Vectors"
+            }
+          }
+        },
+        "opensearch": {
+          "header": "OpenSearch Workspace Settings"
+        }
+      }
+    },
+    "strings": {
+      "document-type-to-add-string": {
+        "files": "Upload files",
+        "texts": "Add texts",
+        "qnas": "Add Q&A",
+        "websites": "Crawl website",
+        "rssfeeds": "Subscribe to RSS Feed",
+        "rssposts": "Add RSS Post"
+      },
+      "document-type-to-string": {
+        "file": "File",
+        "text": "Text",
+        "qna": "Q&A",
+        "website": "WebSite",
+        "rssfeed": "RSS Feed",
+        "rsspost": "RSS Post"
+      },
+      "document-type-to-title-string": {
+        "files": "FIles",
+        "texts": "Texts",
+        "qnas": "Q&As",
+        "websites": "Websites",
+        "rssfeeds": "RSS Feeds",
+        "rssposts": "RSS Posts"
+      }
+    },
+    "source": {
+      "type": {
+        "vector-database": "Vector Database",
+        "search-engine": "Search Engine"
+      }
+    }
+  },
+  "workspace": {
+    "engineMap": {
+      "aurora": "Aurora Serverless v2 (pgvector)",
+      "opensearch": "OpenSearch Serverless",
+      "kendra": "Kendra",
+      "bedrock_kb": "Bedrock Knowledge Base"
+    },
+    "statusTypeMap": {
+      "unknown": "warning",
+      "pending": "pending",
+      "submitted": "submitted",
+      "creating": "created",
+      "ready": "ready",
+      "created": "created",
+      "processing": "in-progress",
+      "processed": "success",
+      "deleting": "in-progress",
+      "error": "error",
+      "disabled": "stopped",
+      "enabled": "success"
+    },
+    "statusMap": {
+      "unknown": "Unknown",
+      "pending": "Pending",
+      "submitted": "Submitted",
+      "creating": "Creating",
+      "ready": "Ready",
+      "created": "Created",
+      "processing": "Processing",
+      "processed": "Processed",
+      "deleting": "Deleting",
+      "error": "Error",
+      "disabled": "Disabled",
+      "enabled": "Enabled"
+    },
+    "distanceFunctionScoreMapAurora": {
+      "inner": "Negative inner product",
+      "cosine": "Cosine distance",
+      "l2": "Euclidean distance / L2 norm"
+    },
+    "distanceFunctionScoreMapOpenSearch": {
+      "l2": "1 / (1 + L2 Norm)"
+    },
+    "sourceTypeMap": {
+      "vector_search": "Vector search",
+      "keyword_search": "Keyword search",
+      "kendra": "Kendra"
+    },
+    "documentTypeMap": {
+      "file": "File",
+      "text": "Text",
+      "website": "Website",
+      "qna": "Q&A",
+      "rss": "RSS Feed"
+    }
+  },
+  "breadcrumb": {
+    "sessions": "Session",
+    "models": "Models",
+    "workspaces": "Workspaces",
+    "semantic-search": "Semantic Search",
+    "embeddings": "Embeddings",
+    "cross-encoders": "Cross Encoders",
+    "engines": "Engines",
+    "create-workspace": "Create Workspace",
+    "applications": "Applications",
+    "agents": "Agents",
+    "agent-ide": "Agent IDE"
+  },
+  "agentIde": {
+    "title": "Agent IDE",
+    "editAgent": "Edit Agent",
+    "header": {
+      "newFromTemplate": "New from Template",
+      "backToAgents": "Back to Agents"
+    },
+    "fileExplorer": {
+      "title": "Files",
+      "newFile": "New file"
+    },
+    "editor": {
+      "selectTemplate": "Select a template to get started",
+      "selectFile": "Select a file from the explorer"
+    },
+    "newFile": {
+      "header": "New File",
+      "label": "File name",
+      "description": "Include the extension (e.g., tools.py, config.yaml)",
+      "cancel": "Cancel",
+      "create": "Create"
+    },
+    "deploy": {
+      "agentName": "Agent Name",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe what this agent does, its tools, and expected behavior...",
+      "save": "Save",
+      "deployToAgentCore": "Deploy to AgentCore"
+    },
+    "template": {
+      "header": "Select Agent Template",
+      "cancel": "Cancel",
+      "create": "Create Project",
+      "recommended": "Recommended",
+      "files": "Files",
+      "strands": {
+        "name": "Strands Agent (Recommended)",
+        "description": "Single-agent with tools pattern using Strands Agents framework. Best for production RAG agents with tool-calling capabilities."
+      },
+      "crewai": {
+        "name": "CrewAI Multi-Agent",
+        "description": "Multi-agent crew with specialized roles using CrewAI framework. Best for complex workflows requiring multiple reasoning steps and verification."
+      },
+      "langgraph": {
+        "name": "LangGraph Workflow",
+        "description": "Stateful graph-based workflow using LangGraph. Best for structured data pipelines, conditional branching, and complex orchestration patterns."
+      }
+    },
+    "output": {
+      "title": "Output",
+      "placeholder": "Output will appear here when you save or deploy...",
+      "loadingSource": "[INFO] Loading agent source: {{agentId}}...",
+      "loadedSource": "[OK] Loaded {{count}} file(s) for \"{{name}}\"",
+      "noSourceFound": "[WARN] No saved source found for {{agentId}}",
+      "loadSourceError": "[ERROR] Failed to load source: {{msg}}",
+      "createdProject": "[INFO] Created new {{framework}} project from template",
+      "projectFiles": "[INFO] Files: {{files}}",
+      "createdFile": "[INFO] Created file: {{fileName}}",
+      "deletedFile": "[INFO] Deleted file: {{path}}",
+      "savingSource": "[INFO] Saving agent source files...",
+      "saveSuccess": "[OK] Saved {{count}} file(s) successfully",
+      "saveError": "[ERROR] Save failed: {{msg}}",
+      "checkAgentStatus": "[INFO] Check agent status in the Agents page.",
+      "deployError": "[ERROR] Deployment failed: {{msg}}"
+    }
+  },
+  "sessions": {
+    "page": {
+      "title": "Session History",
+      "description": "List of past sessions",
+      "button": {
+        "new-session": "New session",
+        "refresh-session": "Refresh",
+        "delete-session": "Delete",
+        "delete-all-sessions": "Delete all sessions"
+      },
+      "table": {
+        "header": {
+          "title": "Title",
+          "time": "Time"
+        }
+      },
+      "preferences": {
+        "title": "Preferences",
+        "item": {
+          "page-size": "Page size"
+        }
+      }
+    }
+  },
+  "models": {
+    "page": {
+      "title": "Models",
+      "table": {
+        "header": {
+          "provider": "Provider",
+          "name": "Name",
+          "rag-supported": "RAG Supported",
+          "input-modalities": "Input Modalities",
+          "output-modalities": "Output Modalities",
+          "streaming": "Streaming"
+        }
+      },
+      "info-title": "기반 모델",
+      "info-paragraph-1": "For Amazon Bedrock we display all models available in the selected AWS Region.",
+      "info-paragraph-2": "You might need to request access to the models you want to use via the Amazon Bedrock <Link>Model access</Link> page.",
+      "filter": {
+        "placeholder": "Filter Models"
+      }
+    }
+  },
+  "filter-props": {
+    "filteringAriaLabel": "your choice",
+    "dismissAriaLabel": "Dismiss",
+    "groupValuesText": "Values",
+    "groupPropertiesText": "Properties",
+    "operatorsText": "Operators",
+    "operationAndText": "and",
+    "operationOrText": "or",
+    "operatorLessText": "Less than",
+    "operatorLessOrEqualText": "Less than or equal",
+    "operatorGreaterText": "Greater than",
+    "operatorGreaterOrEqualText": "Greater than or equal",
+    "operatorContainsText": "Contains",
+    "operatorDoesNotContainText": "Does not contain",
+    "operatorEqualsText": "Equals",
+    "operatorDoesNotEqualText": "Does not equal",
+    "editTokenHeader": "Edit filter",
+    "propertyText": "Property",
+    "operatorText": "Operator",
+    "valueText": "Value",
+    "cancelActionText": "Cancel",
+    "applyActionText": "Apply",
+    "allPropertiesLabel": "All properties",
+    "tokenLimitShowMore": "Show more",
+    "tokenLimitShowFewer": "Show fewer",
+    "clearFiltersText": "Clear filters",
+    "removeTokenButtonAriaLabelPrefix": "Remove token",
+    "enteredTextLabelPrefix": "Use:"
+  },
+  "admin": {
+    "page": {
+      "applications": {
+        "button": {
+          "create-application-configuration": "Create Application"
+        },
+        "title": "title",
+        "configuration": {
+          "resource-name": "Application",
+          "header": "Application Configuration",
+          "form": {
+            "name-label": "Application Name",
+            "name-description": "The name will be visible to end-users.",
+            "name-placeholder": "My Application",
+            "model-label": "Model",
+            "model-placeholder": "Choose a model",
+            "workspace-label": "Workspace",
+            "workspace-placeholder": "Select a workspace (RAG data source)",
+            "workspace-empty": "No workspace available",
+            "roles-label": "Roles",
+            "roles-placeholder": "Choose roles",
+            "model-settings": {
+              "header": "Model settings",
+              "system-prompt-label": "System Prompt. Default prompt will be used if it is not set.",
+              "system-prompt-description": "The prompt is only used when no workspace is selected.",
+              "system-prompt-placeholder": "System Prompt",
+              "workspace-system-prompt-label": "System Prompt when using a workspace. Default prompt will be used if it is not set.",
+              "workspace-system-prompt-description": "The prompt is only used when a workspace is selected.",
+              "workspace-system-prompt-placeholder": "System Prompt with workspace",
+              "condense-system-prompt-label": "Condense System Prompt. Default prompt will be used if it is not set.",
+              "condense-system-prompt-description": "It condenses the user session history into one short query used by the workspace engine.",
+              "condense-system-prompt-placeholder": "Condense System Prompt",
+              "image-input-label": "Image Input",
+              "image-input-description": "If supported by the model, an user can upload images to a session allowing the model to analyze them.",
+              "image-input-toggle": "Allow image input",
+              "video-input-label": "Video Input",
+              "video-input-description": "If supported by the model, an user can upload videos to a session allowing the model to analyze them.",
+              "video-input-toggle": "Allow video input",
+              "document-input-label": "Document Input",
+              "document-input-description": "If supported by the model, an user can upload text documents to a session. For example, a document a can be summarized.",
+              "document-input-toggle": "Allow document input",
+              "streaming-label": "Streaming",
+              "streaming-description": "If supported by the selected model (Guaradrails will disable streaming except for selected Bedrock models).",
+              "streaming-toggle": "Enabled",
+              "max-token-label": "Max Tokens",
+              "max-token-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
+              "temperature-label": "Temperature",
+              "temperature-description": "A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic.",
+              "top-p-label": "Top-P",
+              "top-p-description": "Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary."
+            }
+          }
+        },
+        "filter": {
+          "placeholder": "Filter Applications"
+        },
+        "table": {
+          "header": {
+            "name": "Name",
+            "model": "Model",
+            "workspace": "Workspace",
+            "roles": "Roles",
+            "image-input": "Image Input",
+            "video-input": "Video Input",
+            "document-input": "Document Input",
+            "creation-date": "Creation Date"
+          }
+        },
+        "manage-application": {
+          "description": "An application restricts what model and RAG workspace end users can interact with.",
+          "header": "Manage Application"
+        }
+      },
+      "agents": {
+        "table": {
+          "loading": "Loading Agents",
+          "filter": {
+            "placeholder": "Filter agents"
+          },
+          "header": {
+            "agent-name": "Agent Name",
+            "type": "Type",
+            "deployment-type": "Deployment Type",
+            "description": "Description",
+            "status": "Status",
+            "version": "Version",
+            "created": "Created",
+            "actions": "Actions"
+          }
+        },
+        "button": {
+          "upload-agent": "Upload Agent",
+          "delete": "Delete",
+          "view-details": "View Details",
+          "refresh": "Refresh"
+        },
+        "status": {
+          "creating": "Creating",
+          "updating": "Updating",
+          "deleting": "Deleting",
+          "active": "Active",
+          "failed": "Failed",
+          "deleted": "Deleted"
+        },
+        "type": {
+          "custom": "Custom",
+          "agentcore-runtime": "AgentCore Runtime"
+        },
+        "deployment-type": {
+          "direct-code": "Direct Code",
+          "container": "Container"
+        },
+        "empty-state": {
+          "title": "No Agents",
+          "description": "No agents to display. Upload your first agent to get started."
+        },
+        "delete-modal": {
+          "header": "Delete Agent",
+          "confirm-message": "Are you sure you want to delete agent",
+          "warning-title": "This will permanently delete all resources:",
+          "warning-items": {
+            "runtime": "AgentCore Runtime",
+            "ecr": "ECR repository with all version images",
+            "s3": "S3 source files",
+            "iam": "IAM execution role",
+            "dynamodb": "DynamoDB records"
+          },
+          "warning-footer": "This action cannot be undone.",
+          "button-cancel": "Cancel",
+          "button-delete": "Delete Agent"
+        },
+        "flash-message": {
+          "upload-success": "Agent \"{{agentName}}\" was successfully uploaded and deployment has started. Check the status in the table.",
+          "delete-success": "Successfully deleted agent \"{{agentName}}\"",
+          "delete-error": "Failed to delete agent: {{error}}"
+        },
+        "title": "Agents",
+        "tab": {
+          "agents": "Agents",
+          "teams": "Teams",
+          "accessMgmt": "Access Management"
+        },
+        "myAgents": {
+          "title": "My Agents",
+          "filterPlaceholder": "Filter agents",
+          "empty": "No agents available",
+          "noMatch": "No matching agents",
+          "browseCatalog": "Agent Catalog",
+          "pendingApprovals": "pending subscription(s) awaiting approval",
+          "approve": "Approve",
+          "reject": "Reject",
+          "unsubscribeHeader": "Unsubscribe",
+          "unsubscribe": "Unsubscribe",
+          "unsubscribeConfirm": "Are you sure you want to unsubscribe from \"{{agentName}}\"?",
+          "unsubscribeSuccess": "Successfully unsubscribed from \"{{agentName}}\".",
+          "deleteAgentHeader": "Delete Agent",
+          "deleteAgentConfirm": "Are you sure you want to delete \"{{agentName}}\" from the catalog?",
+          "deleteAgentWarning": "If there are active subscribers, the agent will be deprecated instead. If no subscribers, it will be permanently deleted.",
+          "col": {
+            "name": "Agent Name",
+            "category": "Category",
+            "access": "Access",
+            "status": "Status",
+            "version": "Version",
+            "description": "Description",
+            "actions": "Actions"
+          },
+          "access": {
+            "owned": "Owned",
+            "subscribed": "Subscribed",
+            "catalog": "Catalog"
+          },
+          "status": {
+            "pendingApproval": "Pending Approval"
+          }
+        },
+        "catalogModal": {
+          "title": "Agent Catalog",
+          "search": "Search agents...",
+          "empty": "No agents registered in catalog",
+          "filterStatus": "Status",
+          "filterType": "Type",
+          "viewAll": "All",
+          "viewByCategory": "By Category",
+          "subscribed": "Subscribed",
+          "pendingApproval": "Pending Approval",
+          "subscribe": "Subscribe",
+          "subscribeConfirm": "Subscribe Confirmation",
+          "confidentialWarning": "Admin approval is required after subscription request.",
+          "approvalRequired": "Admin approval is required after subscription request.",
+          "reasonLabel": "Reason",
+          "reasonDesc": "Optional. Admin will review this when approving.",
+          "reasonPlaceholder": "Why do you need access to this agent?",
+          "col": {
+            "name": "Name",
+            "version": "Version",
+            "type": "Type",
+            "status": "Status",
+            "owner": "Owner",
+            "classification": "Classification",
+            "description": "Description"
+          }
+        },
+        "accessMgmt": {
+          "tabPending": "Pending Requests",
+          "tabAll": "All Access",
+          "pendingTitle": "Pending Access Requests",
+          "allTitle": "All Access Records",
+          "noPending": "No pending requests",
+          "noRecords": "No access records",
+          "approve": "Approve",
+          "reject": "Reject",
+          "revoke": "Revoke",
+          "col": {
+            "user": "User",
+            "agent": "Agent",
+            "status": "Status",
+            "requested": "Requested",
+            "reason": "Reason",
+            "approvedBy": "Approved By",
+            "actions": "Actions"
+          }
+        },
+        "token": {
+          "issueButton": "Issue Token",
+          "integrationInfoButton": "Integration Info",
+          "issueModal": {
+            "title": "Issue JWT Token",
+            "description": "Issues a 15-minute Bearer token. The token is kept in memory only and cleared when the modal closes.",
+            "agentLabel": "Agent",
+            "agentCardIdLabel": "Agent Card ID (aud)",
+            "issueCta": "Issue",
+            "reissueCta": "Re-issue",
+            "jwtLabel": "JWT (Bearer Token)",
+            "copy": "Copy",
+            "copied": "Copied",
+            "expiresIn": "Expires in",
+            "expired": "Expired",
+            "revokeCta": "Revoke this token",
+            "revoking": "Revoking...",
+            "revoked": "Revoked (added to denylist; actual block applies after exp due to MVP)",
+            "agentUrl": "Agent Endpoint",
+            "examples": "Usage Examples",
+            "tabCurl": "curl",
+            "tabPython": "Python",
+            "tabNode": "Node.js",
+            "close": "Close",
+            "errorNoSubscription": "No active subscription.",
+            "errorGeneral": "Token issuance failed: {{error}}",
+            "errorRevoke": "Token revocation failed: {{error}}"
+          },
+          "integrationModal": {
+            "title": "Agent Integration Info",
+            "description": "Use this info to locally verify JWTs in your external agent. Cache JWKS for 1 hour and enforce aud == agentCardId.",
+            "issuer": "Issuer",
+            "jwks": "JWKS URI",
+            "audience": "Expected Audience (agentCardId)",
+            "tokenEndpoint": "Token Endpoint",
+            "revocationEndpoint": "Revocation Endpoint",
+            "codeExamples": "Verification Code Examples",
+            "tabPython": "Python (PyJWT)",
+            "tabNode": "Node.js (jose)",
+            "tabGo": "Go (go-jose)",
+            "docsLink": "Open full integration guide",
+            "copied": "Copied",
+            "close": "Close"
+          },
+          "activeTokens": {
+            "title": "My Active Tokens",
+            "subtitle": "Currently valid JWTs (auto-removed when exp reached)",
+            "col": {
+              "agent": "Agent",
+              "jti": "Token ID",
+              "issued": "Issued",
+              "expires": "Expires",
+              "remaining": "Remaining"
+            },
+            "empty": "No active tokens.",
+            "revokeHint": "Per-jti revocation UI is planned for Phase 2. Revoke the subscription to cascade-revoke all tokens.",
+            "autoRefresh": "Auto-refreshing every 60 seconds",
+            "refresh": "Refresh"
+          }
+        },
+        "teams": {
+          "title": "Agent Teams",
+          "empty": "No teams created yet. Create your first team to get started.",
+          "column": {
+            "name": "Team Name",
+            "agents": "Agents",
+            "status": "Status",
+            "created": "Created",
+            "lastUsed": "Last Used",
+            "actions": "Actions"
+          },
+          "button": {
+            "create": "Create Team",
+            "delete": "Delete",
+            "viewDetails": "View Details",
+            "cancel": "Cancel",
+            "confirmDelete": "Delete Team"
+          },
+          "status": {
+            "creating": "Creating",
+            "ready": "Ready",
+            "failed": "Failed",
+            "deleting": "Deleting"
+          },
+          "create-modal": {
+            "header": "Create Agent Team",
+            "team-name": "Team Name",
+            "select-agents": "Select Agents (2-10)",
+            "info": "A supervisor agent will be automatically created for this team.",
+            "select-workspace": "Workspace (Optional)",
+            "workspace-info": "Select a workspace to enable RAG document search for this team.",
+            "supervisor-model": "Supervisor Model (Optional)",
+            "supervisor-model-info": "LLM model for the supervisor agent that coordinates specialist agents.",
+            "specialist-model": "Specialist Model (Optional)",
+            "specialist-model-info": "LLM model for specialist agents. If not set, uses the supervisor model."
+          },
+          "delete-confirm": {
+            "header": "Delete Team",
+            "body": "Are you sure you want to delete team \"{{name}}\"? This will also delete the supervisor agent."
+          },
+          "detail": {
+            "back": "Back to List",
+            "team-id": "Team ID",
+            "status": "Status",
+            "created": "Created",
+            "last-accessed": "Last Accessed",
+            "invocations": "Invocations",
+            "errors": "Errors",
+            "supervisor-model": "Supervisor Model",
+            "specialist-model": "Specialist Model",
+            "workspace": "Workspace",
+            "supervisor-agent": "Supervisor Agent",
+            "runtime-arn": "Runtime ARN",
+            "system-prompt": "System Prompt",
+            "view-prompt": "View current prompt",
+            "edit-prompt": "Edit System Prompt",
+            "edit-prompt-header": "Edit Supervisor System Prompt",
+            "edit-prompt-desc": "Modify the supervisor agent's system prompt. Redeployment takes 2-3 minutes after update.",
+            "reset-default": "Reset to default",
+            "update-redeploy": "Update & Redeploy",
+            "team-structure": "Team Structure",
+            "member-agents": "Member Agents",
+            "test-invocation": "Test Invocation",
+            "connected": "Connected",
+            "new-conversation": "New Conversation",
+            "enter-message": "Enter a message...",
+            "send": "Send",
+            "start-conversation": "Start a conversation with the agent team",
+            "you": "You",
+            "agent-team": "Agent Team",
+            "processing": "Processing...",
+            "default": "Default",
+            "agent-default": "Agent Default",
+            "same-as-supervisor": "Same as Supervisor",
+            "none": "None"
+          }
+        },
+        "aria-label": {
+          "refresh": "Refresh agents list",
+          "auto-refresh-enabled": "Disable auto-refresh",
+          "auto-refresh-disabled": "Enable auto-refresh"
+        },
+        "upload-modal": {
+          "header-upload": "Upload Agent",
+          "header-update": "Update Agent",
+          "button-cancel": "Cancel",
+          "button-upload": "Upload & Deploy",
+          "button-update": "Update & Deploy",
+          "field": {
+            "agent-name": {
+              "label": "Agent Name",
+              "placeholder": "my_custom_agent",
+              "constraint-text": "Must start with a letter, contain only letters, numbers, and underscores (max 48 chars)",
+              "constraint-text-readonly": "Agent name cannot be changed during update",
+              "error-required": "Agent name is required",
+              "error-max-length": "Agent name must be 48 characters or less",
+              "error-start-letter": "Agent name must start with a letter",
+              "error-invalid-chars": "Agent name can only contain letters, numbers, and underscores"
+            },
+            "description": {
+              "label": "Description",
+              "placeholder": "Describe what this agent does...",
+              "constraint-text": "Optional"
+            },
+            "deployment-type": {
+              "label": "Deployment Type",
+              "constraint-text-readonly": "Deployment type cannot be changed during update",
+              "direct-code": {
+                "label": "Direct Code Deploy",
+                "description": "Deploy Python code directly (max 200MB, faster cold start)"
+              },
+              "container": {
+                "label": "Container Deploy",
+                "description": "Deploy as Docker container (max 10GB, supports custom dependencies)"
+              }
+            },
+            "agent-code": {
+              "label": "Agent Code (ZIP)",
+              "label-update": "New Agent Code (ZIP)",
+              "constraint-text": "Max size: 200MB",
+              "description-update": "Upload new code to create a new version",
+              "description-required": "Required files:",
+              "required-files": {
+                "python": "Python file with BedrockAgentCoreApp",
+                "requirements": "requirements.txt with bedrock-agentcore",
+                "dockerfile": "Dockerfile (optional - will be auto-generated if not included)"
+              },
+              "file-upload": {
+                "upload-button-single": "Choose file",
+                "upload-button-multiple": "Choose files",
+                "dropzone-single": "Drop file to upload",
+                "dropzone-multiple": "Drop files to upload",
+                "remove-file": "Remove file {index}",
+                "show-fewer": "Show fewer files",
+                "show-more": "Show more files",
+                "error-icon": "Error"
+              },
+              "constraint-text-zip": "Only .zip files are supported"
+            },
+            "upload-progress": {
+              "label": "Upload Progress",
+              "uploading": "Uploading agent...",
+              "description-uploading": "Please wait while your agent is being uploaded...",
+              "description-complete": "Upload complete! Deployment will begin shortly."
+            }
+          },
+          "error": {
+            "context-unavailable": "Application context not available",
+            "name-required": "Agent name is required",
+            "file-required": "Please select a zip file to upload",
+            "file-type": "Only .zip files are supported",
+            "file-size": "File size must be less than 200MB (current: {{size}}MB)",
+            "upload-init-failed": "Failed to initialize agent upload",
+            "no-upload-url": "No upload URL received from server",
+            "parse-failed": "Failed to parse presigned POST data: {{error}}",
+            "s3-upload-failed": "S3 upload failed ({{status}}): {{error}}"
+          }
+        },
+        "detail": {
+          "breadcrumb": "Agent Details",
+          "loading": "Loading Agent...",
+          "not-found": {
+            "header": "Agent Not Found",
+            "message": "Agent with ID \"{agentId}\" was not found.",
+            "button-back": "Back to Agents"
+          },
+          "button": {
+            "back": "Back to Agents",
+            "update": "Update Agent",
+            "delete": "Delete Agent"
+          },
+          "section": {
+            "details": "Agent Details",
+            "version-history": "Version History"
+          },
+          "field": {
+            "agent-name": "Agent Name",
+            "agent-id": "Agent ID",
+            "description": "Description",
+            "status": "Status",
+            "current-version": "Current Version",
+            "deployment-type": "Deployment Type",
+            "created-at": "Created At",
+            "updated-at": "Updated At"
+          },
+          "version-history": {
+            "loading": "Loading versions...",
+            "empty": {
+              "title": "No versions",
+              "description": "No version history available."
+            },
+            "table": {
+              "header": {
+                "version": "Version",
+                "image-tag": "Image Tag",
+                "status": "Status",
+                "created": "Created",
+                "actions": "Actions"
+              },
+              "badge-active": "Active"
+            }
+          },
+          "delete-modal": {
+            "header": "Delete Agent",
+            "confirm-message": "Are you sure you want to delete agent",
+            "warning-title": "This will permanently delete:",
+            "warning-items": {
+              "runtime": "AgentCore Runtime",
+              "ecr": "All ECR images (all versions)",
+              "s3": "All S3 files",
+              "iam": "IAM execution role",
+              "dynamodb": "DynamoDB records"
+            },
+            "warning-footer": "This action cannot be undone.",
+            "button-cancel": "Cancel",
+            "button-delete": "Delete Agent"
+          },
+          "flash-message": {
+            "update-success": "Agent \"{{agentName}}\" update has started. A new version will be created.",
+            "delete-success": "Successfully deleted agent \"{{agentName}}\"",
+            "delete-error": "Failed to delete agent: {{error}}",
+            "versions-error": "Failed to load versions: {{error}}"
+          },
+          "error": {
+            "header": "Unable to load agent."
+          }
+        }
+      }
+    }
+  }
+}

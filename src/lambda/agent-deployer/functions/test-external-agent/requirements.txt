@@ -1,0 +1,2 @@
+# 의존성은 shared commonLayer에서 제공됨 (PyJWT, cryptography).
+# 이 파일은 향후 함수별 의존성이 필요할 때를 위한 placeholder.

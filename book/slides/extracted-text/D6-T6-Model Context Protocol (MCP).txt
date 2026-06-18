@@ -1,0 +1,924 @@
+AX - 6일차
+
+
+서형석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             서형석
+                                             딜리버리 컨설턴트
+                                             AWS Professional Services
+
+                                             • AI & DX 서비스 설계/개발
+                                             • 관심 분야 : SaaS, GenAI, AIML ,
+                                               Cloud Architecture
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+      학습 영역                                                        일차                               주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+          데이터
+                                                                        2      문서처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 6 Agenda
+교시             시간                                                                강의 내용                    강의 교재 / 실습 파일
+
+ 1    09:00 - 09:50                        (이론) 에이전트 개요                                  D6-T1-에이전트 개요.pptx
+
+                                                                                         D6-T2-LLM_Observability.pptx
+ 2    10:00 - 10:50                        (이론+실습) LLM 가시성 (Observability) 구축
+                                                                                         day6_lab2_llm_observability.ipynb
+
+ 3    11:00 - 12:00                        (실습) 워크플로우 에이전트 실습                            day6_lab3_workflow_langchain.ipynb
+
+
+      12:00 - 13:00                        점심 시간
+
+
+ 4    13:00 - 13:50                        (실습) 워크플로우 에이전트 실습                            day6_lab4_workflow_langgraph.ipynb
+
+
+ 5    14:00 - 14:50                        (실습) ReAct 및 Tool 연동 에이전트 실습                  day6_lab5_react_tool_agent.ipynb
+
+                                                                                         D6-T6-Model Context Protocol (MCP).pptx
+ 6    15:00 - 15:50                        (이론) MCP 개요
+                                                                                         day6_lab678_mcp.ipynb
+
+ 7    16:00 - 16:50                        (실습) MCP 기본 실습                                day6_lab678_mcp.ipynb
+
+
+ 8    17:00 - 17:50                        (실습) 에이전트/RAG와 MCP 통합 실습/RAGAS 시스템 재평가        (위와 동일)
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵                                                                                                                                  WE ARE HERE
+
+
+                                                                               프롬프트
+
+                                                                                                     Retrieval               요청            생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트         LLM             답변
+
+
+ (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                        -0.02
+
+                                                                                                                임베딩          청킹
+ 데이터                                            벡터 검색                                             인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리          전처리
+                                                                                                        0.95
+
+
+
+
+ (인제스천
+                                                                                                        0.17
+
+
+
+
+파이프라인)                                                                                                  -0.38
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서         원천 문서
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Model Context Protocol (MCP)
+
+
+서형석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 등장 배경
+생성형 AI를 어떻게 활용하고 계신가요?
+
+
+
+
+           Cursor                                  Midjourney
+
+
+                             Gemini
+
+ ChatGPT
+
+
+                    Cursor
+                                      Perplexity
+LLM을 잘 쓰기 위해서는 도구가 필요합니다
+
+
+        삼성SDS에 관련된 최신 뉴스를 알려줘.
+
+
+
+
+    죄송하지만 저는 실시간 정보에 접근할 수 없어서 최신
+    삼성SDS 뉴스를 제공해드릴 수 없습니다.
+
+    특정 주제나 서비스에 대한 정보가 필요하시다면,
+                                    모델 A
+    구체적으로 말씀해 주시면 도움을 드릴 수 있습니다.
+LLM이 도구를 사용할 수 있게 하려면 어떻게 해야할까요?
+
+
+          삼성SDS에 관련된 최신 뉴스를 알려줘.         애플리케이션
+
+
+
+
+도구 호출 - {이름: Search, args:              이름: Search
+                                        설명: 웹 검색
+{검색어: 삼성SDS 최신 뉴스}}
+                                        파라미터:
+                             모델 A       - 검색어          웹 검색 도구
+
+
+
+삼성SDS, 9월 '리얼 서밋 2025'
+개최
+                              {결과: [삼성SDS, 9월 '리얼 서밋 2025' 개최]}
+모델에 다른 도구를 더 추가해 보겠습니다.
+                           이름: Search
+                           설명: 웹 검색
+   뉴스를 슬랙이랑 메일로 보내고 싶은데.   파라미터:        웹 검색 도구
+                           - 검색어
+
+
+
+
+                           이름: Slack
+                           설명: 슬랙 전송
+                           파라미터:
+                                        슬랙 전송 도구
+                           - 채널
+                           - 메시지
+                모델 A
+
+                           이름: Mail
+                           설명: 메일 발송
+                           파라미터:
+                           - 검색어
+                           - 메일 제목      메일 발송 도구
+                           - 메일 내용
+서비스에 다른 모델도 지원하고 싶습니다.
+               이름: Search
+                 도구:
+               설명:    Search
+                   웹 검색
+                 기능: 웹 검색
+               파라미터:            웹 검색 도구
+                 파라미터:
+               - 검색어
+                 - 검색어
+
+
+
+     모델 A      이름: Slack
+                 도구:
+               설명: 슬랙 Slack
+                        전송
+                 기능:
+               파라미터:  슬랙   전송
+                 파라미터:          슬랙 전송 도구
+               - 채널
+                 - 채널
+               - 메시지
+                 - 메시지
+
+
+     모델 B      이름: Mail
+                 도구:
+               설명: 메일Mail
+                        발송
+                 기능:
+               파라미터: 메일   발송
+               - 파라미터:
+                 검색어
+                 -
+               - 메일수신인
+                     제목         메일 발송 도구
+                 - 메일
+               - 메일 내용  제목
+                 - 메일 내용
+에이전트 프레임워크를 사용한다면 어떨까요?
+                                                                             이름: Search
+                                                                                  이름: Search
+                                                                             설명: 웹설명:
+                                                                                    검색웹 검색
+                                                                             파라미터:파라미터:
+                                                                             -    검색어 검색어
+                                                                                  -
+                                                                                               웹 검색 도구
+
+
+                                                                             이름: Slack
+                                                                                  이름: Slack
+                                                                             설명: 슬랙
+                                                                                  설명: 전송
+                                                                                       슬랙 전송
+                                                                             파라미터:파라미터:
+                                          모델 A                               -
+                                                                             -
+                                                                                  채널 채널
+                                                                                  -
+                                                                                  메시지 메시지
+                                                                                  -            슬랙 전송 도구
+
+
+                                                                             이름: Mail
+                                                                                  이름: Mail
+                                                                             설명: 메일
+                                                                                  설명: 발송
+                                                                                       메일 발송
+                                                                             파라미터:파라미터:
+                                                                             -   검색어 검색어
+                                                                                  -
+                                                                             -   메일 제목
+                                                                                  -    메일 제목
+                                                                                               메일 발송 도구
+                                                                             -   메일 내용
+                                                                                  -    메일 내용
+
+
+
+
+                                          모델 B
+                                                                                               웹 검색 도구
+
+
+
+
+                                                                                               슬랙 전송 도구
+
+
+
+ 에이전트 프레임워크 또는 애플리케이션
+                                                                                               메일 발송 도구
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                   이름: Search
+                        이름: Search
+                   설명: 웹설명:
+                          검색웹 검색
+                   파라미터:파라미터:
+                   -    검색어 검색어
+                        -
+
+
+
+
+                   이름: Slack
+                        이름: Slack
+                   설명: 슬랙
+                        설명: 전송
+                             슬랙 전송
+                   파라미터:파라미터:
+                   -    채널 채널
+                        -
+                   -    메시지 메시지
+                        -
+
+
+                   이름: Mail
+                        이름: Mail
+                   설명: 메일
+                        설명: 발송
+                             메일 발송
+                   파라미터:파라미터:
+
+
+
+모델, 프레임워크, SDK와 LLM을 위한 도구가 늘어날 수록
+                   -   검색어 검색어
+                        -
+                   -   메일 제목
+                        -    메일 제목
+                   -   메일 내용
+                        -    메일 내용
+
+
+
+
+    AI 애플리케이션 통합의 복잡도가 올라갑니다.
+MCP (Model Context Protocol)
+애플리케이션이 LLM에 컨텍스트를 제공하는 방법을 표준화하는 개방형 프로토콜
+
+
+
+
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP의 주요 개념과 활용
+MCP (Model Context Protocol) 란?
+
+
+• Anthropic사에서 제정한 개방형 프로토콜로,
+ AI 애플리케이션 통합의 복잡성을 해결하기 위해 설계
+  •     JSON-RPC 2.0을 기반으로 하는 클라이언트-서버 아키텍처를 채택
+  •     표준화된 방식으로 AI 모델을 다양한 데이터 소스 및 도구에
+        연결하여 상호운용성 증대
+
+• AI 에이전트가 외부 도구와 데이터 소스에 접근할 수 있는
+ 표준화된 인터페이스를 제공
+• 호스트 애플리케이션이 다양한 도구와 데이터 소스를
+ 원활하게 전환하며 자율적으로 작업을 수행
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP (Model Context Protocol) 란?
+
+
+
+
+                                                                               https://norahsakal.com/blog/mcp-vs-api-model-context-protocol-explained/
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 검색 트렌드로 알아보는 주요 이벤트
+                                                                               "AX on Mastery" 과정         AX 교육 시작
+                                                                                설계 완료 (25.02.24)        (1차) (25.04.14)
+
+                                                                                           OpenAI Agent                 AWS Strands
+                                                                                             MCP 채택                   Agents (MCP 포함)
+                                                                                            (25.03.27)                 발표 (25.05.16)
+                                                                                                                                                AX `26 1차 교육
+                                                                                                                                                  (26.02.23)
+                                                           Anthropic            Cursor
+                                                            MCP 발표             MCP 지원
+                                                           (24.11.25)         (25.01.23)
+                                                                                                                                AX 3차 교육 시
+                                                                                                                                 MCP 내용 첫
+                                                                                                                                강의 (25.06.24)
+                                                                                                 Google Agent SDK Amazon Q
+                                                                                                     MCP 채택        Developer
+                                                                                                    (25.04.09)    CLI MCP 지원
+                                                                                                                   (25.04.29)
+
+
+
+                                     Version                                                 Version                         Version
+                                   2024-11-05                                              2025-03-26                      2025-06-18
+
+                                                                                            "AX on Mastery" 과정
+                                                                                             개발 완료 (25.03.31)
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+다양한 MCP Server들
+
+                GitHub MCP Server                                             GitHub API를 통해 워크플로우 등 관리 자동화
+
+
+                Slack MCP Server                                              Slack 채널에 메시지 게시, 답글 등의 도구 제공
+
+
+                Figma MCP Server                                              Figma 디자인을 코드로 생성할 수 있는 도구 제공
+
+
+                Brave Search MCP Server                                       Brave Search API를 통한 웹 검색
+
+
+                Notion MCP Server                                             Notion 컨텐츠를 활용을 위한 도구 제공
+
+
+                AWS MCP Servers                                               AWS Builder를 위한 다양한 기능을 제공
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AWS MCP Servers
+
+                                      AWS에서 GitHub에 공개한 OSS의 MCP Server 구현체 그룹
+                                   (Python으로 개발되었으며, Apache License 2.0에 따라 이용 가능)
+
+
+
+
+                    https://awslabs.github.io/mcp/                             https://github.com/awslabs/mcp/
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AWS MCP Servers
+
+
+                 AWS API MCP Server                                            AWS CLI 명령어 실행
+
+
+                 Aurora MCP Server                                             RDS Data API를 통하여 Aurora Database에 SQL 쿼리 실행
+
+
+                 EKS MCP Server                                                EKS Cluster 및 애플리케이션 관리
+
+
+                 Documentation MCP Server                                      AWS 최신 문서 검색 및 조회
+
+
+                 CloudWatch MCP Server                                         CloudWatch 메트릭, 알람, 로그 등 조회 및 분석
+
+
+                등 50개 이상 AWS MCP Servers
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP Registry (Smithery, MCP.so, …)
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP Host 애플리케이션
+
+
+
+
+ Claude Desktop                                    Cursor                         Cline        Kiro   Amazon Q Developer   Gemini CLI
+
+
+
+
+                                                                                          MCP 서버
+                                                                                           MCP 서버
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 구성 요소와 구축 방법
+MCP 구성 요소
+
+로컬 PC 또는 서버
+                                                                              ① MCP Server
+                     ②                          ①                             표준화된 프로토콜을 통해 특정한
+                                    Transport
+                     MCP Client A               MCP Server A                  기능을 제공하는 경량 프로그램
+   ③
+      MCP Host       MCP Client B   Transport                        로컬 리소스
+                                                MCP Server B
+   (IDEs, Tools …)
+                                                                              ② MCP Client
+                     MCP Client C
+                                                                              MCP Server와 1:1 연결을 유
+                                                                              지하는 프로토콜 클라이언트
+
+                                                                   원격 서비스     ③ MCP Host
+                                                                     원격 리소스   IDE나 AI 도구 등 MCP를 통하여 데
+                                                                              이터에 접근하고자 하는 프로그램
+
+                                                                 원격 MCP 서비스
+       AI 모델
+                                                         ①
+                                    Transport                  MCP Server C
+MCP Transport
+                       * 초기 버전의 HTTP+SSE 방식은 deprecated
+
+              MCP Transport 방식                            • JSON-RPC 2.0
+                                                          • 메시지 타입
+                                                             •   Request/Response
+ MCP Server    stdio                                         •   Notification
+               Client가 MCP Server를 하위 프로세스로 실행
+               표준 입출력으로 JSON-RPC 메시지 사용                   • Server/Client가 모두 서
+                                                            로에게 메시지 전송 가능
+               Streamable HTTP
+               Client와 Server가 HTTP GET/POST로 연
+               결 (스트리밍 지원)
+               Server는 /mcp와 같은 단일 endpoint 제공
+ MCP Client
+
+               Custom
+               각 SDK의 Transport 인터페이스를 직접 구현
+MCP Server
+                                  어떤 프롬프트가 있나요? (prompts/list)
+                                                                      client
+ MCP Server 주요 구성 요소
+
+
+  Prompts                         Prompts: [{name: code_review, arguments:
+  사용자가 LLM 호출에 이용할 수 있도록 미리 정의된   [code]}]
+  프롬프트 템플릿 (사용자가 명시적으로 선택)                                            server
+
+
+                                  code_review 프롬프트를 주세요. (prompts/get)
+  Resources
+                                  {name: code_review, arguments:
+  LLM이 컨텍스트로 활용할 수 있는 데이터 또는
+                                  [code: print(“hello”)]})          client
+  컨텐츠 (파일, DB 스키마, 실시간 데이터 등)
+
+
+                                  Result:
+  Tools                           제공된 코드를 다음 조건에 따라 리뷰하세요
+  LLM이 특정한 작업(DB 쿼리, API 호출 등)    조건:~~
+  을 실행시킬 수 있도록 정의된 도구             코드: print(“hello”)      server
+MCP Server
+
+                                  어떤 리소스가 있나요? (resources/list)
+ MCP Server 주요 구성 요소                                                  client
+
+
+  Prompts
+  사용자가 LLM 호출에 이용할 수 있도록 미리 정의된   resources: [{name: main.py, uri:
+  프롬프트 템플릿 (사용자가 명시적으로 선택)        file:///project/src/main.py}]
+                                                                      server
+
+  Resources
+  LLM이 컨텍스트로 활용할 수 있는 데이터 또는      main.py 는 무슨 내용인가요? (resources/read)
+  컨텐츠 (파일, DB 스키마, 실시간 데이터 등)     {uri: file:///project/src/main.py}
+                                                                     client
+
+  Tools
+  LLM이 특정한 작업(DB 쿼리, API 호출 등)    Content: {text: print(”Hello”)}
+  을 실행시킬 수 있도록 정의된 도구                                                 server
+MCP Server
+                                  어떤 도구가 있나요? (tools/list)
+                                                                              client
+ MCP Server 주요 구성 요소
+
+
+  Prompts                         tools: [{name: get_weather, inputSchema:
+  사용자가 LLM 호출에 이용할 수 있도록 미리 정의된   {location: {type:string}}}]
+  프롬프트 템플릿 (사용자가 명시적으로 선택)                                                    server
+
+
+  Resources                       서울의 날씨는 어떤가요? (tools/call)
+  LLM이 컨텍스트로 활용할 수 있는 데이터 또는      {name: get_weather, args: {location: 뉴욕}}
+  컨텐츠 (파일, DB 스키마, 실시간 데이터 등)                                                 client
+
+
+  Tools                           Result:
+  LLM이 특정한 작업(DB 쿼리, API 호출 등)    {text: 서울의 현재 온도는 25도이고 날씨는
+  을 실행시킬 수 있도록 정의된 도구             맑습니다.)
+                                                                              server
+MCP Server 활용 예시               (Resources)
+                               최근 1시간 동안의 로그를 알려주세요                           client
+
+                               (Resources)
+                               2025-07-20 10:16:43.234 ERROR
+                               Validation error:
+ 시스템 로그 분석 MCP 서버              {"detail":[{"loc":["body","email"],"msg":"field
+                               required","type":"value_error.missing"}]}       server
+  Prompts
+  로그 분석을 위한 구체적인 지침이 담긴 프롬프트   (Prompts)
+                               로그 분석을 위한 프롬프트를 알려주세요.
+                                                                              client
+
+  Resources                    (Prompts)
+                               당신은 시니어 시스템 엔지니어 입니다. Context로
+  시스템 로그 파일이 저장된 파일 시스템 경로
+                               주어진 시스템 로그를 확인하고 Slack으로
+                               발송해 주세요.                   server
+
+
+  Tools                        (Tools)
+  분석 결과를 Slack 메시지로 전송하는 도구    분석 결과를 Slack 메시지로 보내주세요.
+                                                                              client
+
+                               (Tools)
+                               메시지를 성공적으로 발송하였습니다.                            server
+MCP Client
+
+ MCP Client 주요 구성 요소                  엑세스할 수 있는 루트 디렉토리를 알려주세요
+                                      (roots/list)            server
+
+  Roots
+  Client가 파일시스템의 “루트”를 Server에 알려주는   {"uri": "file:///home/user/projects/myproject",
+  표준 방식                               "name": "My Project" }
+                                                                                  client
+
+  Sampling
+  Server가 Client를 통하여 LLM을 호출할 수 있도
+  록 하는 표준 방식
+
+
+  Elicitation
+  Server가 Client를 통하여 사용자로부터 추가 정보
+  를 요청할 수 있도록 하는 표준 방식
+MCP Client
+
+ MCP Client 주요 구성 요소                  “AWS가 무엇인가요?” 를 LLM에 물어봐주세요
+                                      (sampling/createMessage,
+                                      {message: “AWS가 무엇인가요?”}
+  Roots                                                          server
+  Client가 파일시스템의 “루트”를 Server에 알려주는
+  표준 방식
+                                      Result:
+                                      “AWS는 Amazon Web Services의 줄임말로,
+  Sampling                            아마존이 제공하는 클라우드 컴퓨팅
+  Server가 Client를 통하여 LLM을 호출할 수 있도   플랫폼입니다.”
+  록 하는 표준 방식                                                           client
+
+
+
+  Elicitation
+  Server가 Client를 통하여 사용자로부터 추가 정보
+  를 요청할 수 있도록 하는 표준 방식
+MCP Client
+
+                                      사용자의 GitHub username이 무엇인가요?
+ MCP Client 주요 구성 요소
+                                      (elicitation/create, {message: “GitHub
+                                      username이 무엇인가요”, requestedSchema:
+  Roots                               {username: {type: string}}})
+                                                                             server
+  Client가 파일시스템의 “루트”를 Server에 알려주는
+  표준 방식
+                                                  gildong
+  Sampling                                                                    user
+  Server가 Client를 통하여 LLM을 호출할 수 있도
+  록 하는 표준 방식
+                                       Result:
+                                       { username: gildong }
+  Elicitation                                                                  client
+  Server가 Client를 통하여 사용자로부터 추가 정보
+  를 요청할 수 있도록 하는 표준 방식
+유의 사항
+
+
+        • 일반적으로 대부분의 MCP Client는
+          Tools을 지원
+
+        • 그 외 다른 구성 요소에 대해서는 지원하지
+          않는 경우가 많음 (Server, Client 모두)
+
+        • 실제 MCP Server/Client만 단독 구현 시,
+          핵심 기능은 Tools로 구현하는 것이 중요
+MCP Host
+
+
+                                            MCP Host 역할
+              MCP Client       MCP Server
+                                            1. MCP Client 라이프사이클 관리
+              MCP Client       MCP Server   2. 인증, 동의, 정보 제공 등 사용자와 상호작용
+   MCP Host                                 3. AI/LLM과 통합
+                           …                   ü 사용자의 요청이 들어왔을 때, 적절한
+              MCP Client       MCP Server        Tool( 도구)은 LLM (언어모델)이 선택
+                                               ü MCP Host와 MCP Client는 도구
+                                                 선정에 대한 관리, 전달, 세션 관리 등
+                                                 중계자 및 관리자 역할
+
+
+     AI 모델
+MCP 구축을 위한 도구들
+
+
+
+
+        MCP 공식 SDK                 MCP 개발 도구           MCP 지원 AI 개발 도구
+
+    C#, Java, Kotlin, Python      FastMCP, EasyMCP,    LangChain(mcp-adapter),
+  Ruby, Rust, Swift, TypeScript   MCP-Go, GolfMCP …        Stands Agents …
+
+
+       MCP Server/Client           MCP Server/Client       MCP Client/Host
+(고려 사항) 로컬에서 구축한 MCP 서버를 프로덕션에 사용한다면?
+
+
+
+
+   사용자 별 환경에 따라                                                               사용자 인증 및 인가        내부망 통신/ 내부
+    기능 차이/오류                                                                                      리소스 엑세스
+
+
+
+
+                                                     가용성 및 확장성                       우리 회사의 서비스/기능을
+                                                                                       MCP 서버로 제공
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+요약
+ Model Context Protocol (MCP)
+
+로컬 PC 또는 서버
+
+
+
+                                  MCP Client A                           Transport     MCP Server A
+
+      MCP Host                    MCP Client B                           Transport                          로컬 리소스
+                                                                                       MCP Server B
+   (IDEs, Tools …)
+
+                                  MCP Client C
+
+
+
+
+                                                                                                          원격 서비스
+
+
+                                                                                                            원격 리소스
+
+
+
+
+                                                                                                        원격 MCP 서비스
+       AI 모델
+                                                                         Transport                    MCP Server C
+
+
+
+
+           © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 구성 요소
+
+
+Client                                                                               Transport                                  Server
+
+
+ Roots                                                                                stdio                                      Prompts
+ Client가 파일시스템의 “루트”를 Server에                                                          Client가 MCP Server를 하위 프로세스로 실            사용자가 LLM 호출에 이용할 수 있도록 미리
+ 알려주는 표준 방식                                                                            행 표준 입출력으로 JSON-RPC 메시지 사용                정의된 프롬프트 템플릿
+
+
+ Sampling                                                                              Streamable HTTP                           Resources
+ Server가 Client를 통하여 LLM을 호출할 수                                                        Client와 Server가 HTTP GET/POST로 연결 (스트리    LLM이 컨텍스트로 활용할 수 있는 데이터 또는
+ 있도록 하는 표준 방식                                                                          밍 지원)                                     컨텐츠 (파일, DB 스키마, 실시간 데이터 등)
+                                                                                       Server는 /mcp와 같은 단일 endpoint 제공
+
+ Elicitation                                                                                                                     Tools
+ Server가 Client를 통하여 사용자로부터 추가                                                        Custom                                     LLM이 특정한 작업(DB 쿼리, API 호출 등)을 실
+ 정보를 요청할 수 있도록 하는 표준 방식                                                               각 SDK의 Transport 인터페이스를 직접 구현              행시킬 수 있도록 정의된 도구
+
+
+
+
+         © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 실습
+(옵션) MCP 프로토콜 추가 기술 사항
+Model Context Protocol의 출시
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP란 무엇인가요? (Anthropic 오피셜)
+
+§   MCP is an open protocol that standardizes how applications provide context to LLMs. Think of
+    MCP like a USB-C port for AI applications. Just as USB-C provides a standardized way to connect
+    your devices to various peripherals and accessories, MCP provides a standardized way to
+    connect AI models to different data sources and tools.
+
+
+§   MCP는 애플리케이션이 LLM에 컨텍스트를 제공하는 방식을 표준화하는 오픈 프로토콜입니다.
+    MCP를 AI 애플리케이션용 USB-C 포트라고 생각해보세요. USB-C가 다양한 주변기기와 액세서리에
+    기기를 연결하는 표준화된 방법을 제공하는 것처럼, MCP는 AI 모델을 다양한 데이터 소스와 도구에
+    연결하는 표준화된 방법을 제공합니다.
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+왜 MCP를 만드셨나요? (Anthropic 오피셜)
+
+Why MCP?
+§       MCP helps you build agents and complex workflows on top of LLMs. LLMs frequently need to integrate
+        with data and tools, and MCP provides:
+    §    A growing list of pre-built integrations that your LLM can directly plug into
+    §    The flexibility to switch between LLM providers and vendors
+    §    Best practices for securing your data within your infrastructure
+
+
+
+§       MCP는 LLM 위에 에이전트와 복잡한 워크플로우를 구축하는 데 도움을 줍니다. LLM은 데이터와 도구와의
+        통합이 자주 필요하며, MCP는 다음을 제공합니다:
+    §    LLM이 직접 연결할 수 있는 사전 구축된 통합의 증가하는 목록
+    §    LLM 공급업체와 벤더 간 전환의 유연성
+    §    인프라 내에서 데이터를 보호하기 위한 모범 사례
+
+
+           © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+                                                                              MCP Hosts
+                                                                              § MCP를 사용하고자 하는
+                                                                               프로그램
+                                                                              § 대부분 LLM을 포함하고 있으며,
+                                                                               주로 Agent의 형태로 되어
+                                                                               있습니다
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+                                                                              MCP Clients
+                                                                              § MCP Protocol을 통해 MCP
+                                                                                Server와 1:1 통신으로 수행하고
+                                                                                유지하는 요소
+                                                                              § 사전정의된 로직을 수행하는
+                                                                                프로그램 요소 (결정론적,
+                                                                                deterministic)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+                                                                              MCP Servers
+                                                                              § Protocol을 통해 특정한
+                                                                               기능(capability)를 노출시키고
+                                                                               제공하는 프로그램
+                                                                              § 일반적인 프로그램일 수도 있고,
+                                                                               그 스스로 LLM을 포함하고 있을
+                                                                               수도 있으며, Agent일 수도
+                                                                               있습니다 (multi-agent
+                                                                               collaboration)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+                                                                              MCP Protocol
+                                                                              § Standard IO 및 HTTP를 통해
+                                                                                통신을 수행합니다
+                                                                              § JSON-RPC 2.0 포맷으로
+                                                                                커맨드와 데이터를 교환합니다
+                                                                                (REST 아님!)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+                                                                              몇 가지 특징
+                                                                              § MCP 클라이언트는 MCP 서버와
+                                                                               1:1입니다
+                                                                              § 같은 호스트에 존재하는 MCP
+                                                                               서버와는 꼭 HTTP 통신을 하지
+                                                                               않아도 됩니다 (stdio)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+MCP 아키텍처
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+VS Code as MCP Host
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Amazon Q CLI as MCP Host
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+n8n Workflow as MCP Host
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2026,
+   2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

@@ -1,0 +1,378 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+**AX on Mastery** is a Samsung SDS GenAI platform built on AWS, providing a multi-engine RAG (Retrieval-Augmented Generation) system with Agentic AI capabilities. This is an enterprise-grade platform for knowledge management, document search, and AI-powered conversations using Amazon Bedrock, SageMaker, and various vector stores.
+
+## Key Commands
+
+### Development Workflow
+
+```bash
+# Install dependencies
+npm ci
+
+# Bootstrap CDK (one-time setup)
+npm run bootstrap
+
+# Build TypeScript and generate Amplify code
+npm run build
+
+# Deploy stack (without SageMaker models)
+npm run deploy
+
+# Deploy stack with SageMaker custom models
+npm run deploy:with-sagemaker
+
+# Deploy all (install + build + deploy)
+npm run deploy-all
+
+# Hot-swap deploy (faster, for Lambda changes)
+npm run hotswap
+
+# Watch mode for continuous deployment
+npm run watch
+
+# Destroy the stack
+npm run destroy
+```
+
+### Testing
+
+```bash
+# Run TypeScript tests (Jest)
+npm run test
+
+# Run Python tests
+npm run pytest
+
+# Run both test suites
+npm run test-all
+
+# Run integration tests
+npm run integtest
+```
+
+### Code Quality
+
+```bash
+# TypeScript linting
+npm run lint
+
+# Python linting (flake8)
+npm run pylint
+
+# Format code (TypeScript/JavaScript)
+npm run format
+
+# Format Python code (black)
+npm run pyformat
+
+# Format and lint everything
+npm run format-lint-all
+```
+
+### Makefile Shortcuts
+
+```bash
+# Install dependencies for CDK deployment
+make ci
+
+# Bootstrap CDK
+make bootstrap
+
+# Build application
+make build
+
+# Deploy with SageMaker (shortcut)
+make ds
+
+# Test OpenDART agent
+make test-opendart-agent
+
+# Start/stop Neo4j container (for graph RAG)
+make start-neo4j
+make stop-neo4j
+```
+
+### Environment Setup
+
+Copy `.env.sample` to `.env` and configure:
+```bash
+cp .env.sample .env
+# Edit .env with your credentials
+```
+
+Required environment variables:
+- `AWS_REGION` / `AWS_DEFAULT_REGION`: AWS region (default: ap-northeast-2)
+- `OPENAI_API_KEY`: OpenAI API key (if using OpenAI models)
+- `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`: Neo4j configuration (if using graph RAG)
+- `LANGSMITH_*`: LangSmith tracing configuration (optional)
+
+## Deployment Rules
+
+**IMPORTANT: Only deploy when explicitly requested by the user.**
+
+Do NOT automatically start deployment after committing code or completing implementation. Wait for explicit user instruction (e.g., "배포해주세요", "deploy", "배포하세요").
+
+### Automated Deployment Command Selection
+
+The deployment command is automatically selected based on `deployment-state.json`:
+
+```bash
+# Check deployment-state.json
+cat deployment-state.json
+# Output: { "withSagemaker": true }  or  { "withSagemaker": false }
+
+# If withSagemaker is true:
+npm run build && npm run deploy:with-sagemaker
+
+# If withSagemaker is false:
+npm run build && npm run deploy
+```
+
+**Why this matters:**
+- `deployment-state.json` tracks whether SageMaker models are deployed
+- Using the wrong deployment command can cause unintended resource deletion
+- Checking this file ensures correct deployment behavior based on current state
+
+**Workflow:**
+1. Complete code changes and commit
+2. Inform user that changes are ready
+3. **Wait for explicit deployment request**
+4. Read `deployment-state.json` to determine command
+5. Execute appropriate deployment command
+
+## Architecture Overview
+
+### CDK Stack Structure
+
+The application is deployed using AWS CDK with a monolithic stack structure:
+
+```
+AxOnMasteryStack (lib/ax-on-mastery-stack.ts)
+├── Shared (lib/shared/) - Common resources, VPC, layers
+├── Authentication (lib/authentication/) - Cognito user pool
+├── Models (lib/models/) - Model configurations
+├── RagEngines (lib/rag-engines/) - Vector stores and RAG infrastructure
+│   ├── Aurora PGVector (aurora-pgvector/)
+│   ├── OpenSearch Vector (opensearch-vector/)
+│   ├── Neo4j Graph (neo4j/)
+│   ├── Kendra Retrieval (kendra-retrieval/)
+│   ├── Data Import (data-import/) - File/website/RSS ingestion
+│   └── Workspaces (workspaces/) - Workspace management
+├── ChatBotApi (lib/chatbot-api/) - API Gateway, WebSocket, DynamoDB
+├── ModelInterfaces (lib/model-interfaces/)
+│   ├── LangChain (langchain/) - LangChain-based model interface
+│   ├── Idefics (idefics/) - Multimodal interface
+│   └── BedrockAgents (bedrock-agents/) - Bedrock Agent integration
+├── Guardrails (lib/guardrails/) - Content filtering and safety
+├── UserInterface (lib/user-interface/) - React frontend deployment
+└── Monitoring (lib/monitoring/) - CloudWatch dashboards
+```
+
+### Lambda Function Structure
+
+Lambda functions follow this pattern:
+- **Source**: `src/lambda/` - Python/Node.js source code
+- **CDK Definition**: `lib/` - Infrastructure definitions
+- **Tests**: `tests/` - Unit and integration tests
+
+Key Lambda directories:
+- `src/lambda/model-interfaces/langchain/functions/request-handler/` - Main request handler
+  - `adapters/` - Model-specific adapters (bedrock, openai, sagemaker, bedrock_agent, opendart_agent)
+  - `index.py` - Entry point for Lambda
+- `src/lambda/python-sdk/python/genai_core/` - Shared Python SDK
+- `src/lambda/layers/` - Lambda layers
+- `src/lambda/chatbot-api/` - API handlers
+- `src/lambda/rag-engines/` - RAG engine implementations
+
+### Model Interface Pattern
+
+The system supports multiple model providers through an adapter pattern in `src/lambda/model-interfaces/langchain/functions/request-handler/adapters/`:
+
+- **base/**: Base adapter class defining the interface
+- **bedrock/**: Amazon Bedrock models (Claude, Nova, etc.)
+- **openai/**: OpenAI models
+- **sagemaker/**: SageMaker custom models
+- **bedrock_agent/**: Bedrock AgentCore integration
+- **opendart_agent/**: Custom agent for OpenDART (Korean financial disclosures)
+- **advanced_rag_bedrock/**: Advanced RAG with Bedrock Knowledge Bases
+- **gateway/**: Gateway adapter for routing through Bifrost Gateway
+
+Each adapter inherits from the base adapter and implements model-specific logic while maintaining a consistent interface.
+
+### Gateway Adapter
+
+Gateway adapter routes LLM requests through Bifrost Gateway for centralized governance:
+
+**Location:** `src/lambda/model-interfaces/langchain/functions/request-handler/adapters/gateway/`
+
+**Model Format:** `gateway.{provider}.{model_id}`
+- `gateway.bedrock.claude-3-sonnet`
+- `gateway.openai.gpt-4`
+
+**Configuration (Runtime Lookup):**
+- Endpoint: Environment variable `BIFROST_GATEWAY_URL` or SSM Parameter `/axonmastery/bifrost/gateway-url`
+- API Key: Environment variable `BIFROST_API_KEY` or Secrets Manager (from `API_KEYS_SECRETS_ARN`)
+- Priority: Environment variables > AWS services (SSM/Secrets Manager)
+- ✅ Zero downtime: Deploy Lambda first, then Bifrost - no redeployment needed
+
+**Model Visibility:**
+- Gateway models automatically appear in Chat Playground when `BIFROST_API_KEY` is configured
+- Includes Bedrock Claude/Nova models and OpenAI GPT models
+- Follows same pattern as OpenAI model listing
+
+**Components:**
+- `adapter.py` - Main adapter class
+- `gateway_client.py` - HTTP client for Bifrost API
+- `gateway_llm.py` - LangChain LLM wrapper
+- `providers/` - Provider-specific handlers (Bedrock, OpenAI)
+
+See `docs/gateway-adapter-usage.md` for detailed usage guide.
+
+### RAG Engine Architecture
+
+The platform supports multiple RAG engines simultaneously:
+
+1. **Aurora PGVector** (`lib/rag-engines/aurora-pgvector/`):
+   - PostgreSQL with pgvector extension
+   - Best for structured semantic search
+   - Supports hybrid search (keyword + vector)
+
+2. **OpenSearch Vector** (`lib/rag-engines/opensearch-vector/`):
+   - OpenSearch with k-NN plugin
+   - Best for large-scale full-text + vector search
+   - Includes OpenSearch Serverless option
+
+3. **Neo4j Graph** (`lib/rag-engines/neo4j/`):
+   - Graph database for relationship-based retrieval
+   - Best for knowledge graph applications
+
+4. **Kendra** (`lib/rag-engines/kendra-retrieval/`):
+   - AWS managed search service
+   - Best for enterprise document search
+
+Data ingestion is handled by `lib/rag-engines/data-import/`:
+- File import batch jobs (documents, PDFs, etc.)
+- Website crawling workflows
+- RSS feed subscriptions
+
+### Frontend Architecture
+
+React application located in `src/frontend/react-app/`:
+- Built with Vite
+- Uses AWS Amplify for authentication
+- WebSocket connection for real-time chat
+- Deployed to S3 + CloudFront via CDK
+
+## Configuration System
+
+Configuration is managed through `bin/config.ts` and `bin/config.json`:
+
+1. **Config Generation**: The system can generate config from environment variables or use existing `config.json`
+2. **SageMaker Toggle**: Use `WITH_SAGEMAKER=true` environment variable to include SageMaker models
+3. **Deployment State Tracking**: `deployment-state.json` tracks SageMaker deployment state to prevent accidental deletions
+
+Key configuration sections:
+- `bedrock.enabled`: Enable/disable Bedrock models
+- `rag.enabled`: Enable/disable RAG engines
+- `rag.deploySagemakerModels`: Deploy SageMaker custom models
+- `internalGuardrails.enabled`: Enable content filtering
+
+## Testing Strategy
+
+### TypeScript Tests (Jest)
+- Located in `tests/` with `.test.ts` extension
+- Run with `npm run test`
+- Mainly CDK snapshot tests and construct tests
+
+### Python Tests (pytest)
+- Located in `tests/` with `.py` files
+- Run with `npm run pytest`
+- Tests for Lambda functions, adapters, and utilities
+- Fixtures defined in `tests/conftest.py`
+
+### Integration Tests
+- Located in `integtests/`
+- Run with `npm run integtest`
+- End-to-end tests requiring deployed infrastructure
+
+## Coding Standards
+
+### Code Comments
+- **All code comments must be written in Korean (한국어)**
+- Use clear, descriptive Korean comments to explain complex logic
+- Keep comments concise but informative
+- Example:
+  ```python
+  # 사용자 인증 정보 검증
+  def validate_user(user_id: str) -> bool:
+      # 캐시에서 사용자 정보 조회
+      cached_user = _user_cache.get(user_id)
+      if cached_user:
+          return True
+      # DynamoDB에서 조회
+      return _query_user_from_db(user_id)
+  ```
+
+## Important Development Patterns
+
+### Adding a New Model Adapter
+
+1. Create adapter in `src/lambda/model-interfaces/langchain/functions/request-handler/adapters/your_adapter/`
+2. Extend from base adapter class
+3. Implement required methods (handle, get_model, etc.)
+4. Register in adapter routing logic
+5. Add tests in `tests/model-interfaces/`
+
+### Adding a New RAG Engine
+
+1. Create construct in `lib/rag-engines/your-engine/`
+2. Extend from Construct
+3. Add to `lib/rag-engines/index.ts` RagEngines construct
+4. Update configuration types in `lib/shared/types.ts`
+5. Update Lambda environment variables if needed
+
+### Working with CDK Constructs
+
+- All constructs extend from `Construct`
+- Use `Shared` construct for common resources (VPC, layers, etc.)
+- Pass configuration via props interfaces
+- Apply cdk-nag suppressions for justified rule violations
+- Use proper removal policies for production resources
+
+### Lambda Development
+
+- Python runtime: Specified in shared props (`shared.pythonRuntime`)
+- Use Lambda layers for shared dependencies (PowerTools, common SDK)
+- Environment variables passed through CDK construct props
+- Log retention configured per-function
+- VPC attachment handled via `props.shared.vpc`
+
+### Debugging Tips
+
+- Check CloudWatch Logs for Lambda function errors
+- Use `npm run hotswap` for faster Lambda updates during development
+- Use `cdk diff` to preview changes before deployment
+- For SageMaker issues, check endpoint status in console
+- For RAG issues, verify vector store connectivity and data ingestion status
+
+## Single source location
+
+The repository contains a single source location for development purposes:
+- `src/` - Main source
+
+Some CDK constructs located in `lib/` have symbolic links to `src/` for development convenience, but the canonical source is in `src/`. When making changes, ensure they are made in the `src/` directory.
+
+When developing, work in the appropriate source directory. The Makefile includes commands to backup/reset solutions between training versions.
+
+## Known Limitations
+
+- SageMaker model deployment takes 10-15 minutes
+- Stack deployment can take 30-45 minutes on first run
+- Some regions don't support all Bedrock models
+- Neo4j requires Docker for local development
+- Large document ingestion may require increased Lambda memory/timeout

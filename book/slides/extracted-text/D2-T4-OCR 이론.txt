@@ -1,0 +1,1073 @@
+AX - 2일차
+
+
+김상현
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             김상현
+                                             딜리버리 컨설턴트
+                                             AWS Professional Services
+
+                                             • SOC 시스템 및 백엔드
+                                               프로그래밍
+                                             • 보안 + 머신러닝 솔루션 컨설팅
+                                             • AI & ML
+                                             • 클라우드 전환
+                                             • 애플리케이션 현대화
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+       학습 영역                                                        일차                              주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+           데이터
+                                                                        2      문서 처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                       에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 2 Agenda
+ 교시                        시간                                                     강의 내용             강의 교재 / 실습 파일
+
+ 1                09:00 - 09:50                             (이론) 문서 전처리 개요                D2-T1-문서 전처리.pptx
+
+ 2                10:00 - 10:50                             (실습) 문서 전처리 실습                day2_lab23_preprocess_pdf_text.ipynb
+
+ 3                11:00 - 12:00                             (실습) 문서 전처리 실습                (위와 동일)
+
+                  12:00 - 13:00                             점심 시간
+
+ 4                13:00 - 13:50                             (이론) OCR 이론                   D2-T4-OCR 이론.pptx
+
+ 5                14:00 - 14:50                             (실습) 멀티모달 문서 처리 실습            day2_lab5678_ocr_vlm_parsing.ipynb
+
+ 6                15:00 - 15:50                             (실습) 멀티모달 문서 처리 실습            (위와 동일)
+
+ 7                16:00 - 16:50                             (실습) 멀티모달 문서 처리 실습            (위와 동일)
+
+ 8                17:00 - 17:50                             (실습) 멀티모달 문서 처리 실습            (위와 동일)
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵
+                                                                               프롬프트
+
+                                                                                                     Retrieval               요청            생성
+                                                                                                   Augmentation
+ 서비스                               사용자                                                                            증강된 프롬프트         LLM                 답변
+
+
+  (생성
+파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+                                      임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                        -0.02
+                                                                                                                                         WE ARE HERE
+                                                                                                                임베딩          청킹
+ 데이터                                             벡터 검색                                            인덱싱
+                                                                                                        -0.53
+
+                                                                                                                 생성          처리           전처리
+                                                                                                        0.95
+
+
+                                                                                                        0.17
+
+ (인제스천
+파이프라인)
+                                                                                         벡터 스토어                 임베딩   청크          정제된 문서          원천 문서
+                                                                                                        -0.38
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 이론
+
+
+김상현
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+
+• OCR 개요 - 정의, 활용 사례 등
+
+• OCR 동작 원리 및 프로세스
+
+• Tesseract OCR 소개
+
+• EasyOCR 소개
+
+• 최근 OCR 기술
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 개요
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 이란?
+ (Optical Character Recognition, OCR) 텍스트 및 레이아웃 정보를 얻기 위해 텍스트 자료의
+ 이미지 파일을 분석, 인식 및 처리하는 프로세스를 말합니다. 즉, 이미지의 텍스트가 인식되어
+ 텍스트 형태로 반환됩니다.
+
+
+
+
+                                                                               출처: https://github.com/JaidedAI/EasyOCR
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 기술의 산업별 활용
+
+                     금융 및 은행                                                     의료 및 헬스케어        정부 및 공공 서비스
+
+
+
+
+ • 대출, 입금 등 금융 거래에                                                            • 환자 기록을 디지털      • 공식 기록을 디지털
+   필요한 서류를 처리하고                                                                 형식으로 변환하여 데이터     아카이브로 변환하여 운영
+   확인                                                                           관리와 접근성을 개선       효율성과 투명성 향상
+ • 은행 앱에서 수표의                                                                 • 보험 청구 처리를       • 미국 우편국(U.S. Postal
+   계좌번호, 금액, 서명 등                                                               자동화하여 효율성 향상      Services)에서 우편주소
+   중요 데이터 추출                                                                                      자동으로 인식 및 분류
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 기술의 산업별 활용
+(참고 영상) 미국 우편국(U.S. Postal Services)의 OCR 이용한 우편물 자동 분류 체계 - Philco-Ford OCR
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved. 출처: https://youtu.be/V4LJs2ZoDR4?si=0ZJOiagx4kAYGC5y&t=15
+OCR 활용 사례
+                                                    DOCUMENT                               OUTPUT
+
+
+                                                                              Summary Fields:
+                                                                              Vendor Name: WHOLE FOODS MARKET
+                                                                              Subtotal (SUBTOTAL): $3.50
+                                                                              Net Sales (OTHER): $3.50
+                                                                              Tax/Fee (TAX): $0.39
+                                                                              Sold Items (OTHER): 1
+                                                                              Paid (OTHER):
+                                                                              Debit (OTHER): $3.89
+                                                                              Tax/Fee Total (TAX): $0.39
+                                                                              Total (TOTAL): $3.89
+
+                                                                              Line Items:
+                                                                              ITEM: Pizza Slice
+                                                                              PRICE: $3.50
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 활용 사례
+                                                    DOCUMENT                              OUTPUT
+
+                                                                              First Name: JORGE
+                                                                              Last Name: SOUZA
+                                                                              Middle Name:
+                                                                              Address Line1: 100 MAIN STREET
+                                                                              Address Line 2:
+                                                                              City: ANYTOWN
+                                                                              State: MA
+                                                                              Document Number: 820BAC729CBAC
+                                                                              Expiration Date: 01/20/2020
+                                                                              Date of Birth: 03/18/1978
+                                                                              ID Type: Driver License
+                                                                              Date of Issue: 03/18/1978
+                                                                              Issued By: MASSACHUSETTS
+                                                                              Class: D
+                                                                              Restrictions: NONE
+                                                                              Endorsements: NONE
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 활용 사례
+                 DOCUMENT                                                                      OUTPUT
+
+                                                                                               Blocks:
+                                                                              PAGE, LINE, WORD, BOUNDING BOX LOCATION
+
+
+                                                                                    is washed by waves, and cooled
+
+
+
+                                                                                        Word
+                                                                                                   Line 1
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 활용 사례
+                 DOCUMENT                                                              OUTPUT
+
+                                                                                        Blocks:
+                                                                                PAGE, TABLE, CELL
+
+                                                                              For each ’block’ you get:
+                                                                                         TEXT
+                                                                               CONFIDENCE SCORE
+                                                                              BLOCK RELATIONSHIPS
+                                                                               (e.g., cells within a table)
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 기술 이용 시 장점
+
+
+
+
+       비용 절감                                                                  운영 효율성     검색 가능한           정확도 향상
+ 수작업 데이터 입력의                                                         문서 관리 시스템 및          텍스트화         실수로 인한 Human Error
+ 자동화로 인해 시간과                                                        워크플로우를 자동화하여       기존 문서와 새로운 문서     가능성을 줄여, 단순
+   비용이 절감됨                                                          효율적인 문서 처리 가능        모두를 검색 가능한     반복적인 대량 작업 시
+                                                                                          정보로 변환하여,        정확성 향상
+                                                                                        데이터를 손쉽게 검색
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR의 역사와 발전
+
+• OCR 기술의 시작 (1920년대~1980년대):
+ § 1929년: 구스타프 타우셰크 "Reading Machine"
+  특허 - 최초의 OCR 개념
+
+ § 1950년대: 첫 상업용 OCR 시스템 등장 - 제한된
+  글꼴 인식
+
+ § 1970년대: 레이 커즈와일의 옴니폰트 OCR 시스템
+  개발 – 다양한 글꼴 인식
+
+
+
+                                                                                 The patent drawing of Reading Machine of Gustav Tauschek
+                                                                                템플릿 매칭 방식으로 문자 형태를 비교하는 광학-기계적 시스템
+                                                                                    출처: http://www.computer-timeline.com/timeline/gustav-tauschek/
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR의 역사와 발전
+
+• 상용화된 OCR의 등장과 발전:
+ • 1980년대 개인용 컴퓨터용 OCR 소프트웨어 등장
+
+ • 1990년대 초 과거 신문을 디지털화하며 OCR이 대중화 됨
+
+ • 1990년대 신경망 기반 OCR 알고리즘 도입 - 정확도 향상
+
+ • 2010년대 딥러닝 기반으로 OCR 기술 혁신적 발전 - 높은 정확도 달성
+
+
+
+
+                           https://en.wikipedia.org/wiki/Timeline_of_optical_character_recognition
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR의 역사와 발전
+
+• 오픈소스 OCR 주요 라이브러리:
+ § Tesseract OCR: Google이 지원하는 가장 널리 사용되는 오픈소스
+  OCR 엔진으로, 116개 이상의 언어 지원
+ § EasyOCR: PyTorch 기반으로 구축된 사용하기 쉬운 OCR 엔진
+ § PaddleOCR: 바이두에서 개발한 PaddlePaddle 기반 OCR 패키지로,
+  80개 이상의 언어를 지원, 빠른 속도와 높은 정확도 제공
+ § MMOCR: OpenMMLab에서 개발한 OCR 툴킷으로, 다양한 텍스트
+  감지 및 인식 알고리즘을 포함
+ § OCRopus: Google에서 개발한 OCR 도구 모음으로 레이아웃 분석,
+  텍스트 인식 및 학습 데이터 생성 기능 제공
+ § GOCR: GNU 일반 공중 라이선스를 갖는 간단한 OCR 엔진
+ § DocTR: 딥러닝 기반의 고성능 OCR 라이브러리
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(참고) 오픈소스 OCR 맛보기
+• Google Trend ('23.02 ~ '25.03)
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(참고) 오픈소스 OCR 맛보기                                                                샘플 JPEG 파일
+
+
+
+
+• OCR 비교 툴 Demo
+ § OCR Comparator by Loren
+  – https://huggingface.co/spaces/Loren/Streamlit_OCR_
+    comparator
+  – This app allows you to compare, from a given image,
+    the results of different solutions:
+    • EasyOcr, PaddleOCR, MMOCR, Tesseract
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(참고) 오픈소스 OCR 맛보기
+
+• 언어 선택 / 분석대상 이미지 업로드
+• 텍스트 검출(Detection) 파라미터 설정 후, 텍스트 검출 시작 (2~3분)
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(참고) 오픈소스 OCR 맛보기
+
+• 이미지 내 텍스트 검출(Detection) 결과
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+(참고) 오픈소스 OCR 맛보기                                                               • 텍스트 인식(Recognition) 결과
+
+• 텍스트 인식(Recognition) 파라미터
+ 설정 후, 텍스트 인식 시작 (5~10분)
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 동작 원리
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 동작 원리와 프로세스
+        이미지 획득                                           • 이미지 획득: 물리적 문서나 이미지를 스캐너나 카메라를 통해 디지털 이미지로
+                                                               변환합니다. 이미지를 분석하여 밝은 부분은 배경, 어두운 부분은 텍스트로
+                                                               분류합니다.
+     이미지 전처리
+    (Pre-processing)                                     • 이미지 전처리: 획득한 이미지의 품질을 개선하고 텍스트 인식을 위해 준비합니다.
+                                                               주요 작업으로는 기울기 보정, 노이즈 제거, 이진화(흑백 변환), 텍스트 영역 정리
+                                                               등이 있습니다.
+ 텍스트 검출(Detection)
+                                                         • 텍스트 검출: 이미지에서 텍스트가 있는 영역을 식별하고 경계 상자(bounding
+                                                               box)로 표시합니다. 이 단계에서는 주로 CNN 기반 모델이 사용됩니다.
+ 텍스트 인식(Recognition)
+                                                         • 텍스트 인식: 검출된 텍스트 영역에서 개별 문자를 식별하고 디지털 텍스트로
+                                                               변환합니다. 주로 RNN 계열 모델, 최근에는 Attention 메커니즘도 사용됩니다.
+
+        후처리                                              • 후처리: 인식된 텍스트를 정제하고 최종 출력을 생성합니다. 맥락을 고려한 오류
+   (Post-processing)
+                                                               수정, 단어 검증, 형식 지정 등이 이루어집니다.
+
+                                                         • 출력: 처리된 텍스트는 편집 가능한 텍스트 형식(JSON 등)으로 출력됩니다. 이를
+                출력                                             통해 텍스트 검색, 편집, 저장 등 다양한 디지털 작업이 가능해집니다.
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 획득
+• 분석 대상 이미지 데이터는 프로젝트 환경에 따라 다를 수 있으며,
+ OCR 모델 학습/검증 시 공공 데이터 활용 가능
+
+
+• 이미지 데이터셋 - AI Hub (https://aihub.or.kr)
+ § 한국지능정보사회진흥원이 운영하는 인공지능 통합 플랫폼
+
+ § 14개 분야 AI 학습용 데이터와 국내외 기관/기업에서 보유한
+   AI 학습용 데이터를 공개함
+ § 회원가입, 본인 인증 후 필요한 데이터셋 다운로드 가능
+
+ § 영리적‧비영리적 연구‧개발 목적으로 활용 가능
+
+
+ § 다양한 OCR 데이터셋 제공
+
+   – 금융/물류, 교육, 한국어 글자체 이미지 등
+   – 학습/검증용 원천데이터, 라벨링데이터 제공
+
+                                                                                  (참고) AI Hub 데이터셋 - OCR 데이터 검색 결과
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+                                                                                    이미지 획득
+
+
+§ 이미지 전처리는 OCR 엔진의 인식 정확도를 향상시키는 핵심 단계
+                                                                                   이미지 전처리
+§ 복잡한 배경, 조명 문제, 노이즈가 있는 이미지에서는 적절한 전처리                                           (Pre-processing)
+ 없이는 정확한 텍스트 인식이 어려움
+§ 대부분의 OCR 엔진은 내부적으로 기본적인 전처리를 수행하지만,
+ 복잡한 이미지나 특수한 조건에서는 추가적인 전처리 필요                                                텍스트 검출(Detection)
+
+
+
+
+§ 이미지 전처리 예시                                                                   텍스트 인식(Recognition)
+
+ – 그레이스케일
+ – 기울기 보정
+                                                                                      후처리
+ – 노이즈 제거                                                                        (Post-processing)
+ – 명암 대비 개선
+ – 임계값 처리
+ – 경계선 탐지                                                                              출력
+ – 모폴로지
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+1. 그레이스케일 변환 (Grayscale Conversion)
+ – 컬러 이미지(RGB)를 그레이스케일로 변환하는 과정으로, OCR 처리의 첫 단계
+                                                                               원본
+ – 계산 복잡도를 줄이고 텍스트와 배경의 대비를 강조
+ – OpenCV에서 cv2.cvtColor() 함수와 cv2.COLOR_BGR2GRAY 파라미터 사용
+   import cv2
+   gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+
+2. 노이즈 제거 (Noise Removal)                                                      Gray
+
+ – 이미지에서 불필요한 노이즈를 제거하여 텍스트 인식의 방해 요소를 줄임
+ – 미디안 블러(Median Blur), 가우시안 블러(Gaussian Blur) 등의 방법 사용
+ – OpenCV에서 cv2.medianBlur() 또는 cv2.GaussianBlur() 함수 사용
+   blurred = cv2.medianBlur(gray, 5) # 커널 크기 5x5 (클수록 뭉개짐)
+   # blurred = cv2.GaussianBlur(gray, (5,5), 0)
+                                                                               Median
+                                                                               Blur
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+3. CLAHE (클라헤)
+ – (= Contrast-Limit Adaptive Histogram Equalization)
+ – 이미지를 블록 단위로 나누고, 블록별 히스토그램 평탄화 적용
+ – 명암 대비를 개선하여, 임계값 처리 및 경계선 탐지 결과 향상
+ – 적용 후 노이즈가 강조될 수 있어, 사전에 노이즈 제거 수행
+                                                                                Median Blur
+
+ – OpenCV에서 cv2.createCLAHE 로 객체 생성 후 적용
+  obj = cv2.createCLAHE(clipLimit=40.0, # 대비 제한값
+                        tileGridSize=(8,8)) # 타일 크기
+  clahed = obj.apply(blurred)
+
+
+
+
+                                                                                CLAHE
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+4. 임계값 처리 (Thresholding) (= 이진화)
+ – 특정 임계값을 기준으로 픽셀을 0(검정) 또는 255(흰색) 변환
+                                                                                CLAHE
+ – 텍스트와 배경을 명확히 구분하여 OCR 정확도 향상
+ – OpenCV에서 cv2.threshold() 함수 사용
+   # 임계값 127을 초과한 경우 255(흰색) 처리, 그렇지 않으면 0(검정색)
+   _, binary = cv2.threshold(clahed, 127, 255, cv2.THRESH_BINARY)
+
+
+
+5. 경계선 탐지 (Edge Detection)                                                      임계값
+                                                                                처리
+ – 이미지 내 객체의 윤곽을 식별하여 텍스트 영역 추출에 사용
+ – 두 개의 임계값을 사용하여 강한 경계선과 약한 경계선을 구분
+ – OpenCV에서 cv2.Canny() 함수가 자주 사용됨
+   binary = cv2.Canny(binary, 50, 200) # 임계값 하단 50, 상단 200
+
+                                                                                경계선
+                                                                                탐지
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+6. 모폴로지 - 팽창 (Dilation)
+ – 텍스트가 얇거나 끊어진 경우 이미지를 확장하여 특성을 강화
+ – 커널 영역과 중첩되는 픽셀이 하나 이상일 때 중앙 픽셀을 1로 설정
+ – OpenCV에서 cv2.dilate() 함수 사용
+   kernel = np.ones((3, 3), np.uint8) # 3x3 커널
+   dilated = cv2.dilate(img_binary, kernel)                                     출처: https://www.researchgate.net/figure/The-dilation-of-an-
+                                                                                     object-by-a-structuring-element_fig2_305375221
+
+
+
+
+                                                            Gray                           팽창
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+이미지 전처리(Pre-processing)
+7. 모폴로지 - 침식 (Erosion)
+ – 텍스트가 너무 두꺼운 경우, 이미지를 축소하여 노이즈 제거
+ – 커널 영역 내 모든 픽셀이 중첩되는 경우에만 중앙 픽셀을 1로 유지
+ – OpenCV에서 cv2.erode() 함수 사용
+   kernel = np.ones((3, 3), np.uint8) # 3x3 커널
+   eroded = cv2.erode(img_binary, kernel)                                      출처: https://www.researchgate.net/figure/The-dilation-of-an-
+                                                                                    object-by-a-structuring-element_fig2_305375221
+
+
+
+
+                                                           Gray                           침식
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+텍스트 검출(Detection)
+                                                                                                                           이미지 획득
+
+
+§ 이미지 내 문자 영역을 정확히 찾아내는 단계로, 검출된 텍스트의
+ 바운딩 박스(Bounding box)를 그리게 됨                                                                                              이미지 전처리
+                                                                                                                         (Pre-processing)
+§ 텍스트 검출 정확도가 전체 시스템 성능에 영향을 주기도 함
+
+                                                                                                                      텍스트 검출(Detection)
+
+
+
+
+                                                                                                                      텍스트 인식(Recognition)
+
+
+
+                                                                                                                             후처리
+                                                                                                                        (Post-processing)
+
+
+
+                                                                                                                              출력
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                               출처: https://arxiv.org/pdf/1704.03155
+텍스트 검출(Detection)
+§ 예시: CRAFT (Character-Region Awareness For Text detection)
+ – 개별 문자 영역을 찾는 데 중점을 두며, 이를 통해 복잡한 레이아웃에서도 정확한 텍스트 검출 가능
+
+
+
+
+                                                                                출처: https://openaccess.thecvf.com/content_CVPR_2019/papers/Baek_Character_
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                Region_Awareness_for_Text_Detection_CVPR_2019_paper.pdf
+텍스트 인식(Recognition)
+                                                                                   이미지 획득
+
+
+§ 검출 단계에서 특정된 영역에서 실제 문자나 단어를 식별하는 단계
+                                                                                  이미지 전처리
+                                                                                 (Pre-processing)
+
+
+
+                                                                              텍스트 검출(Detection)
+
+
+
+§ 텍스트 인식 방법 예시
+                                                                              텍스트 인식(Recognition)
+ – 템플릿 매칭: 검출된 문자 이미지를 미리 저장된 템플릿과 비교하는 방식
+ – 특징 추출: 문자 이미지의 선, 닫힌 고리 등의 특징을 분해하여 유사 문자 식별
+ – 딥러닝 기반 인식 기술                                                                      후처리
+                                                                                (Post-processing)
+  • RNN: 순차적 데이터 처리에 특화되어 문자열 인식에 효과적
+  • CNN: 이미지 특징 추출에 강점이 있어 한글 같은 복잡한 문자 인식에 활용
+  • Attention Network: 입력 이미지의 중요 부분에 집중하여 복잡한 문자 구조 인식
+                                                                                      출력
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+텍스트 인식(Recognition)
+                                                                                                      3) 템플릿과 인식 대상 글자 비교
+
+
+
+
+§ 예시: 템플릿 매칭 (Template Matching)
+ – 미리 정의된 템플릿과 입력된 문자 이미지 간의 유사도를 계산하여
+   문자를 인식하는 전통적인 방식
+
+ – 장점: 구현이 용이하고, 동일 폰트 환경에서 정확도가 높음
+ – 단점: 글꼴 변화에 취약함, 동일 크기 및 해상도의 템플릿 필요
+
+
+
+ 1) 사전 정의된 글자 템플릿                                                               2) 인식 대상 글자를 픽셀로 변환
+
+
+
+
+                                                                                                      출처: https://core.ac.uk/download/pdf/159177553.pdf
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+텍스트 인식(Recognition)
+§ 예시: CRNN(Convolutional Recurrent Neural Network)
+ – 합성곱 순환 신경망
+ – CNN(특징 추출) + RNN(시퀀스 처리) + CTC(정렬)
+
+ – 장점: 이미지에서 연속적인 객체를 인식하도록 설계되어,
+   문자의 길이가 일정하지 않은 경우에도 정확히 인식 가능
+
+
+
+
+ •   (참고) 예시 그림은 "An End-to-End Trainable Neural Network for
+     Image-based Sequence Recognition and Its Application to Scene Text
+     Recognition" 논문 내용으로, 아래와 같이 네트워크가 구성됨
+       • 1) 입력 이미지에서 특징 시퀀스를 추출하는 합성곱 층;
+       • 2) 각 프레임에 대한 레이블 분포를 예측하는 순환 층;
+       • 3) 프레임별 예측을 최종 레이블 시퀀스로 변환하는 전사 층
+                                                                                 출처: https://arxiv.org/pdf/1507.05717.pdf
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+후처리(Post-processing)
+                                                                                                                                    이미지 획득
+
+
+§ OCR 프로세스의 마지막 단계로, 인식된 텍스트의 내용을 분석하여
+ 단어나 문자를 수정하고 정확도 향상시키고, 필요한 정보 추출                                                                                                 이미지 전처리
+                                                                                                                                  (Pre-processing)
+§ 최근에는 LLM을 활용하여 OCR 인식 오류를 감지하고 언어 모델의
+ 생성 능력을 통해 수정 후보를 제안하는 방식이 연구되기도 함
+                                                                                                                               텍스트 검출(Detection)
+
+§ 후처리 예시
+ – 오류 식별 및 수정                                                                                                                  텍스트 인식(Recognition)
+ – 데이터 유효성 검증
+ – 언어별 특성 고려한 규칙 적용
+ – 포맷 조정                                                                                                                              후처리
+                                                                                                                                 (Post-processing)
+ – 개체명 인식(NER) 등
+
+
+                                                                               (참고) OCR 후처리로 표 파싱하는 앱                                  출력
+                                                                               https://applicable-ml.github.io/excel-scanner
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+OCR 프로세스 예시
+
+                                                                              1. 텍스트 검출
+                                                                              2. 바운딩 박스 확인
+
+
+
+
+                                                                    서브 이미지                   바운딩 박스              Final results
+
+  원본 이미지
+
+
+
+                    1. 원본 이미지 로드                                                               1. 텍스트 인식, 개체명 인식(NER)
+                    2. 영역별 서브 이미지로 분할                                                          2. JSON 파일로 결과 저장
+                    3. 크기 조정 및 저장
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 소개
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 개요
+§ https://github.com/tesseract-ocr/tesseract
+§ OCR을 위한 인기 있는 오픈소스 도구
+§ HP 연구소에서 시작되어 Google이 개발 지원
+
+
+§ Tesseract 발전 과정
+ – 1984년 HP 연구소에서 시작되어 1994년까지 개발
+ – 2005년 오픈소스로 공개
+ – 2006년부터 Google에 의해 개발 후원
+                                                                                출처: https://github.com/tesseract-
+ – 2010년 Tesseract 3.X (legacy)                                                 ocr/docs/blob/main/das_tutorial2016/
+                                                                                1Intro-history.pdf
+ – 2016년 Tesseract 4.X (+LSTM): Line Recognizer, Fine Tuning 추가
+ – 2021년 Tesseract 5.X (+For Windows)
+ – 초기에는 영어만 지원했으나, 현재 한글 포함 100개 이상의 언어 지원
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 동작 방식
+§ 이미지 전처리: 적응형 임계값(Adaptive Thresholding) 등의 이미지 전처리 작업 수행
+§ 레이아웃 분석: 연결 요소 분석을 사용하여 연결된 픽셀 그룹을 찾아 문자 후보 영역 추출 및 컬럼
+ 구분을 찾는 작업 수행, 텍스트 줄과 영역을 식별함
+§ 텍스트 인식: LSTM 엔진 기반 Line Recognizer을 이용하여 텍스트 줄 단위로 인식이 수행됨
+
+
+
+
+                                       출처: https://github.com/tesseract-ocr/docs/blob/main/das_tutorial2016/2ArchitectureAndDataStructures.pdf
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 동작 방식
+• LSTM Line Recognizer (텍스트 인식)
+ § 버전 4.x 부터 LSTM(장단기 메모리) 기반 인식 엔진 도입, 5.0.0에서도 기본으로 사용됨
+
+ § LSTM은 RNN(순환 신경망)의 일종으로, 텍스트 인식과 같은 순차적 데이터 처리에 효과적 (단, 학습 속도가 느림)
+   – 아래 그림에서 "빨간색 네모 박스"가 순차적으로 LSTM 모델에 입력되어 출력 결과 제공. 줄 단위로 처리됨
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   출처: https://github.com/tesseract-ocr/docs/blob/main/das_tutorial2016/6ModernizationEfforts.pdf
+Tesseract OCR 동작 모드
+§ OEM (OCR 엔진 모드) : Tesseract 5.0.0에서 제공하는 네 가지 OCR 엔진 모드
+ – OEM 0: Legacy 엔진만 사용
+ – OEM 1: Neural nets LSTM 엔진만 사용
+ – OEM 2: Legacy + LSTM 엔진 함께 사용
+ – OEM 3: 기본값, 사용 가능한 엔진 기반으로 선택
+
+§ PSM (페이지 분할 모드) : 이미지에서 텍스트를 어떻게 추출할지 결정 (PSM 0~13)
+ – PSM 3: 완전 자동 페이지 분할 (기본 모드)                                                  (참고) page-segmentation-method
+
+ – PSM 4: 크기가 다양한 단일 열 텍스트로 가정
+ – PSM 6: 단일 균일한 텍스트 블록을 가정
+ – PSM 7: 이미지를 단일 텍스트 줄로 처리
+ – PSM 8: 이미지를 단일 단어로 처리
+
+ # 한국어 및 영어 인식, LSTM 엔진만 사용 (OEM 1), 단일 균일 텍스트 블록 가정(PSM 6)
+ tesseract image.jpeg output -l kor+eng --oem 1 --psm 6
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 예시
+
+1. Tesseract 설치 (로컬 머신에 별도 설치)
+ § Windows
+  – Tesseract at UB Mannheim에서 Installer EXE 파일 다운로드 설치
+  – 설치 시, Korean 언어 데이터도 다운로드 필요
+ § MacOS
+  – brew install tesseract tesseract-lang
+ § 기타 설치방법 참고
+  – https://github.com/tesseract-ocr/tessdoc/blob/main/Installation.md
+
+
+2. PyTesseract 설치 (pip)
+ § pip install -qU pytesseract
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract OCR 예시
+                                                                                    [존동별 번조 : 453
+
+                                                                                    (쥐커피빈코리아 잠실향군타워점
+
+                                                                                    사업자 번호 + 120-86-07029
+
+                                                                                    전화번호 ; 02-412-8812
+
+• 텍스트 추출 (image_to_string)                                                          서울 송파구 올림픽로35길 12348
+
+                                                                                    정상 2025-02-18 09:12:22
+ import cv2
+ import pytesseract                                                                 거래번호:14029-8779 _ 、
+                                                                                    (0)』맨아메리카노 5,500 1 5,500
+                                                                                    ㄴ 매장용컵   082 | 0
+ image = cv2.imread('./images/sample1.jpeg')                                        크랜베리크림치즈 4,300 1 4,300
+
+ # Option config                                                                    할 인 _ -2,800
+ config='-l kor+eng --oem 1 --psm 6'                                                ㄴ 딸기잼 선택안          Oni    0
+                                                                                    ㄴ 포장해서        Qj 0
+ # Simple image to string                                                           ㄴ 따뜻하게 데움 Opt 0
+ result = pytesseract.image_to_string(image, config=config)                         (8)헤이즐 라떼 7,400 1 7,400
+                                                                                    Ｌ 일회용컵에[          0008 |    0
+ print(result)                                                                      과세물품가액              13,091
+                                                                                    ay a Al       1,309
+                                                                                    가제            17,200
+                                                                                    24          -2,800
+                                                                                    =)
+
+                                                                                    결제금액          14,400
+                                                                                    신용카드          14,400
+                                                                                    카드번호       94106186*4219
+                                                                                    기트시명      신한카드
+                                                                                    할부개월                일시 =]
+(참고) Tesseract는 input 파일로 PNG, JPEG, TIFF, JPEG 2000, GIF 등 지원함                     결제금액             in
+                                                                                    승인번호          01140369
+                                                                                    가맹점번호           0111465530
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   금회 Hele] 스템프 스 me
+Tesseract OCR 예시
+• 텍스트 추출 (image_to_data), 바운딩박스, 텍스트 표시
+ import cv2
+ import pytesseract
+ from pytesseract import Output
+ from PIL import ImageFont, ImageDraw, Image
+ import numpy as np
+ import matplotlib.pyplot as plt
+
+ image = cv2.imread('./images/sample1.jpeg')
+ config='-l kor+eng --oem 1 --psm 6' # Option params
+ result = pytesseract.image_to_data(image, config=config, output_type=Output.DICT)
+
+ font = ImageFont.truetype('./font/D2CodingBold.ttf', 24) # korean font
+ img_pillow = Image.fromarray(image)
+ draw = ImageDraw.Draw(img_pillow)
+
+ for i in range(0, len(result['text'])):
+     # confidence filter (0~100)
+     if result["conf"][i] > 50:
+         # bounding box info
+         x = result["left"][i]
+         y = result["top"][i]
+         w = result["width"][i]
+         h = result["height"][i]
+         draw.rectangle(((x, y), (x+w, y+h)), outline=(0,255,0), width=2)
+         draw.text((x, y-16), result["text"][i], (255,0,0), font=font)
+
+ img_numpy = np.array(img_pillow)
+ plt.figure(figsize=(10,10))
+ plt.imshow(img_numpy)
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+EasyOCR 소개
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+EasyOCR 개요
+§ https://github.com/JaidedAI/EasyOCR
+§ Jaided AI에서 개발한 오픈 소스 OCR 라이브러리
+§ 사용하기 쉬운 Python 인터페이스
+§ 딥러닝 기반 엔진으로 높은 정확도 제공
+§ 다국어 지원에 강점 (한글 포함 80개 이상 언어 지원)
+
+
+§ EasyOCR 발전 과정
+ – 2020년 3월 처음 출시
+ – 2021년 3월 2세대 모델 도입 (더 작은 크기, 더 빠른 추론)
+ – 2022년 8월 DBNet 텍스트 감지기 추가
+ – 2023년 5월 Apple Silicon 지원 추가
+ – 손글씨 인식 지원 예정
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+EasyOCR 동작 방식
+§ 텍스트 검출에 Naver Clova AI의 CRAFT(Character Region Awareness for Text Detection) 사용
+§ 텍스트 인식에 CRNN(Convolutional Recurrent Neural Network) 모델 사용. 다국어 처리에 특화됨
+§ 검출 및 인식 시 커스텀 데이터셋과 모델로 대체하여 학습/사용 가능 (* 아래 그림에서 "회색" 영역)
+ – For detection model (CRAFT), Read here.
+ – For recognition model, Read here.
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+EasyOCR 예시
+
+• 설치 (간편 !)
+ §   pip install -qU easyocr
+
+
+• 텍스트 추출 (readtext / 심플 버전)
+ import easyocr
+
+ reader = easyocr.Reader(['ko']) # https://www.jaided.ai/easyocr/
+ result = reader.readtext('./images/sample1.jpeg', detail = 0) # simple
+ print(result)
+
+["[신: ''", '451', '(주기피반 구리아 잠실향군다위점', '시입자 반호', '120-86-07029', '신회번호', '02-412-8812',
+'서울 송파구 올림픽로35길', '123 1층', '정상 2025-02-18 09;12;22', '기래번호: 4029-8779', '상품명', '단가',
+'수량', '금액', '(:)1-토아메리카노', '5,500', '5,500', '매장용컵', '0', '그랜베리크림치즈', '4,300', '4,300', '할 인',
+'~2,800', '딸기 선택안', '포장해서', '따뜻하게', '데움', '(")헤이즐넷', '라떼', '7,400', '400', '일회용컵에',
+'과세물품가액', '13,091', '부', '가', '세', '1,309', '할', '17,200', '~2,800', '곁', '[', '14,400', '14,400', '카드번호',
+'94106186****219*', '카드사명', '신한카드', '할부개월', '일시물', '결제금액', '14,400', '승인번호', '01140369',
+'가맣점번호', '0711465530', '가드번호', '10000038****132*', '굽회 적립된 스템:', '2', '개', '현재까지 저리번
+스템모', '3 개']
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+EasyOCR 예시
+• 텍스트 추출 (readtext), 바운딩박스, 텍스트 표시
+ import easyocr
+ import cv2
+ from PIL import ImageFont, ImageDraw, Image
+ import numpy as np
+ import matplotlib.pyplot as plt
+
+ reader = easyocr.Reader(['ko']) # https://www.jaided.ai/easyocr/
+ image = cv2.imread('./images/sample1.jpeg')
+ result = reader.readtext('./images/sample1.jpeg')
+
+ font = ImageFont.truetype('./font/D2CodingBold.ttf', 24) # korean font
+ img_pillow = Image.fromarray(image)
+ draw = ImageDraw.Draw(img_pillow)
+
+ for (bbox, text, prob) in result:
+     # bounding box info
+     x0 = int(bbox[0][0])
+     x1 = int(bbox[2][0])
+     y0 = int(bbox[0][1])
+     y1 = int(bbox[2][1])
+     draw.rectangle(((x0, y0), (x1, y1)), outline=(0,255,0), width=2)
+     draw.text((x0, y0-16), text, (255,0,0), font=font)
+
+ img_numpy = np.array(img_pillow)
+ plt.figure(figsize=(10,10))
+ plt.imshow(img_numpy)
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Tesseract vs EasyOCR
+§ 두가지 모두 장단점을 가지고 있으므로, 프로젝트 요구사항에 맞게 비교 선택해야 함
+
+ 항목                                     Tesseract                                 EasyOCR
+ 개발사                                    Google                                    JaidedAI
+ 지원 언어                                  100개 이상의 언어                               80개 이상의 언어
+ 기술 기반                                  LSTM 기반 텍스트 인식                            CRAFT(문자 검출) + CRNN(문자 인식)
+ GPU 지원                                 미지원                                       지원
+ 인식 정확도 1)                              알파벳: 99%, 숫자: 94%                         알파벳: 95%, 숫자: 98%
+ 속도                                     상대적으로 빠름                                  다소 느림
+ 사용 편의성                                 별도 Tesseract 설치 필요                        사용하기 쉬운 API 제공
+                                        기존 사전 학습된 모델에 추가 데이터를 학습하는                사용자가 원하는 검출 모델 및 인식 모델로 교체할
+ 커스텀 가능여부
+                                        미세 조정(Fine tuning) 지원함                    수 있는 유연성 제공함
+                                                                                  Tesseract보다는 한글 처리에 강점이 있음
+ 특징                                     곡선 텍스트 처리 및 기울어진 이미지에 강점
+                                                                                  여러 언어가 혼합된 이미지 처리에 강점이 있음
+
+1) 참고 - EasyOCR을 이용한 정형화된 객관식 답안지의 자동채점시스템 구현 (http://dx.doi.org/10.29056/jsav.2023.06.05)
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+최근 OCR 기술
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+딥러닝 기반 OCR 및 LLM 결합
+§ 전통적인 OCR의 한계
+ – 기존의 규칙 및 템플릿 기반 OCR 시스템은 문서 형식이 정해져 있을 때 잘 작동
+ – 하지만, 다양한 형식의 문서나 비정형 데이터 처리에는 한계가 존재
+ – 예: Tesseract OCR(legacy 버전) 등
+
+§ 딥러닝 기반 OCR
+ – 딥러닝(CNN, RNN 등)을 활용해 검출 및 인식 수행
+ – 왜곡된 이미지와 복잡한 레이아웃도 처리 가능, 다국어 지원, 손글씨 및 비정형 데이터 처리 가능
+ – 예: Tesseract OCR(4.x.x 이상 버전), EasyOCR , Google Cloud Vision, Clova OCR, Upstage OCR 등
+
+§ LLM과 OCR의 결합
+ – LLM과 결합된 OCR은 텍스트의 문맥 이해, 인식된 텍스트의 오류 수정, 구조화된 데이터 추출 등 가능
+ – 또한, LLM이 갖는 다양한 언어의 문법, 어휘, 문맥을 이해할 수 있는 능력을 다국어 처리에 활용 가능
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+딥러닝 기반 OCR
+§ 예: Upstage Document OCR
+ – Upstage는 한국의 대표적인 AI 솔루션 제공업체
+ – 사전학습 기반 고성능 AI 모델로 소량의 데이터만으로도
+   고정확도 달성
+ – 기본 모델로 95% 이상 정확도, ICDAR 2023 다수 부문 1위
+
+ – 주요 성능 및 비용
+   • 분당 100페이지 처리 (실시간)
+   • 표/차트 89%, 수학공식 91%, 손글씨 88% 인식률
+   • 페이지당 $0.0015 (약 2.2원)
+
+
+
+                                                                                https://console.upstage.ai/docs/capabilities/document-
+                                                                                              digitization/document-ocr
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+딥러닝 기반 OCR                                                                      [진동벨 번호 : 45]
+                                                                                (주)커피빈코리아 잠실향군타워점
+                                                                                사업자 번호 : 120-86-07029
+                                                                                전화번호 : 02-412-8812
+§ 예: Upstage Document OCR (playground)                                          서울 송파구 올림픽로35길 123 1층
+                                                                                정상 2025-02-18 09:12:22
+                                                                                거래번호:4029-8779
+                                                                                상품명 단가 수량 금액
+                                                                                (R)ICE아메리카노 5,500 1 5,500
+                                                                                � 매장용컵 0 1 0
+                                                                                크랜베리크림치즈 4,300 1 4,300
+                                                                                할 인 -2,800
+                                                                                � 딸기잼 선택안 0 1 0
+                                                                                � 포장해서 0 1 0
+                                                                                � 따뜻하게 데움 0 1 0
+                                                                                (R)헤이즐넛 라떼 7,400 1 7,400
+                                                                                � 일회용컵에 · 0 1 0
+                                                                                과세물품가액 13,091
+                                                                                부 가 세 1,309
+                                                                                합 계 17,200
+                                                                                할 인 -2,800
+                                                                                결제금액 14,400
+                                                                                신용카드 14,400
+                                                                                카드번호 94106186****219*
+                                                                                카드사명 신한카드
+                                                                                할부개월
+                                                                                일시불
+                                                                                결제금액
+                                                                                14,400
+                                                                                승인번호
+                                                                                01140369
+                                                                                가맹점번호 0111465530
+                                                                                카드번호 10000038****132*
+                                                                                금회 적립된 스템프 수 2 개
+                                                                                현재까지 적립된 스템프 수 3 개
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Vision-Language Model (VLM)
+§ VLM (Vision-Language Model) 이란?
+ – VLM은 이미지와 텍스트를 함께 처리하는 멀티모달(Multimodal) 인공지능 모델
+ – OCR은 텍스트 추출에 초점을 맞추지만, VLM은 텍스트와 이미지를 함께 분석하여 맥락을 이해하고 해석
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                                https://huggingface.co/blog/vlms
+Vision-Language Model (VLM)
+§ LVLM (Large Vision-Language Model) 이란?
+ – LVLM은 일반적으로 VLM 중에서도 수십억 개의 파라미터와 대규모 이미지-텍스트 데이터를 학습한 모델
+ – 주요 LVLM 모델로 GPT-4o, GPT-4V, Llama 3.2 11B-Vision, LLaVA-NeXT 등 이 있음
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.   https://arxiv.org/pdf/2407.01523
+Vision-Language Model (VLM)
+• (참고) GPT-4o 및 GPT-4V 비교
+   특성                                                GPT-4o (o는 omni)                  GPT-4V (V는 Vision)
+
+                       GPT-4의 확장 모델로, 텍스트, 이미지, 오디오, GPT-4의 비전 확장 모델로, 텍스트와
+   정의                  비디오를 통합적으로                    이미지를 동시에 처리하며 시각적
+                       처리하는 옴니모달(Omni-modal) 모델      데이터를 분석하고 이해하는 모델
+
+  출시일                  2024년 5월                                                 2023년 9월
+   입력                  텍스트, 이미지, 오디오, 비디오                                       텍스트 + 이미지
+
+   출력                  텍스트, 이미지, 오디오                                            텍스트
+
+                       - 실시간 다국어 번역                                             - 교육 자료 분석
+  응용 분야                - 오디오 콘텐츠 분석                                             - 의료 영상 진단 지원
+                       - 데이터 시각화와 코딩 지원                                         - 문서 디지털화
+
+                       모든 모달리티를 통합적으로 처리하며, 빠른                                  이미지와 텍스트 간의 관계를 깊이
+   강점
+                       응답 속도 제공                                                 이해하고 설명하는 데 특화됨
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

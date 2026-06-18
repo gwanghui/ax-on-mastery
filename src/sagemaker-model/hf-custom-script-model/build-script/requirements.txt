@@ -1,0 +1,5 @@
+huggingface-hub==0.30.2
+hf-transfer==0.1.9
+#boto3==1.38.4
+boto3==1.42.25
+tenacity==9.1.2

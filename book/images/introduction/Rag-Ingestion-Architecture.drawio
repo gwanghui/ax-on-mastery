@@ -1,0 +1,78 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/27.0.9 Chrome/134.0.6998.205 Electron/35.4.0 Safari/537.36" version="27.0.9">
+  <diagram id="Igy3hmb_gxmxL8NvyjZ9" name="RAG 파일 색인 처리 흐름">
+    <mxGraphModel dx="986" dy="665" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sfJuURlbsNIWufhCYG-s-7" value="SQS 큐&lt;div&gt;&lt;b&gt;DataImportIngestionQueue&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;* 파일 추가/삭제 이벤트와 &lt;br&gt;핸들러 함수를 연결해 주는 역할&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;" parent="1" vertex="1">
+          <mxGeometry x="480" y="160" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-8" value="S3 버킷&lt;div&gt;&lt;b&gt;DataImportUploadBucket&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;* 워크스페이스 별로 폴더 존재&lt;/div&gt;&lt;div&gt;* 폴더 안에 파일이 저장&lt;/div&gt;&lt;div&gt;* 파일이 추가/삭제되면 이벤트 발생&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" parent="1" vertex="1">
+          <mxGeometry x="160" y="160" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="sfJuURlbsNIWufhCYG-s-8" target="sfJuURlbsNIWufhCYG-s-7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-12" value="Event Notification" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="sfJuURlbsNIWufhCYG-s-9" vertex="1" connectable="0">
+          <mxGeometry x="0.0309" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-10" value="Lambda 함수&lt;div&gt;&lt;b&gt;DataImportUploadHandler&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(35, 47, 62), rgb(189, 199, 212));&quot;&gt;src/lambda&lt;/span&gt;&lt;/div&gt;/rag-engines/data-import/functions&lt;br&gt;/&lt;b&gt;upload-handler/index.py&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;div&gt;* 파일 메타데이터를 데이터베이스에 저장&lt;/div&gt;&lt;div&gt;* 파일 내용 색인을 위한 워크플로우 실행&lt;/div&gt;&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" parent="1" vertex="1">
+          <mxGeometry x="800" y="160" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="sfJuURlbsNIWufhCYG-s-10" target="sfJuURlbsNIWufhCYG-s-7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sfJuURlbsNIWufhCYG-s-15" value="Event Source" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="sfJuURlbsNIWufhCYG-s-14" vertex="1" connectable="0">
+          <mxGeometry x="-0.0062" y="1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-1" value="DynamoDB 테이블&lt;div&gt;&lt;b&gt;RagDynamoDBTablesDocuments&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;b&gt;RagDynamoDBTablesWorkspaces&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;* Documents - 개별 파일에 대한 메타데이터&lt;/div&gt;&lt;div&gt;* Workspaces - 워크스페이스 정보&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="160" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="sfJuURlbsNIWufhCYG-s-10" target="Be52qRA1RZIoEL1m0bZG-1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-3" value="1. DB에 메타데이터 저장" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="Be52qRA1RZIoEL1m0bZG-2" vertex="1" connectable="0">
+          <mxGeometry x="0.0309" relative="1" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-4" value="Step Functions state machine&lt;div&gt;&lt;b&gt;FileImportStateMachine&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;* 앞 단계의 핸들러 함수와 내용 색인을 &lt;br&gt;담당하는 작업을 연결해 주는 역할&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="480" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="sfJuURlbsNIWufhCYG-s-10" target="Be52qRA1RZIoEL1m0bZG-4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-8" value="2. 실제 파일 내용 색인" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="Be52qRA1RZIoEL1m0bZG-5" vertex="1" connectable="0">
+          <mxGeometry x="0.2627" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" parent="1" source="Be52qRA1RZIoEL1m0bZG-6" target="Be52qRA1RZIoEL1m0bZG-9" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-6" value="&lt;div&gt;AWS Batch job definition&lt;/div&gt;&lt;div&gt;&lt;b&gt;DataImportFile&lt;/b&gt;&lt;/div&gt;&lt;br&gt;&lt;div&gt;* 파일 색인을 위한 컨테이너를 실행함&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.batch;" parent="1" vertex="1">
+          <mxGeometry x="1360" y="480" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="Be52qRA1RZIoEL1m0bZG-4" target="Be52qRA1RZIoEL1m0bZG-6" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" parent="1" source="Be52qRA1RZIoEL1m0bZG-9" target="Be52qRA1RZIoEL1m0bZG-11" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-9" value="ECS task definition&lt;div&gt;&lt;b&gt;DataImportFile&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;src/batch-jobs&lt;/div&gt;&lt;div&gt;/&lt;b&gt;file-import-batch-job/main.py&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;1. 파싱&lt;/div&gt;&lt;div&gt;2. 청킹&lt;/div&gt;&lt;div&gt;3. 임베딩으로 변환&lt;/div&gt;&lt;div&gt;4. 벡터 저장소에 색인&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" parent="1" vertex="1">
+          <mxGeometry x="1600" y="480" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="Be52qRA1RZIoEL1m0bZG-11" value="OpenSearch Service collection&lt;div&gt;&lt;b&gt;genaichatbot-workspaces&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;* 파일 별 청크 별 임베딩 벡터 저장&lt;/div&gt;" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticsearch_service;" parent="1" vertex="1">
+          <mxGeometry x="1920" y="480" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="wMVV_hfQY9WJj5ypE3F8-1" value="RAG 파일 색인 처리 흐름" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontStyle=1;fontSize=24;strokeColor=none;" parent="1" vertex="1">
+          <mxGeometry x="80" y="40" width="400" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

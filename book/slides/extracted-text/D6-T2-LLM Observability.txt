@@ -1,0 +1,490 @@
+AX - 6일차
+
+
+서형석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             서형석
+                                             딜리버리 컨설턴트
+                                             AWS Professional Services
+
+                                             •       AI & DX 서비스 설계/개발
+                                             •       관심 분야 : SaaS, GenAI, AIML , Cloud
+                                                     Architecture
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AX Curriculum
+     학습 영역                                                         일차                               주요 내용
+                                                                        1      고객 데이터 유형 및 벡터 임베딩
+          데이터
+                                                                        2      문서처리
+                                                                        3      RAG 검색 모듈 구현
+                              RAG                                       4      RAG 생성 모듈 최적화
+ 서비스                                                                    5      RAG 성능 개선
+                                                                        6      에이전트 소개 및 구현
+                      에이전트
+                                                                        7      에이전틱 AI
+                                                                        8      RAG
+          FabriX
+                                                                        9      Agent, Fine-tuning
+   AI 거버넌스                                                            10       AI 거버넌스
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 6 Agenda
+교시             시간                                                                강의 내용                    강의 교재 / 실습 파일
+
+ 1   09:00 - 09:50                         (이론) 에이전트 개요                                  D6-T1-에이전트 개요.pptx
+
+                                                                                         D6-T2-LLM_Observability.pptx
+ 2   10:00 - 10:50                         (이론+실습) LLM 가시성 (Observability) 구축
+                                                                                         day6_lab2_llm_observability.ipynb
+
+ 3   11:00 - 12:00                         (실습) 워크플로우 에이전트 실습                            day6_lab3_workflow_langchain.ipynb
+
+
+     12:00 - 13:00                         점심 시간
+
+
+ 4   13:00 - 13:50                         (실습) 워크플로우 에이전트 실습                            day6_lab4_workflow_langgraph.ipynb
+
+
+ 5   14:00 - 14:50                         (실흡) ReAct 및 Tool 연동 에이전트 실습                  day6_lab5_react_tool_agent.ipynb
+
+                                                                                         D6-T6-Model Context Protocol (MCP).pptx
+ 6   15:00 - 15:50                         (이론) MCP 개요
+                                                                                         day6_lab678_mcp.ipynb
+
+ 7   16:00 - 16:50                         (실습) MCP 기본 실습                                day6_lab678_mcp.ipynb
+
+
+ 8   17:00 - 17:50                         (실습) 에이전트/RAG와 MCP 통합 실습/RAGAS 시스템 재평가        (위와 동일)
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+RAG 애플리케이션 로드맵                                                                                                                                   WE ARE HERE
+
+
+                                                                                프롬프트
+
+                                                                                                      Retrieval               요청            생성
+                                                                                                    Augmentation
+ 서비스                                 사용자                                                                           증강된 프롬프트         LLM             답변
+
+
+   (생성
+ 파이프라인)                                프롬프트                                                        관련 컨텍스트
+
+
+
+                                       임베딩              -0.02   -0.53   0.95   0.17   -0.38
+
+
+
+
+                                                                                                         -0.02
+
+                                                                                                                 임베딩          청킹
+ 데이터                                              벡터 검색                                            인덱싱
+                                                                                                         -0.53
+
+
+                                                                                                         0.95
+                                                                                                                  생성          처리          전처리
+                                                                                                         0.17
+
+  (인제스천
+ 파이프라인)                                                                                                  -0.38
+                                                                                          벡터 스토어                 임베딩   청크          정제된 문서         원천 문서
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM Observability
+
+
+서형석
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agenda
+•   LLM Observability 소개
+
+•   Arize Phoenix 시연
+
+•   커스텀 가드레일
+
+•   LLM as a Judge 프레임워크
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 가시성 도구
+
+                                                                                 Trace
+                                                                              데이터의 흐름을 따라 AI
+                                                                             어플리케이션의 문제를 식별
+
+
+                          LLM
+                                                                                  평가
+           MACHINE
+                                                                              AI 어플리케이션의 성능과
+           LEARNING
+                                                                             정확도를 다양한 지표로 평가
+   COMPUTER
+     VISION
+
+                                                                                  반복
+                                                                             평가 결과에 기반하여 지속적인
+                                                                                고도화로 품질 개선
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+떠오르는 LLM 툴체인
+                                                                                                                    OBSERVABILITY
+
+
+   LLMs                                                 AI Memory                         Orchestration   Evaluation         Protect & Monitor
+다양한 모델을 지원                                       다양한 데이터 스토어를                             다양한 어플리케이션      평가와 디버깅 개선         가드레일과 실시간 평가로
+                                                      지원                                   프레임워크를 지원                          문제 예방 및 자동 조치
+
+
+
+
+                                                                                                             OSS by Arize
+
+
+
+                                                           Google              Azure AI
+                                                           Vertex AI           Studio
+
+                                                                                              Microsoft
+                                                                                              AutoGen
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 앱 개발시 겪는 다양한 문제들
+
+                                                         개발 초기               사용자의 질의가 챗봇 내부에서 어떤 과정을 거치는지
+                                             빠르게 개념을 확인하는 단계
+                                                                             가시성이 없음
+
+
+                                                      평가 & 반복
+                             평가 점수를 기준점으로 삼아 점진적으로 성능을
+                                                                             어플리케이션의 한 요소를 변경했을 때 어떤 일이
+                                      개선하는 단계                                벌어질 지 예측하기 어려움
+
+
+                                                          운영환경
+      CI/CD
+                                                                             어플리케이션의 느린 반응 속도, 개인 정보 유출,
+                             앱이 배포되서, 실데이터가 쌓이고 실시간 평가가
+                                      이루어지는 단계                               프롬프트 인젝션 등의 운영 이슈에 대한 대비책이 없음
+
+
+
+                                                               개선            여러 구성 요소중에 어떤 요소에 역량을 집중해야할지
+                                데이터를 이용해서 완성도를 높여나가는 단계
+                                                                             판단하기 어려움
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+다양한 문제들을 풀기위한 다양한 해법들
+
+                                                         개발 초기               Traces
+                                             빠르게 개념을 확인하는 단계
+
+
+
+
+                                                      평가 & 반복                Evaluation          Datasets
+                             평가 점수를 기준점으로 삼아 점진적으로 성능을
+                                      개선하는 단계
+                                                                             Prompt Playground   Experiments
+
+
+                                                          운영환경               Guardrails          Monitoring &
+      CI/CD                  앱이 배포되서, 실데이터가 쌓이고 실시간 평가가
+                                                                             Online Evals        Dashboards
+                                      이루어지는 단계
+
+
+
+                                                                             Similarity Search   Copilot
+                                                               개선
+                                데이터를 이용해서 완성도를 높여나가는 단계                      Annotations         Embeddings Analyzer
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 가시성의 주요 요소들
+                                                                              Evaluation and Guardrails        Prompt Playground on Data
+    LLM Traces & Spans
+                                                                               LLM을 이용해 모델의 응답결과를                재배포 없이 도구 내에서 새로운
+ 어플리케이션 내부를 들여다볼 수 있는
+                          X-Ray                                                         평가                        프롬프트를 테스트하고 개선
+
+
+
+
+                                              Search & Retrieval (RAG)                          Datasets and Experiments
+                                                 검색 레이어의 입출력값을 확인하고                             가시성 도구를 통해 확보된 데이터를 모델
+                                                       품질을 개선                                         미세조정에 활용
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+어플리케이션의 작은 변경도 운영 장애로 이어질 수 있습니다.
+
+
+
+                            배포!
+                                                                              You are an assistant debugging
+                                                                              RAG, investigate the retrieved
+                                                                              results and evals…
+
+
+
+
+                                               프롬프트를 조금 고쳤을 뿐인데 챗봇이 오류를
+                                                       내거나 이상한 답변을 출력하는 일의 반복
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+평가에 기반한 개발로 완성도를 지속적으로 높여가야 합니다.
+
+
+  데이터셋 선별                                                                      다양한 변수로 테스트                 테스트 결과를 평가   점수로
+                                                                                                                         측정
+                                                                              (Model, Prompt, Retriever)
+
+
+                                                                                  You’re a helpful
+                                                                                  assistant. When
+                                                                                  user asks about                        0.8
+                                                                                  return policy                 New
+        Examples
+                                                                                  respond with                 Output
+                                                                                  {vars} …
+
+
+
+
+                         LLM 앱은 점진적이고 지속적인 성능 개선을 필요로 합니다.
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+테스트를 위한 데이터를 수집하는 것은 어렵습니다.
+
+                                       USER INPUT
+
+
+                                    This is annoying, just answer the question.
+
+
+
+
+                                           수집된 많은 데이터 중에서 테스트를 위한 데이터를 선별합니다.
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+스마트 필터로 선별된 데이터셋 확보하기
+
+        SPAN DATA                                                             ARIZE SEARCH                  CURATED DATASET: FRUSTRATION
+
+
+                                                                                                              USER QUERY                    EVAL LABEL
+                                                                               AI Search
+                                                                               “Find me examples of         Confused about return
+                                                                                                            policy, can you help?
+                                                                                                                                               😣
+                                                                               frustrated users”
+
+                                                                                                            Can you answer my question
+                                                                                                            about the return policy?           😣
+                                                                               Embeddings Similarity
+                                                                               Search
+
+                                                                               “Find me points similar to
+                                                                                                            This is annoying, just answer
+                                                                                                            the question.
+                                                                                                                                               😣
+                                                                               this text/image”
+                                                                                                            I want to talk to a real
+                                                                                                            representative
+                                                                                                                                               😣
+                                                                               Filter on Custom Metric
+                                                                                                                                                   SAVE
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+챗봇의 응답을 통제하지 못하면 손실로 이어질 수 있습니다.
+
+
+
+
+                                                                                                                      셰보레: 대형 SUV 1달러에 드릴께요
+
+
+
+
+Gemini: 피자에 치즈가 자꾸 떨어지면 풀로 붙이세요                                               Air Canada: 일단 정가에 항공권을 구입하시면 나중에 할인해드릴께요
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+고객의 용도에 맞게 커스텀 가드레일을 만들 수 있습니다.
+
+                                                                                    DETECTIONS                          ACTIONS
+
+
+                                              01                                         02                   03
+                                          Embeddings                                Few shot LLM           LLM Evals     Block
+                                            guards                                    prompt
+                                                                                                   • PII
+Input                                                                                              • User Frustration              Output
+                                                                                                   • Hallucination       Retry
+
+
+                                                            Your datasets
+                                                 (PII, Jailbreaks, User frustration)
+                                                                                                                         Default
+                                                                                                                         answer
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                              Phoenix        Arize
+                                                                            무료, 오픈소스    유료, 엔터프라이즈 고객
+                                                                                         Arize Support제공
+
+
+                                 Tracing
+
+
+                                 Evaluation
+
+
+                                 Datasets & experiments
+
+
+                                 Prompt playground
+
+
+                                 Annotations
+
+
+                                 Monitoring
+
+
+                                 Prompt Management
+
+
+                                 Online evals
+
+
+                                 Rich filtering / similarity search
+
+
+                                 RBAC
+
+
+                                 Scale
+
+
+                                 Supports ML & CV
+
+
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM as a Judge 프레임워크
+
+ ● 가장 많은 기능을 제공 – fast
+     (parallel calls, rate limiting, backoff over
+     batch data), LLM-as-a-judge, works
+     with all common LLMs
+ ●   설명 가능한 AI – 평가 결과에 대한
+     설명을 AI로 생성
+ ●   커스텀 평가 – 직접 정의한 지표로
+     평가를 수행
+ ●   Rails – control and standardize
+     with your criteria                                                          from phoenix.experimental.evals import (
+                                                                                    HallucinationEvaluator,
+ ●   RAG 평가 지원 – 현재 시장에서                                                            QAEvaluator,
+     가장 적용 범위가 넓음                                                                )
+                                                                                    RelevanceEvaluator,
+
+
+ ●   Tracing – OpenTelemetry 기반
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+LLM 가시성을 위한 개방형 아키텍처
+      OPEN TRACING                                                                   OPEN INFERENCE            OPEN PRODUCT
+OpenTelemetry를 활용한 자동 수집                                                         데이터 규격 표준화로 유연한 입출력 지원   고객이 정의하는 지표에 의한 평가 + 고객
+                                                                                                            환경을 떠나지 않는 설치형 옵션
+
+
+
+
+Instrumentor().instrument()
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                       Arize Copilot: AI의 문제를 발견하고 해결하는 걸 도와주는 AI
+      어플리케이션을 개선하는 데 있어서 막연한 추측보다 정확한 해결책을 제시
+
+
+●   챗봇 인터페이스로 문제의 원인을
+    식별하고 개선
+
+●   데이터를 기반으로 인사이트를
+    추출하고 잠재적인 문제를 식별
+
+●   다수의 엔터프라이즈 고객과 함께
+    하며 기술을 축적한 Arize 제품팀의
+    노하우가 지속적으로 반영
+
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Copilot: 개선, 디버그 그리고 LLMs 운영 자동화
+
+개선                                                                               디버그                운영 자동화
+● 성능 분석을 위한 LLM 평가를                                                              ● RAG 워크플로우 디버그    ● 스마트 필터를 통한 데이터셋 확보
+  대신 작성
+                                                                                 ● 평가에 대한 설명 제공으로   ● 대시보드
+● 목표에 맞게 프롬프트 최적화                                                                  워크플로우 개선에 도움
+                                                                                                    ● 알람을 통한 자동화
+                                                                                 ● 여러 대화에서 공통적으로
+                                                                                   발견되는 문제점 식별      ● 커스텀 알람
+
+
+
+
+                            분석 자동화, 간소화 및 최적화를 통해 의사 결정 및 효율성 향상
+                                       사용자가 특정 작업을 효율적으로 실행할 수 있도록 지원
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

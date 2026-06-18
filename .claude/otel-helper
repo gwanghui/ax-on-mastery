@@ -1,0 +1,127 @@
+#!/bin/bash
+# OTel headers helper — logging-only mode.
+# Generates OTel request headers identical to the IAM-user helper,
+# but instead of forwarding to a collector, appends every invocation
+# to works/claude-code-otel.log so you can `tail -f` it.
+#
+# Headers resolved:
+#   x-user-email, x-user-id, x-user-name,
+#   x-department, x-team-id, x-cost-center,
+#   x-organization, x-location, x-role, x-manager
+
+set -euo pipefail
+
+PROFILE="${AWS_PROFILE:-default}"
+CACHE_DIR="$HOME/.claude-code-session"
+CACHE_TTL=3600  # 1 hour
+
+# Cache file for AWS IAM User ID (avoid repeated STS calls)
+IAM_CACHE_FILE="$CACHE_DIR/${PROFILE}-iam-user-id"
+
+# Log file path (relative to repo root, resolved from script location)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+LOG_DIR="$REPO_ROOT/works"
+LOG_FILE="$LOG_DIR/claude-code-otel.log"
+
+log() {
+    mkdir -p "$LOG_DIR"
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG_FILE"
+}
+
+# Read metrics from stdin if available (non-blocking)
+METRICS_JSON=""
+if [ -t 0 ]; then
+    # stdin is a terminal, no data
+    :
+else
+    # stdin has data, read it
+    METRICS_JSON=$(timeout 0.1 cat 2>/dev/null || true)
+fi
+
+# --- Resolve AWS IAM User ID (with cache) ---
+mkdir -p "$CACHE_DIR"
+
+resolve_iam_user_id() {
+    CALLER=$(aws sts get-caller-identity --profile "$PROFILE" 2>/dev/null) || {
+        log "ERROR: aws sts get-caller-identity failed (profile=${PROFILE})"
+        echo "default"
+        return
+    }
+    local arn account user_name
+    arn=$(echo "$CALLER" | grep -o '"Arn" *: *"[^"]*"' | head -1 | cut -d'"' -f4)
+    account=$(echo "$CALLER" | grep -o '"Account" *: *"[^"]*"' | head -1 | cut -d'"' -f4)
+    user_name="${arn##*/}"
+    echo "iam:${account}:${user_name}"
+}
+
+# Serve from IAM cache if fresh, otherwise resolve and cache
+if [ -f "$IAM_CACHE_FILE" ]; then
+    CACHED_AT=$(stat -c %Y "$IAM_CACHE_FILE" 2>/dev/null || stat -f %m "$IAM_CACHE_FILE" 2>/dev/null)
+    NOW=$(date +%s)
+    if [ -n "$CACHED_AT" ] && [ "$((NOW - CACHED_AT))" -lt "$CACHE_TTL" ]; then
+        AWS_IAM_USER_ID=$(cat "$IAM_CACHE_FILE")
+        log "iam-cache-hit  AWS_IAM_USER_ID=${AWS_IAM_USER_ID}"
+    else
+        AWS_IAM_USER_ID=$(resolve_iam_user_id)
+        echo "$AWS_IAM_USER_ID" > "$IAM_CACHE_FILE"
+        chmod 600 "$IAM_CACHE_FILE"
+        log "iam-cache-miss (expired)  AWS_IAM_USER_ID=${AWS_IAM_USER_ID}"
+    fi
+else
+    AWS_IAM_USER_ID=$(resolve_iam_user_id)
+    echo "$AWS_IAM_USER_ID" > "$IAM_CACHE_FILE"
+    chmod 600 "$IAM_CACHE_FILE"
+    log "iam-cache-miss (new)  AWS_IAM_USER_ID=${AWS_IAM_USER_ID}"
+fi
+
+# Extract USER_NAME from AWS_IAM_USER_ID (iam:account:username -> username)
+USER_NAME="${AWS_IAM_USER_ID##*:}"
+
+# --- Parse OTEL_RESOURCE_ATTRIBUTES for org/department/team metadata ---
+# Format: "key1=val1,key2=val2"
+get_attr() {
+    local key="$1" default="${2:-}"
+    if [ -n "${OTEL_RESOURCE_ATTRIBUTES:-}" ]; then
+        local val
+        val=$(echo "$OTEL_RESOURCE_ATTRIBUTES" | tr ',' '\n' | grep "^${key}=" | head -1 | cut -d'=' -f2-)
+        if [ -n "$val" ]; then
+            echo "$val"
+            return
+        fi
+    fi
+    echo "$default"
+}
+
+ORGANIZATION=$(get_attr "organization" "default")
+DEPARTMENT=$(get_attr "department" "default")
+TEAM_ID=$(get_attr "team.id" "default")
+COST_CENTER=$(get_attr "cost_center" "default")
+LOCATION=$(get_attr "location" "")
+ROLE=$(get_attr "role" "")
+MANAGER=$(get_attr "manager" "")
+
+# --- Build JSON output ---
+JSON="{"
+JSON="${JSON}\"x-user-email\":\"${USER_NAME}@${ORGANIZATION}\""
+JSON="${JSON},\"x-user-id\":\"${AWS_IAM_USER_ID}\""
+JSON="${JSON},\"x-user-name\":\"${USER_NAME}\""
+JSON="${JSON},\"x-organization\":\"${ORGANIZATION}\""
+JSON="${JSON},\"x-department\":\"${DEPARTMENT}\""
+JSON="${JSON},\"x-team-id\":\"${TEAM_ID}\""
+JSON="${JSON},\"x-cost-center\":\"${COST_CENTER}\""
+[ -n "$LOCATION" ] && JSON="${JSON},\"x-location\":\"${LOCATION}\""
+[ -n "$ROLE" ]     && JSON="${JSON},\"x-role\":\"${ROLE}\""
+[ -n "$MANAGER" ]  && JSON="${JSON},\"x-manager\":\"${MANAGER}\""
+JSON="${JSON}}"
+
+# --- Log every resolved header set ---
+log "invoked   profile=${PROFILE} AWS_IAM_USER_ID=${AWS_IAM_USER_ID}"
+log "headers   ${JSON}"
+if [ -n "$METRICS_JSON" ]; then
+    log "metrics   ${METRICS_JSON}"
+fi
+log "---"
+
+# --- Output headers for Claude Code ---
+echo "$JSON"

@@ -1,0 +1,21 @@
+{
+	"mcpServers": {
+		"opendart-agent-sse": {
+			"type": "http",
+			"url": "http://localhost:8000/sse"
+		},
+		"rag-query-sse": {
+			"type": "http",
+			"url": "http://localhost:8001/sse"
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--headless",
+				"--executable-path",
+				"/usr/bin/google-chrome-stable"
+			]
+		}
+	}
+}

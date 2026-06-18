@@ -1,0 +1,727 @@
+AX - 7일차
+
+
+정철                                                                                  김상현
+딜리버리 컨설턴트                                                                           딜리버리 컨설턴트
+AWS Professional Services                                                           AWS Professional Services
+
+
+
+
+        © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 및 과정 정리
+
+
+김상현
+딜리버리 컨설턴트
+AWS Professional Services
+
+
+
+
+        © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+
+생성형 AI, RAG 및 AI 에이전트 시스템 구축 프로젝트들에서 일반적으로
+겪게 되는 어려움(known unknown)은 무엇인가요?
+
+
+• LLM의 특징인 비결정성 (non-determinicity) 때문에 정량적 평가가
+  가능한 기준을 정립해야 하는 부분
+• 고객의 기대치 관리 (expectation management) – 미디어에 언급되는
+  과장된 사례를 기대치의 기준으로 삼는 경우가 많음
+•   업계의 빠른 변화
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+경험하셨던 프로젝트에서, 프로젝트 시작 전에 예상하지 못했던 어려운
+점(unknown unknown)은 어떠한 것들이 있으셨나요?
+
+
+• 역시 업계의 빠른 변화에 따라 프로젝트 중간에 변동이 생기는 것 –
+  예를 들어, 프로젝트 중간에 새로운 LLM 모델이 출시되는 것
+• IT 부서 위주의 프로젝트 진행에 따라, 도메인 전문가를 통해 피드백을
+  받는 것이 어려운 점
+•   기술에 몰입하는 경향이 있는데, 비즈니스 중심의 프로젝트 진행이
+    어려움
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+그렇다면, 프로젝트 참여 멤버들이 프로젝트 시작 전에 어떠한 준비를
+해야 예상하지 못했던 어려운 점(unknown unknown)을 최소화 할 수
+있을까요?
+
+
+• 평소에 개인의 학습 속도를 빠르게 해 놓는 것 외에는 뾰족한 방법이
+  없을 듯
+• 기술적인 부분은 AI의 발전에 따라 생산성이 높아졌으므로 그 외에
+  비즈니스 적인 측면에서 요구사항 파악 등에 시간을 투자하는 것이
+  권장됨
+
+
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+교육 과정 중에 커버된 내용 이외에 기술적인 팁이 있으신가요?
+
+• 대부분의 기업들이 자체적인 LLM을 개발할 것으로 예상되므로, 특히
+  한국어 처리를 잘 할 수 있는 오픈 모델에 대한 대비가 중요함
+• 전통적인 프로그램을 만드는 방식은 화이트박스 성격이 강했는데,
+  LLM은 블랙박스 성격이 강하므로, 이에 대한 적응이 필요함
+• 프롬프트 엔지니어링의 중요성이 증대되며, 이를 잘 하기 위해서는 LLM
+  자체의 구조에 대한 이해도를 높이는 것이 중요함
+• Agentic AI에 대한 수요가 급격히 높아지고 있습니다. MCP, A2A 등에
+  관심을 가지고 꾸준히 준비하면 좋겠습니다.
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+생성형 AI, RAG 및 AI 에이전트 시스템 구축 프로젝트들과 관련하여,
+고객의 기대치 관리(customer expectation management)가 가장 필요한
+부분은 어디라고 생각하시나요?
+
+
+• 프로젝트 초반, 빠른 시간 내에 선제적으로 working demo를 보여주는
+  것이 권장됨
+• RAGAS 등을 통해 정량적인 지표의 베이스라인을 프로젝트 초반과
+  후반에 비교하는 것을 목표로 함
+• 고객 input이 없는 경우가 많으므로 초반 데모를 통해 고객의 참여를
+  유도하는 것이 중요함
+
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+
+Gen AI 시스템을 구축하는 프로젝트의 조직(organization)은 어떠한
+부분에 주안점을 두고 구성되어야 할까요? 일반적인 시스템 구축
+프로젝트들과 다른 점이 있을까요?
+
+
+•   일반 IT 프로젝트와 마찬가지로 고객과의 접점을 통해 요구사항과
+    기대치를 관리하는 사람, 실제 애플리케이션을 개발하는 사람, 보안을
+    담당하는 사람 등, 역할이 자연스럽게 나누어짐
+•   프로젝트 초반에 각자 어떤 역할을 수행할 것인지 사전 계획이 필요함
+
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+Gen AI 시스템들이 개발에서 운영으로 넘어가는 과정(hand-over)에서
+가장 주의해야 하는 부분은 어떠한 것들이 있을까요?
+
+
+• 모델 버전 업그레이드와 같은 간단한 것도 비개발자 고객에게는 어려울
+  수 있을 유의해야 함
+• 변화가 빠른 산업이므로 구축 프로젝트 중에 모든 운영 체계를
+  정의하는 것보다는 운영 역량 자체를 키우는 것이 중요함
+•   운영 시에 변경이 적을 부분과 변경이 많을 부분을 구축 중에 최대한
+    정확히 정의하는 것이 권장됨
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+
+
+생성형 AI, RAG 및 AI 에이전트 시스템 구축 프로젝트의 성공은 어떻게
+정의할 수 있을까요? 어떠한 지표(metric)을 정의하고 어떻게 활용해야
+할까요?
+
+
+•   재방문율이 높은 프로젝트가 성공한 프로젝트라고 판단됨
+
+
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 관련 Q&A
+
+생성형 AI, RAG 및 AI 에이전트 시스템 구축 프로젝트들과 관련하여,
+2025년에 일어날 가장 큰 변화는 무엇이라고 생각하시나요?
+
+
+• 많은 사람들이 예상하듯이, Agentic AI
+• 코딩은 LLM이 잘 도와주므로 앞으로는 창의력과 상상력의 싸움이 될 듯
+  함
+• 범용적인 거대한 LLM에서 좀 더 가볍고 특화된 모델로의 발전이
+  이루어질 듯 함
+
+
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+프로젝트 수행 방법론
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+AWS가 목격한 생성형 AI 프로젝트 현황
+
+많은 기업들이 과거 몇 년간 다수의 생성형 AI 프로젝트를 실험해 왔습니다.
+
+
+               몇몇은 200개가 넘는 유스케이스를 접목해 보기도 하였습니다.
+
+
+                                        …하지만 대부분은 소수의 프로젝트만이 운영 환경에 적용되었습니다.
+
+
+이유가 무엇일까요?
+             사람들이 머신러닝 모델을 운영 환경으로 옮기기 위해 노력했던 4년 전과 똑같이…
+
+                      데이터, 사람/프로세스/기술 및 변경 관리 등에서 어려움을 느끼고 있습니다!
+
+
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+어떻게 운영 환경에 적용할 것인가:
+  데이터 거버넌스
+    사람 및 프로세스
+      기술 기반
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+데이터 거버넌스
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+                                                                            Your data is
+
+
+
+
+© 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+모든 사람이 모델만을 얘기합니다…
+
+
+
+
+                                                                             Gen AI 애플리케이션
+                                                                                  기반 모델
+
+
+
+
+ © 2025,
+   2023, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+하지만 이는 빙하의 일부분일 뿐입니다!
+
+                                                                              Gen AI 애플리케이션
+                                                                                   기반 모델
+
+
+
+
+                                                                                              추가적으로 고려할 점
+
+                                                                                                데이터 품질
+                                                                                                컴플라이언스
+                                                                                                    보안
+                                                                                                 가치 비용
+                                                                                                 프라이버시
+                                                                                                   재현성
+                                                                                                   복원력
+                                                                                                  거버넌스
+                                                                                                책임있는 AI
+
+
+
+  © 2025,
+    2023, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+강건한 기반 구조 구축
+
+
+
+
+                         포괄                                                          통합                    관리
+   정형/비정형 데이터와 벡터                                                             제로 ETL을 포함한 다양한 데이터   엔드투엔드 데이터 거버넌스 기능,
+   데이터를 저장하고 검색할 수                                                            통합 옵션을 통해 모든 데이터에     책임감 있는 AI, 그리고 LLM과의
+    있는 종합적인 서비스 선택                                                                     연결              사용자 상호작용 동제
+
+
+
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+데이터 레이크를 확장하여 비정형 데이터의
+거버넌스와 관리 지원
+                                                                             비정형 데이터 거버넌스
+
+                                                                             1 엔터프라이즈 카탈로그를 통해
+                                                                               데이터 검색 기능 제공
+
+                                                                             2 개인식별정보(PII) 편집을 통한
+                                                                               데이터 개인정보 보호 통제
+
+                                                                             3 데이터 품질 기준에 따른
+                                                                               모니터링 및 표시
+
+
+                                                                             4 구조화된 데이터 엔티티와
+                                                                               연결하여 데이터로부터 더 깊은
+                                                                               맥락 도출
+
+                                                                             5 상세 접근 제어 정책을 통한
+                                                                               엔터프라이즈 권한 관리
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+사람 및 프로세스
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+핵심 직무와 필요 역량
+    고급 분석 팀                                               데이터 사이언스 팀                       플랫폼 팀                         비즈니스
+    데이터 레이크                                                실험 및 MLOps               안전한 클라우드/데이터/ML 플랫폼           가시성 대시보드, ML Adoption, ROI
+
+
+
+
+  데이터 엔지니어                                                  데이터 과학자                    MLOps 엔지니어/어드민                  Product Owners
+ 데이터를 준비/인제스트                                        비즈니스 문제 해결을 위한                  CI/CD, 사용자/서비스 역할, 모델 사용,   비즈니스 문제, KPI를 정의하고 결정을 내림
+  ETL 파이프라인 구축                                        최상의 ML 모델 생성                      테스트 및 배포 방법론의 표준화
+
+
+
+
+   데이터 소유자                                                    ML 엔지니어                     보안 및 아키텍트                 비즈니스 및 이해 관계자
+  데이터 공유 및 접근을                                        데이터 과학자와 협업하여                   데이터, 사용자, 서비스 접근을 위한
+                                                                                                                      예산 승인 및 핵심 결정
+       관리                                                 ML 제품화                           정책 및 인프라 평가
+
+
+    레이블링 팀                                         데이터 사이언스 확장 및 적응                   모델을 애플리케이션에 통합하는                    최종 사용자
+  규모있는 데이터 준비                                         (Adaptation) 팀                     애플리케이션 개발팀                 생성형 AI 애플리케이션을 소비
+
+
+
+
+데이터 레이블러/에디터                                             파인 튜닝 담당자                 생성형 AI 개발자, 앱 개발자, 프롬프트             생성형 AI 사용자
+ 전용 웹사이트를 통해 데이터                                   적합한 FM 선택, 모델 평가 및                     엔지니어/테스터               AI 솔루션을 블랙박스로 사용하고, 데이터를
+ 레이크와 연동하여 FM 모델용                                   배포 방법/인프라 설계                    "프롬프트 입력 설계, 프롬프트 입출력 예시           공유하며 출력 품질 평가
+수십억 건의 데이터와 파인튜닝용                                                                    작성, 프롬프트 엔지니어링 테스트, GenAI
+수백 건의 데이터를 라벨링 또는                                                                      애플리케이션 및 프론트엔드 개발"
+        편집
+       © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+변화 관리 – 성공의 열쇠
+GenAI 플랫폼 전달을 우선 순위화
+
+
+                                                 진단 및 계획
+                                                                                              준비 (Mobilize) 및 배포
+                                                                                                                    확장 및 현대화
+            진단 프로세스
+            비즈니스 요구 사항, 우선 순위,
+            의존성을 이해                                                                                                실행 단계
+                                                                                사업부 전반의 공통 비전을 수립
+                                                                                일정, 산출물, 점검 시점, KPI를 포함한           GenAI 플랫폼을 공동 개발하고 첫
+             교육 및 역량 강화
+                                                                                성공을 위한 로드맵 공동 설계                   번째 유스케이스를 상용화
+             기술, 비즈니스, 딜리버리의 세 가지 핵심
+             축에서 팀의 역량을 강화
+
+
+
+
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+변화 관리 – 성공의 열쇠
+GenAI 플랫폼 전달 이후
+                                                                                                           규모 확장 및 최적화
+                                                                                       온보딩 및 역량 강화
+                                             준비 및 공유
+                                                                                                      "새로운 AI 솔루션 상용화"
+        온보딩 자료                                                                  교육 및 역량 강화            새로운 팀들이 AI 워크로드의 상용화를
+
+        데모, 워크숍과 같은 온보딩 자료 제작                                                   새로운 사용자들에게 플랫폼        시작
+                                                                                사용법을 지속적으로 교육
+
+                                                                                                      AI 성공 사례가 다른 사업부의
+        ML 혁신 센터 (CoE) 구축                                                                             도입을 가속화
+        사업부들의 플랫폼 온보딩을 지원
+                                                                                새로운 앰배서더
+                                                                                새로운 기능에 따라 각 팀은 플랫폼   지속적인 플랫폼 최적화
+                                                                                                      CoE가 새로운 서비스를 통합하고,
+        "공개 행사 및 소셜 활동"                                                         팀과 긴밀히 협력하고 사업부의 주요
+        성공 사례를 공개 행사에서 공동 발표하고                                                                        재사용성과 가치 창출 속도를 높이기 위해
+                                                                                연락 담당자가 될
+        비즈니스 가치를 제시                                                                                   새로운 AI 솔루션의 우선순위
+                                                                                앰배서더/챔피언이 필요
+                                                                                                      지정/템플릿화
+
+
+
+
+    © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+기술 기반
+
+
+
+
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+GenAI 배포의 장벽
+사일로화된 실험, 위험 관리, 재사용성
+
+                사업 단위 A
+                                                                                Ideation
+                                                                                             같은 목적을 하는 다른
+                  GenAI PoC 1                                                  Feasibility   툴                 기술 부채
+                                                                               Prototyping
+
+
+                                                                                Ideation
+                                                                                             "동일한 도구(예:        "시간 낭비, 서로 다른
+                                                       GenAI PoC 2             Feasibility
+                                                                                                               공급업체, 느린
+                                                                               Prototyping   가드레일)에 대한
+                                                                                             RFI/RFP 수행 후 중앙   프로세스, 본사와
+                                                                                             구매부서의 개별 승인"      사업부 간 마찰"
+
+                사업 단위 B
+                                                                                                               "높은 위험성과
+                                                                                Ideation     "중앙화된 관찰성과
+                                                                                                               중앙화된 규제 준수
+                                          GenAI PoC 3                          Feasibility
+                                                                                             거버넌스의 부재"
+                                                                               Prototyping                     점검의 부재"
+
+
+
+                                                                                                               느린 프로세스, 중복
+                                                                                             "반복 가능성의 부재"      투자
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+GenAI 배포의 장벽
+사일로화된 실험, 위험 관리, 재사용성
+                                                                                                     Path to Production Challenges
+                사업 단위 A
+                                                                                Ideation
+                  GenAI PoC 1                                                  Feasibility
+                                                                               Prototyping
+                                                                                                    비용 통제      가시성 및 분석      규모 확장
+                                                                                Ideation
+                                                       GenAI PoC 2             Feasibility
+                                                                               Prototyping
+
+
+
+                                                                                                     데이터
+                                                                                                                가드레일 및     덴터프라이즈
+                                                                                                      보안
+                                                                                                                책임있는 AI      인증
+                사업 단위 B
+                                                                                Ideation
+
+                                          GenAI PoC 3                          Feasibility
+                                                                               Prototyping
+
+                                                                                                     표준화          API        자동화 및
+                                                                                                                              CI/CD
+
+
+
+
+                                              실험 및 개념 검증                                     Pilot / MVP        운영 - 가치 실현
+
+   © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+단계별 적용
+           단계 0 – 준비 및                           단계 1 –기반 및 역량                      단계 2 – 자동화 및 테스트                          단계 3 – 규모 확장
+            계획 수립                                      강화
+
+
+                                                                                                    지식 전수 및
+                                           요구사항 및
+                                                                                     자동화
+                                                                                              테스팅     지원
+                 디스커버리                                        핵심 플랫폼 기반
+                                             설계
+                                                                                                                  추가 플랫폼 기능
+
+
+                                                    단일 생성형 AI 유스케이스
+
+                                                                                     Automation & Testing
+
+
+                                                                                                              4-6개의 생성형 AI 유스케이스
+
+
+
+
+                                                                                         추가 유스케이스
+
+
+
+
+                                                       통제 진단                          거버넌스 모델 구축
+
+
+
+                                                       운영 모델                               운영 모델 적용
+                                                        설게
+                                                                          기술 역량
+                                                                         강화 및 교육           기술 역량 강화 교육
+                                                                                                                                    고객 생산성 향상, 기술 및 자동화"
+                                                                           계획
+
+
+                       Sprints               1         2       3         4      5    6       7         8      9   10   11      12   13   14
+                                                                              플랫폼 기반 구조                자동화                규모있는 생성형 AI
+                                                                             단일 유스케이스 준비                            4-6개의 생성형 AI유스케이스를 운영
+ © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Appendix – Recap
+
+
+
+
+  © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+커리큘럼
+Day                                             Module                                                               강의 내용
+                                                                                  •   생성형 AI 소개 및 기본적인 LLM 호출 방법 실습
+ 1                    고객 데이터 유형 및 벡터 임베딩                                          •   간단한 은행 문서 인제스천 및 생성 파이프라인 실습
+                                                                                  •   문서 청크 임베딩, 벡터 검색 알고리즘 (HNSW)에 대한 이해와 시각화
+
+                                                                                  •   텍스트 형태의 문서를 파싱하는 과정을 이해하고 응용할 수 있음
+                                                                                  •   문서 처리 라이브러리를 활용해 텍스트 기반 문서의 레이아웃을 분석하고 처리할 수 있음
+ 2                    문서 처리                                                       •   OCR의 개념과 필요성 이해
+                                                                                  •   이미지와 표를 포함한 멀티모달 문서를 처리하고 검색에 연결할 수 있음
+
+                                                                                  •   벡터 스토어 이외의 인덱스 필요성 이해
+ 3                    RAG 검색 모듈 구현                                                •   오픈서치의 형태소 분석기의 역할과 한국어 검색에서 고려해야 할 사항 이해
+                                                                                  •   키워드 검색과 시맨틱 검색이 수행되는 백엔드 동작 원리에 대한 실습
+
+                      RAG 생성 모듈 최적화 및                                             •   키워드 검색, 시맨틱 검색을 비교하고 각 방식의 특징을 이해함
+ 4                    Graph RAG
+                                                                                  •   Reranking 등 RAG 애플리케이션의 품질/성능을 향상시킬 수 있는 최적화 방법을 이해하고 수행할 수 있음
+                                                                                  •   RAG 애플리케이션의 품질/성능을 평가하는 방법을 이해하고 수행할 수 있음
+
+                                                                                  •   LLM의 작동 원리를 이해함
+                                                                                  •   LLM fine-tuning의 원리를 이해하고 적용해 볼 수 있음
+ 5                    RAG 성능 개선                                                   •   RAG와 같은 LLM 기반 애플리케이션을 구현할 때 지켜야 할 보안사항을 적용할 수 있음
+                                                                                  •   프롬프트 주입 공격에 대응하는 인가 로직을 작성하고 적용
+
+                                                                                  •   Agentic AI의 특징을 이해
+                                                                                  •   AI agent의 아키텍처를 이해
+ 6                    에이전트 설계 및 구현                                                •   간단한 형태의 AI 에이전트를 직접 구현할 수 있음
+                                                                                  •   MCP 프로토콜을 이해하고 이를 활용하여 RAG와 에이전트를 연계할 수 있음
+
+                                                                                  •   운영 환경에 에이전트를 배포하고 동작하기 위한 절차를 파악
+ 7                    에이전틱 AI                                                     •   에이전틱 RAG 패턴을 적용하여 RAG를 고도화
+                                                                                  •   멀티 에이전트를 구현하고 운영 환경에 배포
+
+      © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 1 – 고객 데이터 유형 및 초기 RAG 파이프라인 소개
+
+고객 데이터 유형 및 벡터
+     임베딩
+
+
+    문서 처리
+
+
+ RAG 검색 모듈 구현
+
+
+RAG 생성 모듈 최적화
+
+
+  RAG 성능 개선
+
+
+에이전트 소개 및 구현
+
+
+   에이전틱 AI
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 2 – Document 처리
+
+고객 데이터 유형 및 벡터                                                                                                            문장 임베딩
+     임베딩                                                                            임베딩               단어 임베딩
+                                                                                                                        (contextualized
+                                                                                 (embeddings)     (static embedding)
+                                                                                                                          embedding)
+    문서 처리
+                                                                                  벡터 스토어
+                                                                                                     유사도 계산                IVF 색인           HNSW 색인
+                                                                                 (vector store)
+
+ RAG 검색 모듈 구현
+                                                                                 문서 전처리            서브워드 토큰화            형태소 분석 및 불용어
+
+RAG 생성 모듈 최적화
+                                                                                                     pdfplumber        파싱이 어려운 PDF
+                                                                                 PDF 문서 파싱                                                PDF 레이아웃 분석
+                                                                                                     라이브러리                 요소
+  RAG 성능 개선
+
+                                                                                                  이미지와 표를 포함한
+                                                                         멀티모달 문서 이해                                    요소별 데이터 추출
+                                                                                                     문서 예시
+에이전트 소개 및 구현
+
+                                                                                                  OCR 및 VLM을 활용한       멀티모달 요소 정보
+                                                                    멀티모달 문서 처리 실무
+   에이전틱 AI                                                                                             문서 처리              검색
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 3 – RAG 검색 모듈 구현
+
+고객 데이터 유형 및 벡터
+     임베딩                                                                         비정형 데이터    Upstage Document Parse   문서 적재 백엔드 서비스
+
+
+    문서 처리
+                                                                            키워드 검색엔진
+                                                                                            OpenSearch 동작 방식         한국어 형태소 분석기
+                                                                             (OpenSearch)
+ RAG 검색 모듈 구현
+
+
+                                                                                                                      한국어 검색 성능과
+RAG 생성 모듈 최적화                                                                    자연어 처리        토큰화의 중요성
+                                                                                                                        토큰화 전략
+
+
+  RAG 성능 개선
+                                                                                            시맨틱 검색을 통한 증강            키워드 검색을 통한 증강
+                                                                                  검색 모듈
+                                                                                                 생성                       생성
+에이전트 소개 및 구현
+
+                                                                                            검색 백엔드 모듈 상세
+   에이전틱 AI                                                                                       분석
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 4 – RAG 생성 모듈 최적화
+
+고객 데이터 유형 및 벡터
+     임베딩                                                                    하이브리드 검색          키워드 검색                시맨틱 검색
+
+
+    문서 처리
+                                                                                          RRF (Reciprocal Rank   최적 가중치 자동 측정 및
+                                                                                                Fusion)               적용
+ RAG 검색 모듈 구현
+
+
+                                                                  RAG 성능/품질 평가 방법            RAGAS 메트릭              RAGAS 측정
+RAG 생성 모듈 최적화
+
+
+  RAG 성능 개선
+                                                                             RAG 성능 향상         Reranking             쿼리 확장
+
+
+에이전트 소개 및 구현
+                                                                                 백엔드 배포   최적화 생성 모듈 배포
+   에이전틱 AI
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 5 – RAG 성능 개선
+
+고객 데이터 유형 및 벡터
+     임베딩                                                                         LLM 파인튜닝     파인튜닝의 원리           QLoRA
+
+
+    문서 처리
+
+
+ RAG 검색 모듈 구현
+                                                                    LLM 기반 애플리케이션
+                                                                                                OWASP       아키텍처 위협 모델링
+                                                                          보안
+RAG 생성 모듈 최적화
+
+                                                                                            결정적인 권한 제어 추가
+  RAG 성능 개선
+
+                                                                                            생성형 AI 가드레일의
+                                                                         생성형 AI 가드레일                        Bedrock Guardrails
+                                                                                                중요성
+에이전트 소개 및 구현
+
+
+   에이전틱 AI
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 6 – 에이전트 소개 및 구현
+
+고객 데이터 유형 및 벡터
+     임베딩                                                                         Agentic AI   Workflow vs. Agent
+
+
+    문서 처리
+                                                                         LLM Observability          Arize                 LLM as a Judge
+
+ RAG 검색 모듈 구현
+                                                                                                에이전트 평가
+
+RAG 생성 모듈 최적화
+
+                                                                                 Agent 구현     LangChain Workflow       LangGraph Workflow
+  RAG 성능 개선
+
+                                                                                               LangGraph Agent
+에이전트 소개 및 구현
+
+                                                                                                                     Amazon Kiro /
+                                                                                   MCP           MCP 개념                                     n8n 연동
+   에이전틱 AI                                                                                                         Gemini CLI MCP 연동
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 7 – 에이전틱 AI
+
+고객 데이터 유형 및 벡터
+     임베딩                                                                                                    에이전틱 AI 운영 환경
+                                                                                 에이전틱 AI      에이전틱 AI 개발
+                                                                                                                배포
+
+    문서 처리
+
+                                                                                            RAG 워크스페이스와
+                                                                                 에이전틱 RAG
+ RAG 검색 모듈 구현                                                                                 에이전트 연계
+
+
+
+RAG 생성 모듈 최적화                                                                                               멀티 에이전트 구현 및
+                                                                                 멀티 에이전트    멀티 에이전트 연동 패턴
+                                                                                                              운영 환경 배포
+
+  RAG 성능 개선
+
+
+에이전트 소개 및 구현
+
+
+   에이전틱 AI
+
+
+     © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+홍인기                                                                               임수관                         김상현
+딜리버리 컨설턴트                                                                         딜리버리 컨설턴트                   딜리버리 컨설턴트
+AWS Professional Services                                                         AWS Professional Services   AWS Professional Services
+
+
+
+한현상                                                                               정철
+딜리버리 컨설턴트                                                                         딜리버리 컨설턴트
+AWS Professional Services                                                         AWS Professional Services
+
+
+      © 2025, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

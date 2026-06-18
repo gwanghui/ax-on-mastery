@@ -1,0 +1,18 @@
+현재 프로젝트의 프론트엔드는 AWS의 React 기반의 Cloudscape 프레임워크를 사용하고 있습니다.
+
+현재 채팅이 길어지면 첨부 그림과 같은 아래와 같은 문제가 발생합니다.
+
+---
+
+채팅이 길어지면, 좌우측 선이 끊어지는것
+
+채팅 하단 라인도 Fix된 상태에서 채팅이 아래로 넘어가서,고객사에서 화면이 깨진다는 표현으로 수정 요청을 해와서요.
+
+---
+
+그림 1: troubleshootings/frontend/long-conversation-broken-edge/broken-edge-1.png
+그림 2: troubleshootings/frontend/long-conversation-broken-edge/broken-edge-2.png
+
+---
+
+프론트엔드 코드는 src.fina/frontent/react-app에 위치해 있으며, 분석만 하되 파일 수정은 하지 말아 주세요.

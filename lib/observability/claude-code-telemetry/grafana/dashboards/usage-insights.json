@@ -1,0 +1,207 @@
+{
+  "uid": "claude-code-usage",
+  "title": "Claude Code - Usage & Session Insights",
+  "description": "Event-level session analysis -- cross-event session drill-down, prompt patterns, event distribution, hourly activity. For aggregate token counts and user totals, see Real-Time Metrics.",
+  "tags": ["claude-code", "usage", "athena"],
+  "timezone": "utc",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {"from": "now-7d", "to": "now"},
+  "links": [
+    {"title": "Overview", "url": "/d/claude-code-overview", "type": "link", "icon": "home", "tooltip": "Executive summary with Prometheus + Athena highlights"},
+    {"title": "Real-Time Metrics (Prometheus)", "url": "/d/claude-code-realtime", "type": "link", "icon": "lightning", "tooltip": "Live token counts, session rates, user activity -- switch here for aggregate views"},
+    {"title": "Cost Deep Analysis", "url": "/d/claude-code-cost", "type": "link"},
+    {"title": "Tool Analytics", "url": "/d/claude-code-tools", "type": "link"},
+    {"title": "API Performance", "url": "/d/claude-code-api", "type": "link"}
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "team", "label": "Team", "type": "query",
+        "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+        "query": "SELECT DISTINCT team_id FROM claude_code_telemetry.events WHERE team_id IS NOT NULL AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') ORDER BY team_id",
+        "includeAll": true, "allValue": "%", "current": {"text": "All", "value": "$__all"}, "refresh": 2
+      },
+      {
+        "name": "user", "label": "User", "type": "query",
+        "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+        "query": "SELECT DISTINCT COALESCE(user_name, user_id) AS user_display FROM claude_code_telemetry.events WHERE user_id IS NOT NULL AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') ORDER BY user_display",
+        "includeAll": true, "allValue": "%", "current": {"text": "All", "value": "$__all"}, "refresh": 2
+      },
+      {
+        "name": "model", "label": "Model", "type": "query",
+        "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+        "query": "SELECT DISTINCT model FROM claude_code_telemetry.events WHERE event_name = 'claude_code.api_request' AND model IS NOT NULL AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') ORDER BY model",
+        "includeAll": true, "allValue": "%", "current": {"text": "All", "value": "$__all"}, "refresh": 2
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 100, "type": "row", "title": "Activity Overview",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "collapsed": false, "panels": []
+    },
+    {
+      "id": 1, "title": "Event Distribution", "description": "Distribution of event types across all Claude Code telemetry.", "type": "barchart",
+      "gridPos": {"h": 9, "w": 8, "x": 0, "y": 1},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 0, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT REPLACE(event_name, 'claude_code.', '') AS event_type, COUNT(*) AS count FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY 1 ORDER BY count DESC"}],
+      "options": {"legend": {"displayMode": "table", "placement": "right", "values": ["value", "percent"]}, "pieType": "donut", "tooltip": {"mode": "multi"}, "displayLabels": ["percent"]}
+    },
+    {
+      "id": 2, "title": "Hourly Activity Pattern", "description": "Activity broken down by hour of day (UTC). Shows events, unique sessions, and unique users.", "type": "barchart",
+      "gridPos": {"h": 9, "w": 8, "x": 8, "y": 1},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT LPAD(CAST(hour(\"timestamp\") AS VARCHAR), 2, '0') || ':00' AS hour_utc, COUNT(*) AS events, COUNT(DISTINCT session_id) AS sessions, COUNT(DISTINCT user_id) AS users FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY hour(\"timestamp\") ORDER BY hour(\"timestamp\")"}],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "events"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "sessions"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "users"}, "properties": [{"id": "color", "value": {"fixedColor": "purple", "mode": "fixed"}}]}
+        ]
+      },
+      "options": {"orientation": "vertical", "showValue": "auto", "barWidth": 0.7}
+    },
+    {
+      "id": 3, "title": "Prompt Length Distribution", "description": "Distribution of user prompt lengths by character count bucket.", "type": "barchart",
+      "gridPos": {"h": 9, "w": 8, "x": 16, "y": 1},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT CASE WHEN prompt_length < 50 THEN '0-49' WHEN prompt_length < 100 THEN '50-99' WHEN prompt_length < 200 THEN '100-199' WHEN prompt_length < 500 THEN '200-499' WHEN prompt_length < 1000 THEN '500-999' ELSE '1000+' END AS length_bucket, COUNT(*) AS count FROM claude_code_telemetry.events WHERE event_name = 'claude_code.user_prompt' AND prompt_length IS NOT NULL AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY 1 ORDER BY MIN(prompt_length)"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "semi-dark-blue"}}},
+      "options": {"orientation": "vertical", "showValue": "always", "barWidth": 0.7}
+    },
+    {
+      "id": 101, "type": "row", "title": "Adoption Trends",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 10},
+      "collapsed": false, "panels": []
+    },
+    {
+      "id": 50, "title": "Daily Active Users & Sessions", "description": "Daily unique users and sessions trend. Key adoption metric for tracking platform growth.", "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 11},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT date_trunc('day', \"timestamp\") AS time, COUNT(DISTINCT user_id) AS daily_users, COUNT(DISTINCT session_id) AS daily_sessions FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY 1 ORDER BY 1"}],
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "fillOpacity": 10, "pointSize": 5, "showPoints": "always", "lineWidth": 2, "gradientMode": "scheme", "axisLabel": "Count"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "daily_users"}, "properties": [{"id": "color", "value": {"fixedColor": "purple", "mode": "fixed"}}, {"id": "displayName", "value": "Users"}]},
+          {"matcher": {"id": "byName", "options": "daily_sessions"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}, {"id": "displayName", "value": "Sessions"}]}
+        ]
+      },
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 6, "title": "Session Flow Pattern", "description": "Hourly event flow showing prompts, API calls, tool uses, and errors. Errors shown as bars on right axis.", "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 11},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT date_trunc('hour', \"timestamp\") AS time, COUNT(CASE WHEN event_name = 'claude_code.user_prompt' THEN 1 END) AS prompts, COUNT(CASE WHEN event_name = 'claude_code.api_request' THEN 1 END) AS api_calls, COUNT(CASE WHEN event_name = 'claude_code.tool_result' THEN 1 END) AS tool_uses, COUNT(CASE WHEN event_name = 'claude_code.api_error' THEN 1 END) AS api_errors FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY 1 ORDER BY 1"}],
+      "fieldConfig": {
+        "defaults": {"custom": {"fillOpacity": 15, "lineWidth": 2, "gradientMode": "scheme", "axisLabel": "events/hr"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "prompts"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "api_calls"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "tool_uses"}, "properties": [{"id": "color", "value": {"fixedColor": "orange", "mode": "fixed"}}]},
+          {"matcher": {"id": "byName", "options": "api_errors"}, "properties": [{"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}}, {"id": "custom.axisPlacement", "value": "right"}, {"id": "custom.drawStyle", "value": "bars"}, {"id": "custom.fillOpacity", "value": 80}]}
+        ]
+      },
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 103, "type": "row", "title": "Token & Efficiency Analysis",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 20},
+      "collapsed": false, "panels": []
+    },
+    {
+      "id": 60, "title": "Token Usage Over Time", "description": "Stacked area chart showing input, output, cache_read, and cache_creation tokens over time by token type.", "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 21},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT date_trunc('hour', \"timestamp\") AS time, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(COALESCE(cache_read_tokens, 0)) AS cache_read_tokens, SUM(COALESCE(cache_creation_tokens, 0)) AS cache_creation_tokens FROM claude_code_telemetry.events WHERE event_name = 'claude_code.api_request' AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') AND (model LIKE '${model}' OR '${model}' = '%') GROUP BY 1 ORDER BY 1"}],
+      "fieldConfig": {
+        "defaults": {"unit": "short", "custom": {"fillOpacity": 60, "lineWidth": 1, "stacking": {"mode": "normal"}, "gradientMode": "scheme", "axisLabel": "Tokens"}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "input_tokens"}, "properties": [{"id": "color", "value": {"fixedColor": "blue", "mode": "fixed"}}, {"id": "displayName", "value": "Input"}]},
+          {"matcher": {"id": "byName", "options": "output_tokens"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}, {"id": "displayName", "value": "Output"}]},
+          {"matcher": {"id": "byName", "options": "cache_read_tokens"}, "properties": [{"id": "color", "value": {"fixedColor": "purple", "mode": "fixed"}}, {"id": "displayName", "value": "Cache Read"}]},
+          {"matcher": {"id": "byName", "options": "cache_creation_tokens"}, "properties": [{"id": "color", "value": {"fixedColor": "orange", "mode": "fixed"}}, {"id": "displayName", "value": "Cache Creation"}]}
+        ]
+      },
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["sum"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 51, "title": "Cache Hit Ratio", "description": "Percentage of input tokens served from cache. Higher values mean better cache utilization and lower costs.", "type": "gauge",
+      "gridPos": {"h": 9, "w": 5, "x": 12, "y": 21},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT ROUND(SUM(COALESCE(cache_read_tokens, 0)) * 100.0 / NULLIF(SUM(input_tokens + COALESCE(cache_read_tokens, 0)), 0), 1) AS cache_hit_pct FROM claude_code_telemetry.events WHERE event_name = 'claude_code.api_request' AND \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') AND (model LIKE '${model}' OR '${model}' = '%')"}],
+      "fieldConfig": {"defaults": {"displayName": "Cache Hit Ratio", "unit": "percent", "min": 0, "max": 100, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 30}, {"color": "green", "value": 60}]}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "showThresholdLabels": false, "showThresholdMarkers": true}
+    },
+    {
+      "id": 7, "title": "Prompt Complexity vs Cost", "description": "How prompt length correlates with session cost and complexity.", "type": "table",
+      "gridPos": {"h": 9, "w": 7, "x": 17, "y": 21},
+      "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+      "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT CASE WHEN prompt_length < 50 THEN '0-49' WHEN prompt_length < 100 THEN '50-99' WHEN prompt_length < 200 THEN '100-199' WHEN prompt_length < 500 THEN '200-499' WHEN prompt_length < 1000 THEN '500-999' ELSE '1000+' END AS prompt_bucket, COUNT(*) AS prompt_count, ROUND(AVG(session_cost), 4) AS avg_session_cost, ROUND(AVG(session_api_calls), 1) AS avg_api_calls_per_session, ROUND(AVG(session_tools), 1) AS avg_tools_per_session FROM (SELECT p.session_id, p.prompt_length, SUM(CASE WHEN e.event_name = 'claude_code.api_request' THEN e.cost_usd ELSE 0 END) AS session_cost, COUNT(CASE WHEN e.event_name = 'claude_code.api_request' THEN 1 END) AS session_api_calls, COUNT(CASE WHEN e.event_name = 'claude_code.tool_result' THEN 1 END) AS session_tools FROM claude_code_telemetry.events p JOIN claude_code_telemetry.events e ON p.session_id = e.session_id WHERE p.event_name = 'claude_code.user_prompt' AND p.prompt_length IS NOT NULL AND p.\"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND e.\"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (p.team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(p.user_name, p.user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY p.session_id, p.prompt_length) GROUP BY 1 ORDER BY MIN(prompt_length)"}],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "avg_session_cost"}, "properties": [{"id": "unit", "value": "currencyUSD"}, {"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "gradient"}}, {"id": "displayName", "value": "Avg Session Cost"}]},
+          {"matcher": {"id": "byName", "options": "prompt_bucket"}, "properties": [{"id": "displayName", "value": "Prompt Length"}]},
+          {"matcher": {"id": "byName", "options": "prompt_count"}, "properties": [{"id": "displayName", "value": "Prompts"}]},
+          {"matcher": {"id": "byName", "options": "avg_api_calls_per_session"}, "properties": [{"id": "displayName", "value": "Avg API Calls"}]},
+          {"matcher": {"id": "byName", "options": "avg_tools_per_session"}, "properties": [{"id": "displayName", "value": "Avg Tools"}]}
+        ]
+      },
+      "options": {"showHeader": true, "footer": {"enablePagination": true}}
+    },
+    {
+      "id": 102, "type": "row", "title": "Session Details",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 30},
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 4, "title": "Session Complexity Overview", "description": "Top 20 sessions ranked by cost. Shows cross-event complexity metrics per session.", "type": "table",
+          "gridPos": {"h": 9, "w": 24, "x": 0, "y": 31},
+          "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+          "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT COALESCE(user_name, user_id) AS user_display, session_id, COUNT(CASE WHEN event_name = 'claude_code.user_prompt' THEN 1 END) AS prompts, COUNT(CASE WHEN event_name = 'claude_code.api_request' THEN 1 END) AS api_calls, COUNT(CASE WHEN event_name = 'claude_code.tool_result' THEN 1 END) AS tool_uses, ROUND(SUM(CASE WHEN event_name = 'claude_code.api_request' THEN cost_usd ELSE 0 END), 4) AS cost_usd, date_diff('second', MIN(\"timestamp\"), MAX(\"timestamp\")) AS duration_sec FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY COALESCE(user_name, user_id), session_id ORDER BY cost_usd DESC LIMIT 20"}],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {"matcher": {"id": "byName", "options": "cost_usd"}, "properties": [{"id": "unit", "value": "currencyUSD"}, {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "gradient"}}, {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "#FFF9C4", "value": 0.5}, {"color": "#FFCDD2", "value": 2}]}}, {"id": "displayName", "value": "Cost"}]},
+              {"matcher": {"id": "byName", "options": "duration_sec"}, "properties": [{"id": "unit", "value": "s"}, {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "gradient"}}, {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "#FFF9C4", "value": 600}, {"color": "#FFCDD2", "value": 3600}]}}, {"id": "displayName", "value": "Duration"}]},
+              {"matcher": {"id": "byName", "options": "session_id"}, "properties": [{"id": "custom.width", "value": 120}, {"id": "displayName", "value": "Session"}]},
+              {"matcher": {"id": "byName", "options": "user_display"}, "properties": [{"id": "displayName", "value": "User"}]},
+              {"matcher": {"id": "byName", "options": "prompts"}, "properties": [{"id": "displayName", "value": "Prompts"}]},
+              {"matcher": {"id": "byName", "options": "api_calls"}, "properties": [{"id": "displayName", "value": "API Calls"}]},
+              {"matcher": {"id": "byName", "options": "tool_uses"}, "properties": [{"id": "displayName", "value": "Tool Uses"}]}
+            ]
+          },
+          "options": {"showHeader": true, "footer": {"enablePagination": true}, "filterable": true}
+        },
+        {
+          "id": 5, "title": "Session Activity Summary", "description": "Recent 50 sessions with full activity breakdown including tokens and prompt length.", "type": "table",
+          "gridPos": {"h": 10, "w": 24, "x": 0, "y": 40},
+          "datasource": {"type": "grafana-athena-datasource", "uid": "athena"},
+          "targets": [{"format": 1, "connectionArgs": {"region": "__default", "catalog": "__default", "database": "__default", "resultReuseEnabled": false, "resultReuseMaxAgeInMinutes": 60}, "refId": "A", "datasource": {"type": "grafana-athena-datasource", "uid": "athena"}, "rawSQL": "SELECT session_id, COALESCE(MAX(user_name), MAX(user_id)) AS user_display, MIN(\"timestamp\") AS start_time, date_diff('second', MIN(\"timestamp\"), MAX(\"timestamp\")) AS duration_sec, COUNT(CASE WHEN event_name = 'claude_code.user_prompt' THEN 1 END) AS prompts, COUNT(CASE WHEN event_name = 'claude_code.api_request' THEN 1 END) AS api_calls, COUNT(CASE WHEN event_name = 'claude_code.tool_result' THEN 1 END) AS tool_uses, ROUND(SUM(CASE WHEN event_name = 'claude_code.api_request' THEN cost_usd ELSE 0 END), 4) AS cost_usd, SUM(CASE WHEN event_name = 'claude_code.api_request' THEN input_tokens + output_tokens ELSE 0 END) AS total_io_tokens, ROUND(AVG(CASE WHEN event_name = 'claude_code.user_prompt' THEN prompt_length END), 0) AS avg_prompt_length FROM claude_code_telemetry.events WHERE \"timestamp\" BETWEEN from_iso8601_timestamp('${__from:date:iso}') AND from_iso8601_timestamp('${__to:date:iso}') AND (team_id LIKE '${team}' OR '${team}' = '%') AND (COALESCE(user_name, user_id) LIKE '${user}' OR '${user}' = '%') GROUP BY session_id ORDER BY start_time DESC LIMIT 50"}],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {"matcher": {"id": "byName", "options": "cost_usd"}, "properties": [{"id": "unit", "value": "currencyUSD"}, {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "gradient"}}, {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "#FFF9C4", "value": 0.5}, {"color": "#FFCDD2", "value": 2}]}}, {"id": "displayName", "value": "Cost"}]},
+              {"matcher": {"id": "byName", "options": "duration_sec"}, "properties": [{"id": "unit", "value": "s"}, {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "gradient"}}, {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "transparent", "value": null}, {"color": "#FFF9C4", "value": 600}, {"color": "#FFCDD2", "value": 3600}]}}, {"id": "displayName", "value": "Duration"}]},
+              {"matcher": {"id": "byName", "options": "session_id"}, "properties": [{"id": "custom.width", "value": 120}, {"id": "displayName", "value": "Session"}]},
+              {"matcher": {"id": "byName", "options": "total_io_tokens"}, "properties": [{"id": "unit", "value": "short"}, {"id": "displayName", "value": "I/O Tokens"}]},
+              {"matcher": {"id": "byName", "options": "user_display"}, "properties": [{"id": "displayName", "value": "User"}]},
+              {"matcher": {"id": "byName", "options": "start_time"}, "properties": [{"id": "displayName", "value": "Started"}]},
+              {"matcher": {"id": "byName", "options": "prompts"}, "properties": [{"id": "displayName", "value": "Prompts"}]},
+              {"matcher": {"id": "byName", "options": "api_calls"}, "properties": [{"id": "displayName", "value": "API Calls"}]},
+              {"matcher": {"id": "byName", "options": "tool_uses"}, "properties": [{"id": "displayName", "value": "Tool Uses"}]},
+              {"matcher": {"id": "byName", "options": "avg_prompt_length"}, "properties": [{"id": "displayName", "value": "Avg Prompt Len"}]}
+            ]
+          },
+          "options": {"showHeader": true, "footer": {"enablePagination": true}, "filterable": true}
+        }
+      ]
+    }
+  ]
+}

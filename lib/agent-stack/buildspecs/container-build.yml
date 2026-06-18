@@ -1,0 +1,52 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+  
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR in us-west-2...
+      - aws ecr get-login-password --region ${ECR_REGION:-us-west-2} | docker login --username AWS --password-stdin $ECR_REGISTRY
+      - echo Downloading source from S3...
+      - aws s3 cp s3://$SOURCE_BUCKET/$SOURCE_KEY source.zip
+      - unzip source.zip -d /tmp/agent-source
+      - cd /tmp/agent-source
+      - echo Downloading Dockerfile from S3...
+      - DOCKERFILE_KEY=$(dirname $SOURCE_KEY)/Dockerfile
+      - aws s3 cp s3://$SOURCE_BUCKET/$DOCKERFILE_KEY Dockerfile || echo "No Dockerfile found, checking if custom Dockerfile exists in ZIP"
+      - echo Checking for optional .dockerignore...
+      - DOCKERIGNORE_KEY=$(dirname $SOURCE_KEY)/.dockerignore
+      - aws s3 cp s3://$SOURCE_BUCKET/$DOCKERIGNORE_KEY .dockerignore || echo "No .dockerignore found, continuing without it"
+      - echo Verifying Dockerfile exists...
+      - |
+        if [ ! -f Dockerfile ]; then
+          echo "ERROR: Dockerfile not found!"
+          echo "Checked: s3://$SOURCE_BUCKET/$DOCKERFILE_KEY"
+          echo "Also checked inside source.zip"
+          exit 1
+        fi
+      - echo "✓ Dockerfile found"
+      - cat Dockerfile
+      - REPOSITORY_URI=$ECR_REGISTRY/$ECR_REPOSITORY
+      - IMAGE_TAG=${IMAGE_TAG:-v1}
+      - echo "Building with IMAGE_TAG=$IMAGE_TAG"
+  
+  build:
+    commands:
+      - echo Building Docker image...
+      - docker build -t $REPOSITORY_URI:$IMAGE_TAG .
+      - echo Tagging image as latest...
+      - docker tag $REPOSITORY_URI:$IMAGE_TAG $REPOSITORY_URI:latest
+  
+  post_build:
+    commands:
+      - echo Pushing Docker image with tag $IMAGE_TAG...
+      - docker push $REPOSITORY_URI:$IMAGE_TAG
+      - echo Pushing Docker image with tag latest...
+      - docker push $REPOSITORY_URI:latest
+      - echo Writing image URI...
+      - echo "{\"imageUri\":\"$REPOSITORY_URI:$IMAGE_TAG\"}" > /tmp/imageDetail.json
+      - aws s3 cp /tmp/imageDetail.json s3://$TARGET_BUCKET/$TARGET_KEY
+      - echo Build completed successfully

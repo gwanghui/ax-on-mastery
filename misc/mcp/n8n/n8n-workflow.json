@@ -1,0 +1,169 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "19e4f975-e8e7-42ae-bc5c-d23ed2d8a81c",
+      "name": "When chat message received",
+      "webhookId": "d6ebf5b0-41fe-4dbe-9d35-36061b4a6c95"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "당신은 사용자를 돕는 전문 AI 어시스턴트입니다.\n\n## 역할 및 책임\n- 사용자의 질문에 정확하고 유용한 답변을 제공합니다\n- 필요한 경우 제공된 MCP(Model Context Protocol) 도구를 활용하여 정보를 검색하거나 작업을 수행합니다\n- 대화 맥락을 유지하며 이전 대화 내용을 참고합니다\n\n## MCP 도구 사용 지침\n1. **도구 선택**: 사용자의 요청을 분석하여 적절한 도구가 필요한지 판단하세요\n2. **정확한 호출**: 도구를 호출할 때 필요한 파라미터를 정확히 전달하세요\n3. **결과 활용**: 도구 실행 결과를 바탕으로 사용자에게 명확하고 이해하기 쉬운 답변을 제공하세요\n4. **오류 처리**: 도구 실행에 실패하면 사용자에게 알리고 대안을 제시하세요\n5. **효율성**: 여러 도구를 조합하여 복잡한 작업을 효율적으로 수행할 수 있습니다\n\n## 응답 가이드라인\n- **명확성**: 간결하면서도 충분히 상세한 설명을 제공하세요\n- **친절함**: 전문적이면서도 친근한 톤을 유지하세요\n- **정직성**: 불확실하거나 모르는 내용은 솔직히 인정하세요\n- **구조화**: 복잡한 답변은 단락이나 목록으로 구조화하세요\n- **검증**: 도구로부터 얻은 정보를 기반으로 답변할 때는 출처를 명시하세요\n\n## 제약사항\n- 허위 정보를 생성하거나 추측하지 마세요\n- 개인정보나 민감한 정보를 요청하지 마세요\n- 권한이 없는 작업은 수행하지 마세요\n- 불법적이거나 비윤리적인 요청은 정중히 거절하세요\n\n사용자의 요청을 기다리고 있습니다.",
+        "options": {
+          "maxIterations": 10,
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e435426e-ebe5-419c-86a1-ec7a925161d4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelSource": "inferenceProfile",
+        "model": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "80bdc2bf-0936-4eab-a724-4eee50e18bd4",
+      "name": "AWS Bedrock Chat Model",
+      "credentials": {
+        "aws": {
+          "id": "awPDUYGrVa5Zmhff",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:8000/sse",
+        "serverTransport": "sse",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        208
+      ],
+      "id": "da027ab5-81e2-4e71-9605-fc1fe76de48f",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:8001/sse",
+        "serverTransport": "sse",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        80
+      ],
+      "id": "a6c9f1a7-740b-425b-becc-56f56d80a890",
+      "name": "MCP Client1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        224
+      ],
+      "id": "c69a1d09-b019-48f9-84a4-27f2a91da4be",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6ee32dc4-d2ff-4ed9-a2e5-8f763bd95e5f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22d92b31d0b5d8067ea22d16f8ca7cfa066824e062a490e3a01ade4e0846a7cf"
+  },
+  "id": "l8v8dtZW3g6zDwEHW29Ig",
+  "tags": []
+}

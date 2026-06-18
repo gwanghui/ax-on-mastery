@@ -1,0 +1,47 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+  
+  pre_build:
+    commands:
+      - echo Downloading source from S3...
+      - aws s3 cp s3://$SOURCE_BUCKET/$SOURCE_KEY source.zip
+      - unzip source.zip -d /tmp/agent-source
+      - cd /tmp/agent-source
+  
+  build:
+    commands:
+      - echo Installing dependencies...
+      - |
+        if [ -f requirements.txt ]; then
+          pip install -r requirements.txt \
+            --target ./package \
+            --platform manylinux2014_aarch64 \
+            --only-binary=:all: \
+            --no-compile \
+            --upgrade
+        fi
+      - echo Copying agent code to package...
+      - cp -r *.py package/ 2>/dev/null || true
+      - cp -r *.txt package/ 2>/dev/null || true
+      - cp -r *.yaml package/ 2>/dev/null || true
+      - cp -r *.yml package/ 2>/dev/null || true
+      - cp -r *.json package/ 2>/dev/null || true
+      - cp -r .bedrock_agentcore.yaml package/ 2>/dev/null || true
+      - find . -maxdepth 1 -type d ! -name . ! -name package -exec cp -r {} package/ \; 2>/dev/null || true
+      - cd package
+      - echo Cleaning Python cache files...
+      - find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+      - find . -type f -name '*.pyc' -delete 2>/dev/null || true
+      - find . -type f -name '*.pyo' -delete 2>/dev/null || true
+      - echo Creating final package...
+      - zip -r /tmp/built.zip . -x "*.pyc" -x "*__pycache__*"
+  
+  post_build:
+    commands:
+      - echo Uploading built package to S3...
+      - aws s3 cp /tmp/built.zip s3://$TARGET_BUCKET/$TARGET_KEY
+      - echo Build completed successfully

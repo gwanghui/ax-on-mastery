@@ -1,0 +1,20 @@
+projects:
+  chatbot:
+    schemaPath: src/lambda/chatbot-api/schema/schema.graphql
+    includes:
+      - src/frontend/react-app/src/graphql/*.ts
+    excludes:
+      - ./amplify/**
+    extensions:
+      amplify:
+        codeGenTarget: typescript
+        generatedFileName: src/frontend/react-app/src/API.ts
+        docsFilePath: src/frontend/react-app/src/graphql/  #The field is not configured correctly and needs to be changed
+        region: ap-northeast-2
+        apiId: null
+        frontend: javascript
+        framework: react
+        maxDepth: 2
+extensions:
+  amplify:
+    version: 3

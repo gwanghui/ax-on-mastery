@@ -1,0 +1,23 @@
+# (Caution) Explicitly specify tiktoken to use pre-built wheel and avoid Rust compilation.
+# The latest version 0.12.0 (Oct 7, 2025) is causing "Rust compiler not found error", so fix it with to 0.11.0.
+tiktoken==0.11.0
+# guardrails-ai는 2026-05-11 공급망 공격으로 PyPI에서 격리(quarantine)되었습니다.
+# 검증된 안전 버전(0.6.6)을 본 디렉토리의 wheel 파일로 직접 설치합니다.
+./guardrails_ai-0.6.6-py3-none-any.whl
+# guardrails-ai 0.6.6은 pkg_resources를 import하지만, setuptools 81부터 pkg_resources가 제거되었습니다.
+# 따라서 setuptools를 81 미만으로 pin합니다.
+setuptools<81
+langchain==0.3.24
+langsmith==0.3.38
+langchain-core==0.3.56
+# (Caution) 아래 langchain-community는 numpy 네이티브 컴파일 중 에러 발생 -> 추후 필요할 경우 Wheel 파일을 설치하는 등으로 우회할 것
+# langchain-community==0.3.23
+langchain-aws==0.2.22
+aws_xray_sdk==2.14.0
+aws-lambda-powertools==3.19.0
+tenacity==9.1.2
+# For PII guardrails
+#gliner==0.2.22
+presidio-analyzer==2.2.359
+presidio-anonymizer==2.2.359
+# https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

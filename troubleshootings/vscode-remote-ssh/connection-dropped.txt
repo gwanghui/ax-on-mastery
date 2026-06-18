@@ -1,0 +1,484 @@
+===
+* 동일 현상 유튜브: https://codewithsusan.com/notes/vscode-remote-ssh-connection-issues
+
+===
+
+VS Code Server SSH가 연결이 자주 종료되어 확인해 본 결과 서버 쪽 로그에 다음과 같은 사항이 존재합니다. 연관이 있을까요?
+---
+
+https://code.visualstudio.com/docs/remote/troubleshooting
+
+제공한 로그와 관련된 메시지들은 VS Code SSH 연결이 자주 종료되는 현상과 간접적인 연관이 있습니다.
+분석 결과를 정리하면 다음과 같습니다.
+
+### 1. 핵심 로그 해석
+- `The client has disconnected gracefully, so the connection will be disposed`:
+  이 메시지는 서버 측에서 **클라이언트(VS Code Desktop)가 의도적으로 연결을 종료했을 때** 표시됩니다. 즉, 네트워크 타임아웃, VS Code 프로세스 중단, 또는 확장 업데이트 등으로 인해 연결이 재설정될 수 있습니다 [1].
+- `Extension Host Process exited with code: 0, signal: null`:
+  확장 호스트 프로세스가 정상적으로 종료되었음을 의미합니다. 비정상 종료(Segfault 등)는 아니지만, 확장 업데이트나 다시 로드 요청으로 인해 재시작될 수 있습니다 [1].
+
+즉, 로그상에서는 **서버 비정상 종료나 충돌은 없고**, “정상적인 연결 종료 후 자동 재시작”이 반복된 것으로 보입니다.
+
+### 2. 특정 확장(Extensions) 관련
+- 로그에는 `postman.postman-for-vscode`와 `ms-toolsai.jupyter`가 연속 설치 또는 업데이트되는 과정이 나옵니다.
+  원격 서버의 `.vscode-server/extensions` 폴더에 확장이 설치될 때, **Extension Host 프로세스가 재시작**되며 SSH 세션도 일시적으로 끊어질 수 있습니다 [2][3].
+- `Couldn't find message for key AWS.command.apig.copyUrl`:
+  이는 AWS Toolkit 내부의 **i18n(국제화) 메시지 파일 누락 경고**로, 기능 오류는 아니며 SSH 연결과 직접 연관되지 않습니다 [4][5].
+
+### 3. 실제 끊김 원인 가능성
+연결 로그와 시점 일치를 볼 때,
+- 확장 업데이트(Postman, Jupyter 등) 시
+- `ExtensionHost` 재시작 → SSH 세션 일시 단절 → VS Code가 연결 재수립 시도
+
+이 순서로 동작한 것으로 보입니다.
+이는 VS Code Remote SSH의 알려진 이슈 중 하나로, 특히 **대형 확장 자동 업데이트**가 트리거될 때 자주 발생합니다 [6][7].
+
+### 4. 해결 또는 완화 방안
+1. 원격 서버 자동 확장 업데이트 비활성화:
+   ```
+   "extensions.autoUpdate": false,
+   "remote.SSH.lockfilesInTmp": true
+   ```
+2. `.vscode-server` 디렉터리 정리 후 재연결:
+   ```
+   rm -rf ~/.vscode-server
+   ```
+   → 재연결 시 최신 안정 버전이 새로 설치되어 불안정한 확장 충돌이 줄어듭니다 [8].
+3. “Extension Install Locking” 기능이 실험적으로 추가되었으므로 이를 사용하는 것도 도움이 됩니다 [3].
+
+### 결론
+해당 로그는 *SSH 연결이 비정상적으로 끊긴 것이 아니라*, **확장 설치·업데이트 중 Extension Host 프로세스 재시작으로 인해 일시적인 세션 재연결이 발생한 상황**으로 판단됩니다.
+주요 확장(Postman, Jupyter 등)의 자동 업데이트를 비활성화하면 이러한 빈번한 SSH 연결 해제가 현저히 줄어듭니다.
+
+Sources
+[1] [blocking issue] Extension Host Process exited with code ... https://github.com/microsoft/vscode/issues/137314
+[2] Unable to enable extensions in the remote environment ... https://github.com/microsoft/vscode/issues/213441
+[3] Remote Development Tips and Tricks https://code.visualstudio.com/docs/remote/troubleshooting
+[4] Misleading error msg for the start URL on workforce sign-in https://github.com/aws/aws-toolkit-vscode/issues/5462
+[5] Connecting to AWS - AWS Toolkit for VS Code https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/connect.html
+[6] Remote SSH keeps disconnecting · Issue #2192 https://github.com/microsoft/vscode-remote-release/issues/2192
+[7] Remote-SSH + Javascript Debugger kills all connectivity ... https://github.com/microsoft/vscode-remote-release/issues/7989
+[8] VS Code Remote SSH Connection not working https://stackoverflow.com/questions/64034813/vs-code-remote-ssh-connection-not-working
+[9] VScode SSH extension keeps disconnecting after moving ... https://stackoverflow.com/questions/64172004/vscode-ssh-extension-keeps-disconnecting-after-moving-to-a-new-location
+[10] VS Code SSH Remote Connection issues - linux https://stackoverflow.com/questions/64298741/vs-code-ssh-remote-connection-issues
+[11] Cannot reconnect. Please reload the window. #137497 https://github.com/microsoft/vscode/issues/137497
+[12] VSCode SSH connection drops after a couple hours https://www.reddit.com/r/vscode/comments/17eg7lo/vscode_ssh_connection_drops_after_a_couple_hours/
+[13] Bash with AWS CLI - unable to locate credentials https://stackoverflow.com/questions/31425838/bash-with-aws-cli-unable-to-locate-credentials
+[14] Remote-SSH disconnects immediately after the connection ... https://github.com/microsoft/vscode-remote-release/issues/4232
+[15] Fixing VSCode when it keeps dropping ssh connections https://earlruby.org/2021/06/fixing-vscode-when-it-keeps-dropping-ssh-connections/comment-page-1/
+[16] Troubleshooting the AWS Toolkit for Visual Studio https://docs.aws.amazon.com/toolkit-for-visual-studio/latest/user-guide/general-troubleshoot.html
+[17] EXTENSION HOST unable to install extensions #10802 https://github.com/microsoft/vscode-remote-release/issues/10802
+[18] Repeated SSH disconnects/reconnects that eventually ... https://github.com/microsoft/vscode-remote-release/issues/1257
+[19] How to install and configure AWS Toolkit for VS Code ... https://aws.plainenglish.io/install-and-configure-aws-toolkit-for-vs-code-to-work-with-serverless-application-421d7bf271c9
+[20] Failed to install/upgrade extensions remotely with "read ... https://github.com/microsoft/vscode-remote-release/issues/5848
+
+
+=== 2025-10-16 (목요일) 추가 로그, Large (8 vCPUs, 16GB) ===
+
+2025-10-16 08:06:51.988 [info] Getting Manifest... postman.postman-for-vscode
+2025-10-16 08:06:52.054 [info] Installing extension: postman.postman-for-vscode {"productVersion":{"version":"1.105.1","date":"2025-10-14T22:33:36.618Z"},"pinned":false,"operation":3,"isApplicationScoped":false,"donotVerifySignature":false,"context":{"clientTargetPlatform":"darwin-x64"},"profileLocation":{"$mid":1,"fsPath":"/home/mde-user/.vscode-server/extensions/extensions.json","external":"file:///home/mde-user/.vscode-server/extensions/extensions.json","path":"/home/mde-user/.vscode-server/extensions/extensions.json","scheme":"file"}}
+2025-10-16 08:06:52.080 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:52.161 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:52.211 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:54.101 [info] Extension signature verification result for postman.postman-for-vscode: Success. Internal Code: 0. Executed: true. Duration: 1187ms.
+2025-10-16 08:06:56.789 [info] Extracted extension to file:///home/mde-user/.vscode-server/extensions/postman.postman-for-vscode-1.17.0: postman.postman-for-vscode
+2025-10-16 08:06:56.955 [info] Renamed to /home/mde-user/.vscode-server/extensions/postman.postman-for-vscode-1.17.0
+2025-10-16 08:06:56.973 [info] Marked extension as removed postman.postman-for-vscode-1.16.2
+2025-10-16 08:06:56.986 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:56.989 [info] Extension installed successfully: postman.postman-for-vscode file:///home/mde-user/.vscode-server/extensions/extensions.json
+2025-10-16 08:08:29.424 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:30.198 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:33.230 [info] Getting Manifest... ms-toolsai.jupyter
+2025-10-16 08:08:33.293 [info] Installing extension: ms-toolsai.jupyter {"pinned":true,"productVersion":{"version":"1.105.1","date":"2025-10-14T22:33:36.618Z"},"operation":3,"isApplicationScoped":false,"donotVerifySignature":false,"context":{"clientTargetPlatform":"darwin-x64"},"profileLocation":{"$mid":1,"fsPath":"/home/mde-user/.vscode-server/extensions/extensions.json","external":"file:///home/mde-user/.vscode-server/extensions/extensions.json","path":"/home/mde-user/.vscode-server/extensions/extensions.json","scheme":"file"}}
+2025-10-16 08:08:33.332 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:33.380 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:34.713 [info] Extension signature verification result for ms-toolsai.jupyter: Success. Internal Code: 0. Executed: true. Duration: 1068ms.
+2025-10-16 08:08:34.900 [info] Extracted extension to file:///home/mde-user/.vscode-server/extensions/ms-toolsai.jupyter-2025.9.1-linux-x64: ms-toolsai.jupyter
+2025-10-16 08:08:34.920 [info] Renamed to /home/mde-user/.vscode-server/extensions/ms-toolsai.jupyter-2025.9.1-linux-x64
+2025-10-16 08:08:34.949 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:34.951 [info] Extension installed successfully: ms-toolsai.jupyter file:///home/mde-user/.vscode-server/extensions/extensions.json
+2025-10-16 08:08:34.954 [info] Marked extension as removed ms-toolsai.jupyter-2025.8.0-linux-x64
+2025-10-16 08:08:40.679 [info] [192.168.255.193][7a7f55b1][ManagementConnection] The client has disconnected gracefully, so the connection will be disposed.
+2025-10-16 08:08:40.860 [info] [192.168.255.193][f63e163a][ExtensionHostConnection] <10411> Extension Host Process exited with code: 0, signal: null.
+2025-10-16 08:08:48.101 [info] [192.168.255.193][edd766c8][ManagementConnection] New connection established.
+2025-10-16 08:08:48.449 [info] [192.168.255.193][5329af5b][ExtensionHostConnection] New connection established.
+2025-10-16 08:08:48.455 [info] [192.168.255.193][5329af5b][ExtensionHostConnection] <12696> Launched Extension Host Process.
+2025-10-16 08:08:48.501 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:48.522 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:48.811 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:49.024 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:49.662 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:51.648 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:52.831 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:53.287 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:53.780 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:54.253 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:55.669 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:11:46.073 [info] [192.168.255.193][31733a3c][ExtensionHostConnection] <6410> Extension Host Process exited with code: 0, signal: null.
+
+=== 2025-10-11 (토요일) 추가 로그 ===
+
+[23:48:47.540] > local-server-1> ssh child died, shutting down
+[23:48:47.542] ------
+
+
+
+
+[23:48:47.542] SSH Resolver called for "ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920", attempt 2, (Reconnection)
+[23:48:47.548] SSH Resolver called for host: aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[23:48:47.548] Setting up SSH remote "aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"
+[23:48:47.549] Acquiring local install lock: /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-remote-ssh-150a6fef-install.lock
+[23:48:47.550] Looking for existing server data file at /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json
+[23:48:47.550] No existing data file
+[23:48:47.551] Using commit id "03c265b1adee71ac88f833e065f7bb956b60550a" and quality "stable" for server
+[23:48:47.551] Extensions to install: amazonwebservices.aws-toolkit-vscode
+[23:48:47.557] Install and start server if needed
+[23:48:47.559] Local server exit: 0
+[23:48:47.562] Using SSH config file "/Users/sanghyou/.ssh/config"
+[23:48:47.564] askpass server listening on /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-26fbe51c54de4578a03160e2050d2eb459ef0fb9.sock
+[23:48:47.565] Spawning local server with {"serverId":3,"ipcHandlePath":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-bc4b74b5ead36c5d4b82dab3be26b46916cf1237.sock","sshCommand":"ssh","sshArgs":["-v","-T","-D","63509","-o","ConnectTimeout=60","-F","/Users/sanghyou/.ssh/config","aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"],"serverDataFolderName":".vscode-server","dataFilePath":"/Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json"}
+[23:48:47.565] Local server env: {"SSH_AUTH_SOCK":"/private/tmp/com.apple.launchd.ZacrQZrkIj/Listeners","SHELL":"/bin/zsh","DISPLAY":"/private/tmp/com.apple.launchd.P6cp8BdH3c/org.xquartz:0","ELECTRON_RUN_AS_NODE":"1","SSH_ASKPASS":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/local-server/askpass.sh","VSCODE_SSH_ASKPASS_NODE":"/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)","VSCODE_SSH_ASKPASS_EXTRA_ARGS":"","VSCODE_SSH_ASKPASS_MAIN":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/askpass-main.js","VSCODE_SSH_ASKPASS_HANDLE":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-26fbe51c54de4578a03160e2050d2eb459ef0fb9.sock"}
+[23:48:47.567] Spawned 21391
+[23:48:47.567] Using connect timeout of 62 seconds
+[23:48:47.772] > local-server-3> Running ssh connection command: ssh -v -T -D 63509 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[23:48:47.777] > local-server-3> Spawned ssh, pid=21416
+[23:48:47.790] stderr> OpenSSH_9.9p2, LibreSSL 3.3.6
+[23:48:48.558] stderr> kex_exchange_identification: Connection closed by remote host
+[23:48:48.559] stderr> Connection closed by UNKNOWN port 65535
+[23:48:48.560] > local-server-3> ssh child died, shutting down
+[23:48:48.568] Local server exit: 0
+[23:48:48.568] Received install output: local-server-3> Running ssh connection command: ssh -v -T -D 63509 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+local-server-3> Spawned ssh, pid=21416
+OpenSSH_9.9p2, LibreSSL 3.3.6
+kex_exchange_identification: Connection closed by remote host
+Connection closed by UNKNOWN port 65535
+local-server-3> ssh child died, shutting down
+
+[23:48:48.569] WARN: $PLATFORM is undefined in installation script output.  Errors may be dropped.
+[23:48:48.569] Failed to parse remote port from server output
+[23:48:48.581] Resolver error: Error:
+    at y.Create (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:744751)
+    at t.handleInstallOutput (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:742832)
+    at e (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:798600)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:823806
+    at t.withShowDetailsEvent (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:827501)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:795312
+    at P (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:793367)
+    at t.resolveWithLocalServer (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:794864)
+    at A (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:820659)
+    at t.resolve (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:824898)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:1113660
+[23:48:48.584] ------
+
+
+
+
+[23:48:48.585] No hints found in the recent session.
+
+=== 2025-10-10 (금요일) 로그 ===
+[19:25:04.111] Log Level: 2
+[19:25:04.144] SSH Resolver called for "ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920", attempt 1
+[19:25:04.148] remote.SSH.useLocalServer = true
+[19:25:04.149] remote.SSH.useExecServer = false
+[19:25:04.149] remote.SSH.bindHost = {}
+[19:25:04.150] remote.SSH.path = undefined
+[19:25:04.150] remote.SSH.configFile = ~/.ssh/config
+[19:25:04.150] remote.SSH.useFlock = true
+[19:25:04.150] remote.SSH.lockfilesInTmp = false
+[19:25:04.151] remote.SSH.localServerDownload = auto
+[19:25:04.151] remote.SSH.remoteServerListenOnSocket = false
+[19:25:04.151] remote.SSH.defaultExtensions = ["amazonwebservices.aws-toolkit-vscode"]
+[19:25:04.152] remote.SSH.defaultExtensionsIfInstalledLocally = []
+[19:25:04.152] remote.SSH.loglevel = 2
+[19:25:04.152] remote.SSH.enableDynamicForwarding = true
+[19:25:04.153] remote.SSH.enableRemoteCommand = false
+[19:25:04.153] remote.SSH.serverPickPortsFromRange = {}
+[19:25:04.153] remote.SSH.serverInstallPath = {}
+[19:25:04.154] remote.SSH.permitPtyAllocation = false
+[19:25:04.154] remote.SSH.preferredLocalPortRange = undefined
+[19:25:04.154] remote.SSH.useCurlAndWgetConfigurationFiles = false
+[19:25:04.154] remote.SSH.experimental.chat = false
+[19:25:04.155] remote.SSH.experimental.enhancedSessionLogs = false
+[19:25:04.155] remote.SSH.httpProxy = {}
+[19:25:04.155] remote.SSH.httpsProxy = {}
+[19:25:04.164] VS Code version: 1.105.0
+[19:25:04.164] Remote-SSH version: remote-ssh@0.120.0
+[19:25:04.164] darwin x64
+[19:25:04.180] SSH Resolver called for host: aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:04.180] Setting up SSH remote "aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"
+[19:25:04.190] Acquiring local install lock: /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-remote-ssh-150a6fef-install.lock
+[19:25:04.191] Looking for existing server data file at /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json
+[19:25:04.192] No existing data file
+[19:25:04.193] Using commit id "03c265b1adee71ac88f833e065f7bb956b60550a" and quality "stable" for server
+[19:25:04.193] Extensions to install: amazonwebservices.aws-toolkit-vscode
+[19:25:04.200] Install and start server if needed
+[19:25:04.208] PATH: /Users/sanghyou/Library/Application Support/cloud-code/installer/google-cloud-sdk/bin:/Users/sanghyou/.nvm/versions/node/v20.18.1/bin:/Users/sanghyou/.pyenv/shims:/Users/sanghyou/.pyenv/bin:/Users/sanghyou/opt/anaconda3/bin:/Users/sanghyou/opt/anaconda3/condabin:/Users/sanghyou/.krew/bin:/Users/sanghyou/.jenv/shims:/usr/local/Cellar/pyenv-virtualenv/1.2.4/shims:/Users/sanghyou/google-cloud-sdk/bin:/Library/Java/JavaVirtualMachines/jdk-14.0.1.jdk/Contents/Home/bin:/usr/local/Cellar/openjdk/14.0.1/bin:/Users/sanghyou/.toolbox/bin:/Users/sanghyou/bin:/Applications/IntelliJ IDEA.app/Contents/MacOS:/usr/local/bin:/Library/Java/JavaVirtualMachines/jdk-14.0.1.jdk/Contents/Home/bin:/usr/local/Cellar/openjdk/14.0.1/bin:/Users/sanghyou/.toolbox/bin:/Users/sanghyou/bin:/Users/sanghyou/.toolbox/bin:/Library/Frameworks/Python.framework/Versions/3.9/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/X11/bin:/Library/Apple/usr/bin:/Applications/VMware Fusion.app/Contents/Public:/usr/local/share/dotnet:~/.dotnet/tools:/usr/local/go/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/Users/sanghyou/.local/bin:/usr/local/bin:/usr/local/bin:/usr/local/go/bin:/usr/local/Cellar/go/1.23.1/libexec/bin:/Users/sanghyou/Library/Android/sdk/emulator:/Users/sanghyou/Library/Android/sdk/platform-tools:/Users/sanghyou/.oh-my-zsh/custom/plugins/kubetail:/Users/sanghyou/google-cloud-sdk/bin
+[19:25:04.208] Checking ssh with "ssh -V"
+[19:25:04.236] > OpenSSH_9.9p2, LibreSSL 3.3.6
+
+[19:25:04.241] Using SSH config file "/Users/sanghyou/.ssh/config"
+[19:25:04.242] askpass server listening on /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-043500e9bf833f51079e446f1d09e33bf4207f41.sock
+[19:25:04.244] Spawning local server with {"serverId":1,"ipcHandlePath":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-5bee17860f54a19ec9326000ffd4d36ed1411302.sock","sshCommand":"ssh","sshArgs":["-v","-T","-D","62171","-o","ConnectTimeout=60","-F","/Users/sanghyou/.ssh/config","aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"],"serverDataFolderName":".vscode-server","dataFilePath":"/Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json"}
+[19:25:04.244] Local server env: {"SSH_AUTH_SOCK":"/private/tmp/com.apple.launchd.ZacrQZrkIj/Listeners","SHELL":"/bin/zsh","DISPLAY":"/private/tmp/com.apple.launchd.P6cp8BdH3c/org.xquartz:0","ELECTRON_RUN_AS_NODE":"1","SSH_ASKPASS":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/local-server/askpass.sh","VSCODE_SSH_ASKPASS_NODE":"/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)","VSCODE_SSH_ASKPASS_EXTRA_ARGS":"","VSCODE_SSH_ASKPASS_MAIN":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/askpass-main.js","VSCODE_SSH_ASKPASS_HANDLE":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-043500e9bf833f51079e446f1d09e33bf4207f41.sock"}
+[19:25:04.245] Spawned 98004
+[19:25:04.246] Using connect timeout of 62 seconds
+[19:25:04.511] > local-server-1> Running ssh connection command: ssh -v -T -D 62171 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:04.518] > local-server-1> Spawned ssh, pid=98035
+[19:25:04.539] stderr> OpenSSH_9.9p2, LibreSSL 3.3.6
+[19:25:07.800] stderr> debug1: Server host key: ssh-rsa SHA256:KCWDeTyCJac/uIAaaFDeKiBcY0hLEVY5NtadDFAr1ms
+[19:25:08.075] stderr> Authenticated to aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920 (via proxy) using "none".
+[19:25:08.513] > ready: caf23153aa2d
+[19:25:08.644] > Linux 6.1.147-172.266.amzn2023.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Aug  7 19:30:40 UTC 2025
+[19:25:08.645] Platform: linux
+[19:25:08.778] > /bin/bash
+[19:25:08.779] Parent Shell: bash
+[19:25:08.779] Parent Shell pid: 98004
+[19:25:08.779] Waiting for subshell to start
+[19:25:08.834] Waiting for subshell to start
+[19:25:08.889] Waiting for subshell to start
+[19:25:08.911] > 12086
+[19:25:08.911] stdout -> '12086'
+[19:25:08.911] sub-process detected
+[19:25:08.962] > 12086
+[19:25:09.019] > 12086
+[19:25:09.112] > caf23153aa2d: running
+[19:25:09.113] > Acquiring lock on /home/mde-user/.vscode-server/bin/03c265b1adee71ac88f833e065f7bb956b60550a/vscode-remote-lock..03c265b1adee71ac88f833e065f7bb956b60550a
+> Found existing installation at /home/mde-user/.vscode-server/bin/03c265b1adee71ac88f833e065f7bb956b60550a...
+> Checking /home/mde-user/.vscode-server/.03c265b1adee71ac88f833e065f7bb956b60550a.log and /home/mde-user/.vscode-server/.03c265b1adee71ac88f833e065f7bb956b60550a.pid for a running server
+> Looking for server with pid: 5385
+> Starting VS Code Server... "/home/mde-user/.vscode-server/bin/03c265b1adee71ac88f833e065f7bb956b60550a/bin/code-server" --start-server --server-data-dir "/home/mde-user/.vscode-server" --host=127.0.0.1 --accept-server-license-terms --enable-remote-auto-shutdown --port=0 --telemetry-level all  --install-extension amazonwebservices.aws-toolkit-vscode &> "/home/mde-user/.vscode-server/.03c265b1adee71ac88f833e065f7bb956b60550a.log" < /dev/null
+> The VS Code Server log file is /home/mde-user/.vscode-server/.03c265b1adee71ac88f833e065f7bb956b60550a.log
+[19:25:09.115] > Removing old logfile at /home/mde-user/.vscode-server/.03c265b1adee71ac88f833e065f7bb956b60550a.log
+[19:25:09.148] > Spawned remote server: 12119
+> Waiting for server log...
+[19:25:09.154] > Waiting for server log...
+[19:25:09.192] > Waiting for server log...
+[19:25:09.225] > Waiting for server log...
+[19:25:09.262] >
+> *
+> * Visual Studio Code Server
+> *
+> * By using the software, you agree to
+> * the Visual Studio Code Server License Terms (https://aka.ms/vscode-server-license) and
+> * the Microsoft Privacy Statement (https://privacy.microsoft.com/en-US/privacystatement).
+> *
+>
+[19:25:09.267] > caf23153aa2d: start
+> SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent3342207953/listener.sock==
+> DISPLAY====
+> webUiAccessToken====
+> listeningOn==46679==
+> osReleaseId==amzn==
+> arch==x86_64==
+> vscodeArch==x64==
+> bitness==64==
+> tmpDir==/tmp==
+> platform==linux==
+> unpackResult====
+> didLocalDownload==0==
+> downloadTime====
+> installTime====
+> extInstallTime====
+> serverStartTime==150==
+[19:25:09.268] > connectionToken==a1111aaa-11a1-11a1-aa11-a111111a11a1==
+> caf23153aa2d: end
+[19:25:09.268] Received install output:
+SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent3342207953/listener.sock==
+DISPLAY====
+webUiAccessToken====
+listeningOn==46679==
+osReleaseId==amzn==
+arch==x86_64==
+vscodeArch==x64==
+bitness==64==
+tmpDir==/tmp==
+platform==linux==
+unpackResult====
+didLocalDownload==0==
+downloadTime====
+installTime====
+extInstallTime====
+serverStartTime==150==connectionToken==a1111aaa-11a1-11a1-aa11-a111111a11a1==
+
+[19:25:09.269] Remote server is listening on port 46679
+[19:25:09.269] Parsed server configuration: {"serverConfiguration":{"remoteListeningOn":{"port":46679},"osReleaseId":"amzn","arch":"x86_64","webUiAccessToken":"","sshAuthSock":"/aws/mde/.controller/auth-agent3342207953/listener.sock","display":"","tmpDir":"/tmp","platform":"linux","connectionToken":"a1111aaa-11a1-11a1-aa11-a111111a11a1"},"serverStartTime":150,"installUnpackCode":""}
+[19:25:09.271] Persisting server connection details to /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json
+[19:25:09.275] Starting forwarding server. local port 62197 -> socksPort 62171 -> remotePort 46679
+[19:25:09.275] Forwarding server listening on port 62197
+[19:25:09.276] Waiting for ssh tunnel to be ready
+[19:25:09.277] [Forwarding server port 62197] Got connection 0
+[19:25:09.278] Tunneled port 46679 to local port 62197
+[19:25:09.278] Resolved "ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920" to "port 62197"
+[19:25:09.279] Updating $SSH_AUTH_SOCK: ln -f -s "/aws/mde/.controller/auth-agent3342207953/listener.sock" "/tmp/vscode-ssh-auth-sock-612924929"
+[19:25:09.280] Using cwd: vscode-remote://ssh-remote%2Baws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920/
+[19:25:09.280] Remote extension host environment: {"SSH_AUTH_SOCK":"/tmp/vscode-ssh-auth-sock-612924929"}
+[19:25:09.291] ------
+
+
+
+
+[19:25:09.292] No hints found in the recent session.
+[19:25:09.339] [Forwarding server port 62197] Got connection 1
+[19:25:09.658] [Forwarding server port 62197] Got connection 2
+[19:25:11.012] [Forwarding server port 62197] Got connection 3
+[19:25:11.027] [Forwarding server port 62197] Got connection 4
+[19:25:14.601] Opening exec server for ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:14.615] Initizing new exec server for ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:14.616] Acquiring local install lock: /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-remote-ssh-150a6fef-install.lock
+[19:25:14.621] Looking for existing server data file at /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-es/data.json
+[19:25:14.621] No existing data file
+[19:25:14.622] Using commit id "03c265b1adee71ac88f833e065f7bb956b60550a" and quality "stable" for server
+[19:25:14.622] Extensions to install: amazonwebservices.aws-toolkit-vscode
+[19:25:14.665] "Update SSH_AUTH_SOCK" terminal command done
+[19:25:14.687] Install and start server if needed
+[19:25:14.706] Using SSH config file "/Users/sanghyou/.ssh/config"
+[19:25:14.727] askpass server listening on /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-d116c904df1f2da2cf5160f783899b92d6dbfa88.sock
+[19:25:14.745] Spawning local server with {"serverId":2,"ipcHandlePath":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-9e340850167024cc66042193a433cd159703d437.sock","sshCommand":"ssh","sshArgs":["-v","-T","-D","62237","-o","ConnectTimeout=60","-F","/Users/sanghyou/.ssh/config","aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"],"serverDataFolderName":".vscode-server","dataFilePath":"/Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-es/data.json"}
+[19:25:14.745] Local server env: {"SSH_AUTH_SOCK":"/private/tmp/com.apple.launchd.ZacrQZrkIj/Listeners","SHELL":"/bin/zsh","DISPLAY":"/private/tmp/com.apple.launchd.P6cp8BdH3c/org.xquartz:0","ELECTRON_RUN_AS_NODE":"1","SSH_ASKPASS":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/local-server/askpass.sh","VSCODE_SSH_ASKPASS_NODE":"/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)","VSCODE_SSH_ASKPASS_EXTRA_ARGS":"","VSCODE_SSH_ASKPASS_MAIN":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/askpass-main.js","VSCODE_SSH_ASKPASS_HANDLE":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-d116c904df1f2da2cf5160f783899b92d6dbfa88.sock"}
+[19:25:14.746] Spawned 98585
+[19:25:14.746] Using connect timeout of 62 seconds
+[19:25:14.967] > local-server-2> Running ssh connection command: ssh -v -T -D 62237 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:14.973] > local-server-2> Spawned ssh, pid=98640
+[19:25:14.985] stderr> OpenSSH_9.9p2, LibreSSL 3.3.6
+[19:25:17.948] stderr> debug1: Server host key: ssh-rsa SHA256:KCWDeTyCJac/uIAaaFDeKiBcY0hLEVY5NtadDFAr1ms
+[19:25:18.228] stderr> Authenticated to aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920 (via proxy) using "none".
+[19:25:18.644] > ready: 8c2ec1991435
+[19:25:18.780] > Linux 6.1.147-172.266.amzn2023.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Aug  7 19:30:40 UTC 2025
+[19:25:18.780] Platform: linux
+[19:25:18.912] > /bin/bash
+[19:25:18.913] Parent Shell: bash
+[19:25:18.913] Parent Shell pid: 98585
+[19:25:18.914] Waiting for subshell to start
+[19:25:18.964] Waiting for subshell to start
+[19:25:19.019] Waiting for subshell to start
+[19:25:19.046] > 13681
+[19:25:19.046] stdout -> '13681'
+[19:25:19.047] sub-process detected
+[19:25:19.117] > 13681
+[19:25:19.153] > 13681
+[19:25:19.209] > 8c2ec1991435: running
+> Script executing under PID: 13681
+[19:25:19.246] > Found existing installation at /home/mde-user/.vscode-server...
+> Starting VS Code CLI...
+[19:25:19.247] > Removing old logfile at /home/mde-user/.vscode-server/.cli.03c265b1adee71ac88f833e065f7bb956b60550a.log
+> Spawned remote CLI: 13820
+[19:25:19.256] > Waiting for server log...
+[19:25:19.291] > Waiting for server log...
+[19:25:19.329] > 8c2ec1991435: start
+> listeningOn==127.0.0.1:36049==
+> osReleaseId==amzn==
+> arch==x86_64==
+> vscodeArch==x64==
+> bitness==64==
+> tmpDir==/tmp==
+> platform==linux==
+> unpackResult====
+> didLocalDownload==0==
+> downloadTime====
+> installTime====
+> serverStartTime==93==
+> execServerToken==111aa1a1-a111-1111-1111-1a1111aa11a1==
+> platformDownloadPath==cli-alpine-x64==
+> SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent398475673/listener.sock==
+> DISPLAY====
+> 8c2ec1991435: end
+[19:25:19.330] Received install output:
+listeningOn==127.0.0.1:36049==
+osReleaseId==amzn==
+arch==x86_64==
+vscodeArch==x64==
+bitness==64==
+tmpDir==/tmp==
+platform==linux==
+unpackResult====
+didLocalDownload==0==
+downloadTime====
+installTime====
+serverStartTime==93==
+execServerToken==111aa1a1-a111-1111-1111-1a1111aa11a1==
+platformDownloadPath==cli-alpine-x64==
+SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent398475673/listener.sock==
+DISPLAY====
+
+[19:25:19.330] Remote server is listening on port 36049
+[19:25:19.330] Parsed server configuration: {"serverConfiguration":{"remoteListeningOn":{"port":36049},"osReleaseId":"amzn","arch":"x86_64","sshAuthSock":"/aws/mde/.controller/auth-agent398475673/listener.sock","display":"","tmpDir":"/tmp","platform":"linux","execServerToken":"111aa1a1-a111-1111-1111-1a1111aa11a1"},"serverStartTime":93,"installUnpackCode":""}
+[19:25:19.331] Persisting server connection details to /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-es/data.json
+[19:25:19.334] Starting forwarding server. local port 62266 -> socksPort 62237 -> remotePort 36049
+[19:25:19.334] Forwarding server listening on port 62266
+[19:25:19.334] Waiting for ssh tunnel to be ready
+[19:25:19.337] [Forwarding server port 62266] Got connection 0
+[19:25:19.338] Tunneled port 36049 to local port 62266
+[19:25:19.338] Resolved "ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920" to "port 62266"
+[19:25:19.339] Resolving exec server at port 62266
+[19:25:19.344] [Forwarding server port 62266] Got connection 1
+[19:25:19.782] Exec server for ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920 created and cached
+[19:25:19.782] No hints found in the recent session.
+[19:25:19.919] Opening exec server for ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:20.058] Verified and reusing cached exec server for ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[19:25:20.059] No hints found in the recent session.
+[19:25:26.697] [Forwarding server port 62197] Got connection 5
+[22:14:38.454] [Forwarding server port 62197] Got connection 6
+[22:26:10.046] [Forwarding server port 62197] Got connection 7
+[22:26:10.050] [Forwarding server port 62197] Got connection 8
+[22:26:11.046] [Forwarding server port 62197] Got connection 9
+[01:11:04.950] Failed to set up socket for dynamic port forward to remote port 46679: Proxy connection timed out. TCP port forwarding may be disabled, or the remote server may have crashed. See the VS Code Server log above for details.
+[01:11:19.171] ------
+
+
+
+
+[01:11:19.171] SSH Resolver called for "ssh-remote+aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920", attempt 2, (Reconnection)
+[01:11:19.175] SSH Resolver called for host: aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[01:11:19.176] Setting up SSH remote "aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"
+[01:11:19.178] Acquiring local install lock: /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-remote-ssh-150a6fef-install.lock
+[01:11:19.179] Looking for existing server data file at /Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json
+[01:11:19.182] Found existing data file
+[01:11:19.182] Found local server running: {"remoteListeningOn":{"port":46679},"osReleaseId":"amzn","arch":"x86_64","webUiAccessToken":"","sshAuthSock":"/aws/mde/.controller/auth-agent3342207953/listener.sock","display":"","tmpDir":"/tmp","platform":"linux","connectionToken":"a1111aaa-11a1-11a1-aa11-a111111a11a1","pid":98004,"ipcHandlePath":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-5bee17860f54a19ec9326000ffd4d36ed1411302.sock","socksPort":62171,"startupTime":1760091904246}
+[01:11:19.182] Running server is stale. Ignoring
+[01:11:19.183] Using commit id "03c265b1adee71ac88f833e065f7bb956b60550a" and quality "stable" for server
+[01:11:19.183] Extensions to install: amazonwebservices.aws-toolkit-vscode
+[01:11:19.190] Install and start server if needed
+[01:11:19.196] Using SSH config file "/Users/sanghyou/.ssh/config"
+[01:11:19.197] askpass server listening on /var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-d1048226e7013429e4dbc10212e86c4bed4ae3f8.sock
+[01:11:19.197] Spawning local server with {"serverId":3,"ipcHandlePath":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-314a52858b43d0ca6c1d6820455873d0b7ae90b9.sock","sshCommand":"ssh","sshArgs":["-v","-T","-D","53933","-o","ConnectTimeout=60","-F","/Users/sanghyou/.ssh/config","aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920"],"serverDataFolderName":".vscode-server","dataFilePath":"/Users/sanghyou/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-ssh/vscode-ssh-host-150a6fef-03c265b1adee71ac88f833e065f7bb956b60550a-0.120.0-tr/data.json"}
+[01:11:19.198] Local server env: {"SSH_AUTH_SOCK":"/private/tmp/com.apple.launchd.ZacrQZrkIj/Listeners","SHELL":"/bin/zsh","DISPLAY":"/private/tmp/com.apple.launchd.P6cp8BdH3c/org.xquartz:0","ELECTRON_RUN_AS_NODE":"1","SSH_ASKPASS":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/local-server/askpass.sh","VSCODE_SSH_ASKPASS_NODE":"/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)","VSCODE_SSH_ASKPASS_EXTRA_ARGS":"","VSCODE_SSH_ASKPASS_MAIN":"/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/askpass-main.js","VSCODE_SSH_ASKPASS_HANDLE":"/var/folders/q4/5h2rj9ld4yd24fjdk2qzmjcrwhp0b2/T/vscode-ssh-askpass-d1048226e7013429e4dbc10212e86c4bed4ae3f8.sock"}
+[01:11:19.199] Spawned 26915
+[01:11:19.200] Using connect timeout of 62 seconds
+[01:11:19.436] > local-server-3> Running ssh connection command: ssh -v -T -D 53933 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+[01:11:19.447] > local-server-3> Spawned ssh, pid=26940
+[01:11:19.459] stderr> OpenSSH_9.9p2, LibreSSL 3.3.6
+[01:11:20.322] stderr> kex_exchange_identification: Connection closed by remote host
+[01:11:20.323] stderr> Connection closed by UNKNOWN port 65535
+[01:11:20.324] > local-server-3> ssh child died, shutting down
+[01:11:20.332] Local server exit: 0
+[01:11:20.333] Received install output: local-server-3> Running ssh connection command: ssh -v -T -D 53933 -o ConnectTimeout=60 -F /Users/sanghyou/.ssh/config aws-devenv-c2369360-9172-42b7-9824-2a7c0bc74920
+local-server-3> Spawned ssh, pid=26940
+OpenSSH_9.9p2, LibreSSL 3.3.6
+kex_exchange_identification: Connection closed by remote host
+Connection closed by UNKNOWN port 65535
+local-server-3> ssh child died, shutting down
+
+[01:11:20.333] WARN: $PLATFORM is undefined in installation script output.  Errors may be dropped.
+[01:11:20.334] Failed to parse remote port from server output
+[01:11:20.347] Resolver error: Error:
+    at y.Create (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:744751)
+    at t.handleInstallOutput (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:742832)
+    at e (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:798600)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:823806
+    at t.withShowDetailsEvent (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:827501)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:795312
+    at P (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:793367)
+    at t.resolveWithLocalServer (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:794864)
+    at A (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:820659)
+    at t.resolve (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:824898)
+    at /Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:1113660
+[01:11:20.352] ------
+
+
+
+
+[01:11:20.353] No hints found in the recent session.
+[01:11:23.301] > local-server-1> Timed out
+[01:11:23.310] Local server exit: 0

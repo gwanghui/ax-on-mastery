@@ -1,0 +1,28 @@
+[project]
+name = "ax-on-mastery"
+version = "5.0.0"
+description = "AX on Mastery Project"
+dependencies = [
+    "a2a-sdk",
+    "strands-agents",
+    "strands-agents-tools",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# 코드 분석 및 타입 체킹 도구인 "Pyright"를 위한 설정.
+# extraPaths는 Pyright가 Python 모듈을 찾을 때 추가로 살펴볼 경로들을 지정.
+# "Pyright"은 VS Code의 공식 Python 확장인 "Python" 확장팩(ms-python.python)에 Pylance라는 이름으로 포함
+# Pylance = Pyright + 추가 VS Code 통합 기능
+#   - Pyright는 Microsoft가 만든 오픈소스 타입 체커
+#   - Pylance는 이를 VS Code에 최적화한 버전
+[tool.pyright]
+extraPaths = [
+    "./src/lambda/python-sdk/python",
+    "./src/lambda/model-interfaces/langchain/functions/request-handler",
+    "./src/batch-jobs",
+    "./book/notebooks"
+]
+

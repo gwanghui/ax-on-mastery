@@ -1,0 +1,1071 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: EC2 GPU ML Server (g5.xlarge) with VS Code Server + CloudFront access, replacing SageMaker Notebook Instance
+
+Mappings:
+  CloudFrontPrefixListIdMappings:
+    us-west-2:
+      PrefixListId: "pl-82a045eb"
+    us-east-1:
+      PrefixListId: "pl-3b927c52"
+    us-east-2:
+      PrefixListId: "pl-b6a144df"
+    ap-southeast-1:
+      PrefixListId: "pl-31a34658"
+    ap-northeast-2:
+      PrefixListId: "pl-22a6434b"
+
+Parameters:
+  InstanceType:
+    Description: EC2 instance type (GPU recommended for ML training)
+    Type: String
+    Default: g5.xlarge
+    ConstraintDescription: must be a valid EC2 instance type.
+  LatestAmiId:
+    Description: Deep Learning AMI (PyTorch 2.7, NVIDIA 580.x, Ubuntu 22.04)
+    Type: "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>"
+    Default: "/aws/service/deeplearning/ami/x86_64/oss-nvidia-driver-gpu-pytorch-2.7-ubuntu-22.04/latest/ami-id"
+  VolumeSizeGB:
+    Type: Number
+    Default: 300
+    Description: Root EBS volume size in GB
+  InternetCidrBlock:
+    Type: String
+    Default: 0.0.0.0/0
+  VSCodeServerVersion:
+    Type: String
+    Default: 4.109.5
+  OriginRequestPolicyId:
+    Type: String
+    Default: 216adef6-5c7f-47e4-b989-5492eafa07d3
+  GitHubRepoUrl:
+    Type: String
+    Description: GitHub Repository URL to clone
+  GitHubAccessToken:
+    Type: String
+    Description: GitHub Personal Access Token (leave empty for public repos)
+    Default: ""
+    NoEcho: true
+  CondaEnvName:
+    Type: String
+    Default: qwen3-py312
+    Description: Conda virtual environment name
+  AvailabilityZone:
+    Type: String
+    Default: "auto"
+    AllowedValues: ["a", "b", "c", "d", "auto"]
+  RemoteSSHPublicKey:
+    Type: String
+    Description: SSH public key for Remote SSH access (leave empty to skip)
+    Default: ""
+  AWSAccessKeyId:
+    Type: String
+    Description: AWS Access Key ID for CLI configuration (leave empty to skip)
+    Default: ""
+    NoEcho: true
+  AWSSecretAccessKey:
+    Type: String
+    Description: AWS Secret Access Key for CLI configuration (leave empty to skip)
+    Default: ""
+    NoEcho: true
+  EnableCloudFront:
+    Type: String
+    Description: CloudFront 배포 생성 여부 (True/False)
+    Default: "False"
+    AllowedValues: ["True", "False"]
+
+Conditions:
+  CreateCloudFront: !Equals [!Ref EnableCloudFront, "True"]
+  CreateCloudFrontDisabled: !Equals [!Ref EnableCloudFront, "False"]
+
+Resources:
+  #------------------------------------------------------
+  # VPC and Network
+  #------------------------------------------------------
+  MLVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: MLServer-VPC
+
+  MLIGW:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: MLServer-IGW
+
+  MLIGWAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref MLVPC
+      InternetGatewayId: !Ref MLIGW
+
+  MLPublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MLVPC
+      CidrBlock: 10.0.0.0/24
+      AvailabilityZone: !Sub "${AWS::Region}a"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: MLServer-Public-A
+
+  MLPublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MLVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Sub "${AWS::Region}b"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: MLServer-Public-B
+
+  MLPublicSubnetC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MLVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Sub "${AWS::Region}c"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: MLServer-Public-C
+
+  MLPublicSubnetD:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MLVPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Sub "${AWS::Region}d"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: MLServer-Public-D
+
+  MLPublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref MLVPC
+      Tags:
+        - Key: Name
+          Value: MLServer-Public-RT
+
+  MLPublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: MLIGWAttachment
+    Properties:
+      RouteTableId: !Ref MLPublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref MLIGW
+
+  MLPublicSubnetARouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref MLPublicSubnetA
+      RouteTableId: !Ref MLPublicRouteTable
+
+  MLPublicSubnetBRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref MLPublicSubnetB
+      RouteTableId: !Ref MLPublicRouteTable
+
+  MLPublicSubnetCRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref MLPublicSubnetC
+      RouteTableId: !Ref MLPublicRouteTable
+
+  MLPublicSubnetDRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref MLPublicSubnetD
+      RouteTableId: !Ref MLPublicRouteTable
+
+  MLS3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref MLVPC
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.s3"
+      VpcEndpointType: Gateway
+      RouteTableIds:
+        - !Ref MLPublicRouteTable
+
+  #------------------------------------------------------
+  # AZ Selection Lambda
+  #------------------------------------------------------
+  AZSelectionLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: EC2DescribePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:DescribeInstanceTypeOfferings
+                Resource: '*'
+
+  AZSelectionLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt AZSelectionLambdaRole.Arn
+      Timeout: 30
+      Code:
+        ZipFile: |
+          import boto3
+          import cfnresponse
+          import logging
+
+          logger = logging.getLogger()
+          logger.setLevel(logging.INFO)
+
+          def handler(event, context):
+              logger.info(f'Event: {event}')
+              try:
+                  if event['RequestType'] in ['Create', 'Update']:
+                      stack_id = event['StackId']
+                      region = event['ResourceProperties']['Region']
+                      instance_type = event['ResourceProperties']['InstanceType']
+                      az_param = event['ResourceProperties']['AvailabilityZoneParam']
+                      subnet_a = event['ResourceProperties']['SubnetA']
+                      subnet_b = event['ResourceProperties']['SubnetB']
+                      subnet_c = event['ResourceProperties']['SubnetC']
+                      subnet_d = event['ResourceProperties']['SubnetD']
+
+                      ec2_client = boto3.client('ec2', region_name=region)
+                      response = ec2_client.describe_instance_type_offerings(
+                          LocationType='availability-zone',
+                          Filters=[{'Name': 'instance-type', 'Values': [instance_type]}]
+                      )
+
+                      # 리전별 제외 AZ (ap-northeast-2b는 GPU 인스턴스 용량 확보 실패 확률이 높음)
+                      excluded_azs_by_region = {
+                          'ap-northeast-2': ['b'],
+                      }
+                      excluded = excluded_azs_by_region.get(region, [])
+
+                      available_azs = []
+                      for offering in response['InstanceTypeOfferings']:
+                          az_suffix = offering['Location'][-1]
+                          if az_suffix in ['a', 'b', 'c', 'd'] and az_suffix not in excluded:
+                              available_azs.append(az_suffix)
+
+                      logger.info(f'Available AZs for {instance_type}: {available_azs}')
+                      if not available_azs:
+                          raise Exception(f'No AZs found for {instance_type} in {region}')
+
+                      if az_param == 'auto':
+                          guid = stack_id.split('/')[-1]
+                          first_char = guid[0].lower()
+                          if first_char in '0123': preferred = 'a'
+                          elif first_char in '4567': preferred = 'b'
+                          elif first_char in '89ab': preferred = 'c'
+                          else: preferred = 'd'
+                          az_suffix = preferred if preferred in available_azs else available_azs[0]
+                      else:
+                          az_suffix = az_param if az_param in available_azs else available_azs[0]
+
+                      subnet_map = {'a': subnet_a, 'b': subnet_b, 'c': subnet_c, 'd': subnet_d}
+                      cfnresponse.send(event, context, cfnresponse.SUCCESS, {
+                          'AvailabilityZone': az_suffix,
+                          'SubnetId': subnet_map.get(az_suffix, subnet_a)
+                      })
+                  else:
+                      cfnresponse.send(event, context, cfnresponse.SUCCESS, {})
+              except Exception as e:
+                  logger.error(f'Error: {str(e)}')
+                  cfnresponse.send(event, context, cfnresponse.FAILED, {'Error': str(e)})
+
+  AZSelectionCustomResource:
+    Type: Custom::AZSelection
+    DependsOn:
+      - MLPublicSubnetA
+      - MLPublicSubnetB
+      - MLPublicSubnetC
+      - MLPublicSubnetD
+    Properties:
+      ServiceToken: !GetAtt AZSelectionLambda.Arn
+      Region: !Ref AWS::Region
+      InstanceType: !Ref InstanceType
+      AvailabilityZoneParam: !Ref AvailabilityZone
+      SubnetA: !Ref MLPublicSubnetA
+      SubnetB: !Ref MLPublicSubnetB
+      SubnetC: !Ref MLPublicSubnetC
+      SubnetD: !Ref MLPublicSubnetD
+
+  #------------------------------------------------------
+  # Security Group
+  #------------------------------------------------------
+  MLServerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow ingress for VS Code Server (port 8080)
+      VpcId: !Ref MLVPC
+
+  MLServerSecurityGroupIngressCloudFront:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateCloudFront
+    Properties:
+      Description: VS Code Server port from CloudFront
+      GroupId: !GetAtt MLServerSecurityGroup.GroupId
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourcePrefixListId: !FindInMap [CloudFrontPrefixListIdMappings, !Ref "AWS::Region", PrefixListId]
+
+  MLServerSecurityGroupIngressVPC:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateCloudFrontDisabled
+    Properties:
+      Description: VS Code Server port from VPC
+      GroupId: !GetAtt MLServerSecurityGroup.GroupId
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      CidrIp: 10.0.0.0/16
+
+  MLServerSecurityGroupEgress:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties:
+      Description: Allow all outbound
+      GroupId: !GetAtt MLServerSecurityGroup.GroupId
+      IpProtocol: -1
+      CidrIp: !Ref InternetCidrBlock
+
+  #------------------------------------------------------
+  # IAM Role (EC2 + SageMaker permissions)
+  #------------------------------------------------------
+  MLServerIAMRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSageMakerFullAccess
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: S3AccessPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:DeleteBucket
+                Resource: arn:aws:s3:::*
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: arn:aws:s3:::*/*
+        - PolicyName: IAMPermissionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - iam:GetRole
+                  - iam:CreateRole
+                  - iam:AttachRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                  - iam:DetachRolePolicy
+                  - iam:DeleteRole
+                  - iam:DeleteRolePolicy
+                  - iam:PassRole
+                Resource: "*"
+        - PolicyName: ECRPermissionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ecr:GetAuthorizationToken
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                  - ecr:CreateRepository
+                  - ecr:DeleteRepository
+                  - ecr:DescribeRepositories
+                  - ecr:BatchCheckLayerAvailability
+                Resource: "*"
+        - PolicyName: CloudFormationPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DeleteStack
+                Resource: "*"
+        - PolicyName: CloudWatchLogsPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:StartQuery
+                  - logs:StopQuery
+                  - logs:GetQueryResults
+                  - logs:DescribeLogGroups
+                  - logs:DescribeLogStreams
+                  - logs:GetLogEvents
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: "*"
+        - PolicyName: KMSPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:GenerateDataKey
+                Resource: "*"
+        - PolicyName: SSMParameterAccess
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ssm:PutParameter
+                  - ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/ml-server/*"
+
+  MLServerInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref MLServerIAMRole
+
+  #------------------------------------------------------
+  # EventBridge Scheduling (Auto Start/Stop)
+  #------------------------------------------------------
+  EventBridgeSchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - events.amazonaws.com
+                - ssm.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonSSMAutomationRole
+      Policies:
+        - PolicyName: EC2InstanceScheduling
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:StartInstances
+                  - ec2:StopInstances
+                  - ec2:DescribeInstances
+                  - ec2:DescribeInstanceStatus
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/*"
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: ssm.amazonaws.com
+
+  ConditionalStopLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ConditionalStopPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:DescribeInstances
+                  - ec2:DescribeTags
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ssm:StartAutomationExecution
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}::document/AWS-StopEC2Instance"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-definition/AWS-StopEC2Instance:*"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-execution/*"
+              - Effect: Allow
+                Action:
+                  - iam:PassRole
+                Resource: !GetAtt EventBridgeSchedulerRole.Arn
+
+  ConditionalStopLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt ConditionalStopLambdaRole.Arn
+      Timeout: 60
+      Environment:
+        Variables:
+          INSTANCE_ID: !Ref MLServer
+          AUTOMATION_ROLE_ARN: !GetAtt EventBridgeSchedulerRole.Arn
+          REGION: !Ref AWS::Region
+      Code:
+        ZipFile: |
+          import boto3
+          import os
+          import logging
+
+          logger = logging.getLogger()
+          logger.setLevel(logging.INFO)
+
+          def handler(event, context):
+              instance_id = os.environ['INSTANCE_ID']
+              automation_role_arn = os.environ['AUTOMATION_ROLE_ARN']
+              region = os.environ['REGION']
+
+              ec2_client = boto3.client('ec2', region_name=region)
+              ssm_client = boto3.client('ssm', region_name=region)
+
+              try:
+                  response = ec2_client.describe_instances(InstanceIds=[instance_id])
+                  if not response['Reservations']:
+                      return {'statusCode': 404, 'body': 'Instance not found'}
+
+                  instance = response['Reservations'][0]['Instances'][0]
+                  tags = {tag['Key']: tag['Value'] for tag in instance.get('Tags', [])}
+
+                  if tags.get('AutoStop', 'enabled').lower() == 'disabled':
+                      logger.info(f'AutoStop disabled for {instance_id}, skipping')
+                      return {'statusCode': 200, 'body': 'AutoStop disabled'}
+
+                  if instance['State']['Name'] != 'running':
+                      return {'statusCode': 200, 'body': f'Instance is {instance["State"]["Name"]}'}
+
+                  ssm_response = ssm_client.start_automation_execution(
+                      DocumentName='AWS-StopEC2Instance',
+                      Parameters={
+                          'InstanceId': [instance_id],
+                          'AutomationAssumeRole': [automation_role_arn]
+                      }
+                  )
+                  return {'statusCode': 200, 'body': f'Stop initiated: {ssm_response["AutomationExecutionId"]}'}
+              except Exception as e:
+                  logger.error(f'Error: {str(e)}')
+                  raise
+
+  ConditionalStartLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ConditionalStartPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:DescribeInstances
+                  - ec2:DescribeTags
+                  - ec2:CreateTags
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ssm:StartAutomationExecution
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}::document/AWS-StartEC2Instance"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-definition/AWS-StartEC2Instance:*"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-execution/*"
+              - Effect: Allow
+                Action:
+                  - iam:PassRole
+                Resource: !GetAtt EventBridgeSchedulerRole.Arn
+
+  ConditionalStartLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt ConditionalStartLambdaRole.Arn
+      Timeout: 60
+      Environment:
+        Variables:
+          INSTANCE_ID: !Ref MLServer
+          AUTOMATION_ROLE_ARN: !GetAtt EventBridgeSchedulerRole.Arn
+          REGION: !Ref AWS::Region
+      Code:
+        ZipFile: |
+          import boto3
+          import os
+          import logging
+
+          logger = logging.getLogger()
+          logger.setLevel(logging.INFO)
+
+          def handler(event, context):
+              instance_id = os.environ['INSTANCE_ID']
+              automation_role_arn = os.environ['AUTOMATION_ROLE_ARN']
+              region = os.environ['REGION']
+
+              ec2_client = boto3.client('ec2', region_name=region)
+              ssm_client = boto3.client('ssm', region_name=region)
+
+              try:
+                  response = ec2_client.describe_instances(InstanceIds=[instance_id])
+                  if not response['Reservations']:
+                      return {'statusCode': 404, 'body': 'Instance not found'}
+
+                  instance = response['Reservations'][0]['Instances'][0]
+                  tags = {tag['Key']: tag['Value'] for tag in instance.get('Tags', [])}
+
+                  if tags.get('AutoStop', 'enabled').lower() == 'disabled':
+                      ec2_client.create_tags(
+                          Resources=[instance_id],
+                          Tags=[{'Key': 'AutoStop', 'Value': 'enabled'}]
+                      )
+
+                  if instance['State']['Name'] == 'running':
+                      return {'statusCode': 200, 'body': 'Already running'}
+
+                  ssm_response = ssm_client.start_automation_execution(
+                      DocumentName='AWS-StartEC2Instance',
+                      Parameters={
+                          'InstanceId': [instance_id],
+                          'AutomationAssumeRole': [automation_role_arn]
+                      }
+                  )
+                  return {'statusCode': 200, 'body': f'Start initiated: {ssm_response["AutomationExecutionId"]}'}
+              except Exception as e:
+                  logger.error(f'Error: {str(e)}')
+                  raise
+
+  MLServerStartRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Start ML Server at 8:00 AM KST (23:00 UTC previous day)
+      ScheduleExpression: "cron(0 23 ? * * *)"
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt ConditionalStartLambda.Arn
+          Id: StartMLServer
+
+  ConditionalStartLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ConditionalStartLambda
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt MLServerStartRule.Arn
+
+  MLServerStopRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Stop ML Server at 8:00 PM KST (11:00 UTC). Override with AutoStop=disabled tag.
+      ScheduleExpression: "cron(0 11 ? * * *)"
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt ConditionalStopLambda.Arn
+          Id: StopMLServer
+
+  ConditionalStopLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ConditionalStopLambda
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt MLServerStopRule.Arn
+
+  #------------------------------------------------------
+  # Elastic IP
+  #------------------------------------------------------
+  MLServerEIP:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: MLServer-EIP
+
+  MLServerEIPAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt MLServerEIP.AllocationId
+      InstanceId: !Ref MLServer
+
+  #------------------------------------------------------
+  # EC2 Instance (GPU ML Server)
+  #------------------------------------------------------
+  MLServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref MLServerInstanceProfile
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: !Ref VolumeSizeGB
+            VolumeType: gp3
+            DeleteOnTermination: true
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: MLServer-Qwen3-FineTuning
+        - Key: AutoStop
+          Value: enabled
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          AssociatePublicIpAddress: "true"
+          SubnetId: !GetAtt AZSelectionCustomResource.SubnetId
+          GroupSet:
+            - !GetAtt MLServerSecurityGroup.GroupId
+      Monitoring: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub: |
+            #!/bin/bash
+            set -ex
+            exec > >(tee /var/log/userdata.log) 2>&1
+            echo "INFO: Starting ML Server UserData"
+
+            WORK_DIR="/home/ubuntu"
+            ENV_NAME="${CondaEnvName}"
+            REPO_URL="${GitHubRepoUrl}"
+            REPO_NAME=$(basename "$REPO_URL" .git)
+
+            # SSH 공개키 설정 (빠른 원격 접속을 위해 최우선 실행)
+            if [ -n "${RemoteSSHPublicKey}" ]; then
+              sudo -i -u ubuntu bash -c "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
+              sudo -i -u ubuntu bash -c "echo '${RemoteSSHPublicKey}' >> ~/.ssh/authorized_keys"
+              sudo -i -u ubuntu bash -c "chmod 600 ~/.ssh/authorized_keys"
+            fi
+
+            # AWS CLI credentials 설정
+            if [ -n "${AWSAccessKeyId}" ]; then
+              sudo -u ubuntu mkdir -p /home/ubuntu/.aws
+              sudo -u ubuntu bash -c "cat > /home/ubuntu/.aws/credentials << 'AWSCRED'
+            [default]
+            aws_access_key_id = ${AWSAccessKeyId}
+            aws_secret_access_key = ${AWSSecretAccessKey}
+            AWSCRED"
+              chmod 600 /home/ubuntu/.aws/credentials
+              chown ubuntu:ubuntu /home/ubuntu/.aws/credentials
+              sudo -u ubuntu aws configure set region ${AWS::Region}
+            fi
+
+            # apt lock 해제 대기
+            while sudo fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || sudo fuser /var/lib/apt/lists/lock >/dev/null 2>&1; do
+              sleep 5
+            done
+
+            # 기본 패키지 설치
+            apt-get -o DPkg::Lock::Timeout=-1 update
+            DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=-1 install -y curl unzip jq git
+
+            # AWS CLI 설치 (Deep Learning AMI에 없을 수 있음)
+            if ! command -v aws &> /dev/null; then
+              curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip -o /tmp/aws-cli.zip
+              unzip -q -d /tmp /tmp/aws-cli.zip
+              /tmp/aws/install
+              rm -rf /tmp/aws /tmp/aws-cli.zip
+            fi
+            aws --version
+
+            # Docker 설치
+            if ! command -v docker &> /dev/null; then
+              DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=-1 install -y ca-certificates gnupg lsb-release
+              install -m 0755 -d /etc/apt/keyrings
+              curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --batch --dearmor -o /etc/apt/keyrings/docker.gpg
+              chmod a+r /etc/apt/keyrings/docker.gpg
+              echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+              apt-get -o DPkg::Lock::Timeout=-1 update
+              DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=-1 install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+              usermod -aG docker ubuntu
+              systemctl enable docker
+              systemctl start docker
+            fi
+
+            # NVIDIA Container Toolkit (GPU Docker 지원) - 미설치 시에만
+            if command -v nvidia-smi &> /dev/null && ! command -v nvidia-ctk &> /dev/null; then
+              distribution=$(. /etc/os-release; echo $ID$VERSION_ID)
+              rm -f /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+              curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --batch --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+              curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
+                sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+                tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+              apt-get -o DPkg::Lock::Timeout=-1 update
+              DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=-1 install -y nvidia-container-toolkit
+              nvidia-ctk runtime configure --runtime=docker
+              systemctl restart docker
+            else
+              echo "INFO: nvidia-container-toolkit already installed, skipping"
+            fi
+
+            # code-server 설치
+            DEFAULT_VERSION="${VSCodeServerVersion}"
+            LATEST_VERSION=$(curl -s https://api.github.com/repos/coder/code-server/releases/latest | jq -r '.tag_name' 2>/dev/null)
+            if [ -n "$LATEST_VERSION" ] && [ "$LATEST_VERSION" != "null" ]; then
+              VERSION_TO_USE=$(echo "$LATEST_VERSION" | sed 's/^v//')
+            else
+              VERSION_TO_USE=$DEFAULT_VERSION
+            fi
+            DOWNLOAD_URL="https://github.com/coder/code-server/releases/download/v$VERSION_TO_USE/code-server_${!VERSION_TO_USE}_amd64.deb"
+            curl -fOL $DOWNLOAD_URL
+            dpkg -i code-server_${!VERSION_TO_USE}_amd64.deb
+            systemctl enable --now code-server@ubuntu
+            sleep 15
+
+            # code-server 설정
+            sed -i.bak 's/bind-addr: 127.0.0.1:8080/bind-addr: 0.0.0.0:8080/' /home/ubuntu/.config/code-server/config.yaml
+            systemctl restart code-server@ubuntu
+
+            # VS Code 확장 설치
+            sudo -u ubuntu code-server --install-extension ms-python.python || true
+            sudo -u ubuntu code-server --install-extension ms-toolsai.jupyter || true
+            systemctl restart code-server@ubuntu
+
+            # SSM Parameter Store에 비밀번호 저장
+            sleep 10
+            CODE_SERVER_PASSWORD=$(grep "^password:" /home/ubuntu/.config/code-server/config.yaml | cut -d' ' -f2)
+            aws ssm put-parameter \
+              --name "/ml-server/password" \
+              --value "$CODE_SERVER_PASSWORD" \
+              --type "SecureString" \
+              --region ${AWS::Region} \
+              --overwrite
+
+            # GitHub 리포지토리 클론
+            cd "$WORK_DIR"
+            if [ -n "${GitHubAccessToken}" ]; then
+              sudo -u ubuntu git clone https://x-access-token:${GitHubAccessToken}@github.com/$(echo "$REPO_URL" | sed 's|https://github.com/||;s|\.git$||').git "$REPO_NAME"
+            else
+              sudo -u ubuntu git clone "$REPO_URL" "$REPO_NAME"
+            fi
+            chown -R ubuntu:ubuntu "$WORK_DIR/$REPO_NAME"
+            sudo -u ubuntu git -C "$WORK_DIR/$REPO_NAME" config pull.rebase false
+            sudo -u ubuntu git -C "$WORK_DIR/$REPO_NAME" config core.precomposeunicode true
+            sudo -u ubuntu git -C "$WORK_DIR/$REPO_NAME" config core.quotepath false
+
+            # Miniconda 설치 (Deep Learning AMI에 없는 경우)
+            if [ ! -d "/home/ubuntu/anaconda3" ] && [ ! -d "/home/ubuntu/miniconda3" ]; then
+              sudo -u ubuntu bash -c 'curl -fsSL https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -o /tmp/miniconda.sh && bash /tmp/miniconda.sh -b -p /home/ubuntu/miniconda3 && rm /tmp/miniconda.sh'
+              sudo -u ubuntu bash -c '/home/ubuntu/miniconda3/bin/conda init bash'
+              CONDA_DIR="/home/ubuntu/miniconda3"
+            else
+              CONDA_DIR=$([ -d "/home/ubuntu/anaconda3" ] && echo "/home/ubuntu/anaconda3" || echo "/home/ubuntu/miniconda3")
+            fi
+
+            # Conda 환경 생성 및 ML 패키지 설치
+            sudo -u ubuntu -i bash -c "source $CONDA_DIR/etc/profile.d/conda.sh; if ! conda env list | grep -q '^$ENV_NAME '; then cd $WORK_DIR/$REPO_NAME && bash book/notebooks/fine-tuning/qwen3/scripts/create-conda-virtual-env-ec2.sh $ENV_NAME; fi"
+
+            # JupyterLab 설치 및 서비스 등록 (포트 8888)
+            sudo -u ubuntu -i bash -c "source $CONDA_DIR/etc/profile.d/conda.sh; conda activate $ENV_NAME; pip install jupyterlab"
+
+            # JupyterLab systemd 서비스 생성
+            cat > /etc/systemd/system/jupyterlab.service << 'JUPYTER_SERVICE'
+            [Unit]
+            Description=JupyterLab Server
+            After=network.target
+
+            [Service]
+            Type=simple
+            User=ubuntu
+            WorkingDirectory=/home/ubuntu
+            ExecStart=/bin/bash -c 'source CONDA_DIR_PLACEHOLDER/etc/profile.d/conda.sh && conda activate ENV_NAME_PLACEHOLDER && jupyter lab --no-browser --ip=0.0.0.0 --port=8888 --NotebookApp.token="" --NotebookApp.password=""'
+            Restart=always
+            RestartSec=10
+
+            [Install]
+            WantedBy=multi-user.target
+            JUPYTER_SERVICE
+
+            sed -i "s|CONDA_DIR_PLACEHOLDER|$CONDA_DIR|g" /etc/systemd/system/jupyterlab.service
+            sed -i "s|ENV_NAME_PLACEHOLDER|$ENV_NAME|g" /etc/systemd/system/jupyterlab.service
+            systemctl daemon-reload
+            systemctl enable jupyterlab
+            systemctl start jupyterlab
+
+            # Starship 프롬프트 설치 및 설정
+            sudo -u ubuntu bash -c 'mkdir -p ~/.local/bin && curl -sS https://starship.rs/install.sh | sh -s -- --bin-dir ~/.local/bin --yes'
+            sudo -u ubuntu bash -c "echo -e 'export PATH=\"\$HOME/.local/bin:\$PATH\"\neval \"\$(starship init bash)\"' >> ~/.bashrc"
+            sudo -u ubuntu mkdir -p /home/ubuntu/.config
+            sudo -u ubuntu tee /home/ubuntu/.config/starship.toml > /dev/null << 'STARSHIP_TOML'
+            [git_status]
+            conflicted = "=${!count}"
+            ahead = "⇡${!count}"
+            behind = "⇣${!count}"
+            diverged = "⇕⇡${!ahead_count}⇣${!behind_count}"
+            untracked = "?${!count}"
+            stashed = "$$${!count}"
+            modified = "!${!count}"
+            staged = "+${!count}"
+            renamed = "»${!count}"
+            deleted = "✘${!count}"
+            STARSHIP_TOML
+
+            # 터미널 시작 시 conda 환경 자동 활성화
+            sudo -u ubuntu bash -c "echo 'conda activate $ENV_NAME' >> ~/.bashrc"
+
+            # nvtop 설치 (GPU 모니터링 도구)
+            DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=-1 install -y nvtop
+
+            # GPU 상태 확인
+            if command -v nvidia-smi &> /dev/null; then
+              echo "=== GPU Status ==="
+              nvidia-smi
+            fi
+
+            echo "INFO: ML Server UserData completed at $(date)"
+
+  #------------------------------------------------------
+  # CloudFront Cache Policy
+  #------------------------------------------------------
+  MLServerCloudFrontCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Condition: CreateCloudFront
+    Properties:
+      CachePolicyConfig:
+        DefaultTTL: 86400
+        MaxTTL: 31536000
+        MinTTL: 1
+        Name: !Join ['-', ['MLServer', !Select [4, !Split ['-', !Select [2, !Split ['/', !Ref AWS::StackId]]]]]]
+        ParametersInCacheKeyAndForwardedToOrigin:
+          CookiesConfig:
+            CookieBehavior: all
+          EnableAcceptEncodingGzip: false
+          HeadersConfig:
+            HeaderBehavior: whitelist
+            Headers:
+              - Accept-Charset
+              - Authorization
+              - Origin
+              - Accept
+              - Referer
+              - Host
+              - Accept-Language
+              - Accept-Encoding
+              - Accept-Datetime
+          QueryStringsConfig:
+            QueryStringBehavior: all
+
+  #------------------------------------------------------
+  # CloudFront Distribution
+  #------------------------------------------------------
+  MLServerCloudFront:
+    Type: AWS::CloudFront::Distribution
+    Condition: CreateCloudFront
+    DependsOn: MLServerEIPAssociation
+    Properties:
+      DistributionConfig:
+        Origins:
+          - DomainName: !GetAtt MLServer.PublicDnsName
+            Id: ml-server-origin
+            CustomOriginConfig:
+              HTTPPort: 8080
+              OriginProtocolPolicy: http-only
+        Enabled: true
+        DefaultCacheBehavior:
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - POST
+            - PATCH
+            - DELETE
+          Compress: false
+          TargetOriginId: ml-server-origin
+          ViewerProtocolPolicy: allow-all
+          OriginRequestPolicyId: !Ref OriginRequestPolicyId
+          CachePolicyId: !Ref MLServerCloudFrontCachePolicy
+          ForwardedValues:
+            QueryString: 'false'
+
+Outputs:
+  CloudFrontURL:
+    Condition: CreateCloudFront
+    Description: VS Code Server access URL (via CloudFront)
+    Value: !Sub "https://${MLServerCloudFront.DomainName}"
+    Export:
+      Name: !Sub ${AWS::StackName}-cloudfront-url
+  MLServerPublicIP:
+    Description: EC2 Public IP (Elastic IP)
+    Value: !Ref MLServerEIP
+    Export:
+      Name: !Sub ${AWS::StackName}-public-ip
+  MLServerInstanceId:
+    Description: EC2 Instance ID
+    Value: !Ref MLServer
+    Export:
+      Name: !Sub ${AWS::StackName}-instance-id
+  MLServerRoleARN:
+    Description: IAM Role ARN
+    Value: !GetAtt MLServerIAMRole.Arn
+    Export:
+      Name: !Sub ${AWS::StackName}-role-arn
+  PasswordSSM:
+    Description: SSM Parameter for code-server password
+    Value: "/ml-server/password"
+  JupyterLabURL:
+    Description: JupyterLab URL (direct, port 8888)
+    Value: !Sub "http://${MLServerEIP}:8888"
+  AutoStopOverride:
+    Description: Disable auto-stop for the day
+    Value: !Sub "aws ec2 create-tags --resources ${MLServer} --tags Key=AutoStop,Value=disabled"
+  WindowsSSHConfig:
+    Description: Windows SSH config for VSCode Remote SSH via SSM proxy
+    Value: !Sub |
+      Host vscode-server-fine-tuning
+          HostName ${MLServer}
+          User ubuntu
+          IdentityFile C:\Users\SDS\.ssh\id_ed25519
+          Port 22
+          ProxyCommand powershell.exe "aws ssm start-session --profile default --region ${AWS::Region} --target ${MLServer} --document-name AWS-StartSSHSession --parameters portNumber=22"

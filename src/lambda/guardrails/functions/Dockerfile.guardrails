@@ -1,0 +1,34 @@
+# Build stage - genai_core 준비
+FROM public.ecr.aws/lambda/python:3.12
+
+RUN dnf update -y && dnf install -y gcc gcc-c++
+COPY functions/requirements.txt .
+# guardrails-ai는 2026-05-11 공급망 공격으로 PyPI에서 격리(quarantine)되었습니다.
+# 검증된 안전 버전(0.6.6) wheel 파일을 함께 복사하여 로컬 설치합니다.
+COPY functions/guardrails_ai-0.6.6-py3-none-any.whl .
+RUN pip install -r requirements.txt --compile --no-cache-dir
+
+# For Guardrails PII: Microsoft Presidio -> spaCy
+# See: https://microsoft.github.io/presidio/installation/
+RUN python -m spacy download en_core_web_lg
+
+# genai_core 모듈 복사 (/var/runtime/genai_core로)
+COPY genai_core/ ${LAMBDA_RUNTIME_DIR}/genai_core/
+
+# Guardrails AI 설정
+# (2025-09-01) KSH: 고객 환경에서 Guardrails AI Hub 토큰 발급 이슈로 현재는 주석 처리됨
+#ARG GUARDRAILS_AI_TOKEN
+#RUN guardrails configure --token ${GUARDRAILS_AI_TOKEN} --disable-metrics --disable-remote-inferencing
+# RUN guardrails hub install hub://guardrails/regex_match
+
+# Lambda 함수 코드 복사 (/var/task로)
+COPY functions/ ${LAMBDA_TASK_ROOT}/
+
+# (2025-09-01) KSH: 아래 선제적 컴파일 및 Pre-loading: Cold Start 시간 1분 -> 32초로 단축
+# Python 바이트코드 선제적 컴파일
+RUN python -m compileall /var/runtime
+# 무거운 모듈 프리로딩과 캐시 워밍업
+COPY functions/preload.py /app/
+RUN python /app/preload.py
+
+CMD ["index.lambda_handler"]

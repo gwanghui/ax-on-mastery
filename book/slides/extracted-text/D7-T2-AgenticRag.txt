@@ -1,0 +1,265 @@
+AX - 7일차
+2교시 – Agentic RAG
+
+김웅식
+Delivery Consultant
+AWS Professional Services
+
+
+
+
+        © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Today’s Speaker
+
+                                             김웅식
+                                             Delivery Consultant
+                                             AWS Professional Services
+
+                                             • Cloud Architect
+                                             • Security Consultant
+                                             • DevOps Architect
+                                             • Special At : DevOps, SaaS, Cloud Architecture, GenAI
+
+
+
+
+  © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Day 7 Agenda
+교시             시간                                                                강의 내용                    강의 교재 / 실습 파일
+
+ 1    09:00 - 09:50                        (이론) Agentic AI                               D7-T1-AgenticAI.pdf
+
+
+ 2    10:00 - 10:50                        (실습) Agentic AI 구축                            day7_lab1_agentic_ai.ipynb
+
+
+ 3    11:00 - 12:00                        (이론) Agentic RAG                              D7-T2-AgenticRag.pdf
+
+
+      12:00 - 13:00                        점심 시간
+
+
+ 4    13:00 - 13:50                        (실습) Agentic RAG 실습                           day7_lab2_agentic_rag.ipynb
+
+
+ 5    14:00 - 14:50                        (이론) Multi Agent                              D7-T3-MultiAgent.pdf
+
+
+ 6    15:00 - 15:50                        (실습) Multi Agent                              day7_lab3_multi_agent.ipynb
+
+
+ 7    16:00 - 16:50                        (이론) Harness Engineering                      D7-T4-HarnessEngineering.pdf
+
+
+ 8    17:00 - 17:50                        (실습) Harness Engineering                      day7_lab4_harness_engineering.ipynb
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+CHAPTER 2
+
+
+Agentic RAG
+문서 검색을 도구로 쥔 Agent — 동적 검색 전략
+
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Traditional RAG의 동작과 한계
+고정 파이프라인 — 한 번 검색하고 끝
+
+
+
+                                  질문                                            벡터 검색             관련 문서          LLM → 응답
+
+
+                                                                                  ↑ 고정된 1회성 검색 파이프라인 ↑
+
+
+
+
+            단일 검색                                                              고정 소스              질문 그대로            품질 검증 없음
+
+    한 번의 검색으로 끝                                                         항상 같은 벡터 DB만 조회         복잡한 질문 분해 없이      검색 결과의 관련성 평가 안 함
+  결과가 부족해도 재검색 없음                                                       질문 유형별 소스 선택 불가        원문 그대로 벡터 검색 입력    무관한 문서도 LLM에 그대로
+
+
+
+
+   © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agentic RAG란 무엇인가
+Agent의 추론 능력을 RAG에 결합 — 동적 검색 전략 + 재검색 루프
+
+
+  Traditional RAG                                                                                  Agentic RAG
+  질문 → 검색 → 생성                                       (1회 · 고정)                                     판단 → 검색 → 평가 → (재검색) → 생성
+  단순·빠르지만 복합 질문에 약함                                                                                충분할 때까지 동적 루프 반복
+
+
+
+
+                                                                 핵심 관점: Agentic RAG = "검색 도구를 가진 AI Agent"
+
+
+                                                                           Agent가 RAG를 언제 · 어떻게 · 몇 번 호출할지 스스로 판단한다
+
+  • Query Routing — 질문 유형에 따라 적절한 소스 선택 (Vector DB · SQL · Web)
+  • Query Decomposition — 복합 질문을 하위 질문으로 분해
+  • Self-Reflection — 검색 결과를 평가하고 부족하면 쿼리 수정 후 재검색
+
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agentic RAG 구현 기법
+Traditional RAG의 한계를 극복
+
+
+
+  1       Query Routing                                                           2     Query Decomposition   3    Self-Reflection
+
+ 질문 유형 분석 후                                                                       복합 질문을                      검색 결과 품질을 스스로 평가
+ 적합한 데이터 소스로 라우팅                                                                  하위 질문으로 분해 후 각각 검색          부족하면 쿼리 수정 후 재검색
+
+
+
+
+                     ✓ 고정 소스 해결                                                           ✓ 질문 그대로 검색 해결              ✓ 품질 검증 없음 해결
+
+
+ 예시                                                                               예시                          예시
+
+ "회사 정책" → Vector DB                                                              "삼성 vs SK 매출 비교"            1차 결과 → 관련성 낮음
+ "매출 데이터" → SQL DB                                                                → "삼성 매출" + "SK 매출"         → 키워드 구체화
+ "오늘 주가" → Web Search                                                             각각 검색 후 종합                  → 재검색
+
+
+
+
+      © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Query Transformation — 쿼리 변환 기법
+Query Decomposition의 세분화 — 검색 정확도를 올리는 보조 기법
+
+
+HYDE                                                                               Multi-Query             Step-Back
+Hypothetical Document Embeddings                                                   Multi-Query Retrieval   Step-Back Prompting
+
+
+동작 방식                                                                              동작 방식                   동작 방식
+LLM이 가상의 답변 문서를 생성                                                                 원 질문을 여러 개의 검색 쿼리로 분해   한 단계 추상화된 질문을 생성
+→ 그 가상 문서로 검색                                                                      → 병렬 검색 후 결합            → 원 질문과 함께 검색 활용
+
+
+ 예시                                                                                예시                      예시
+ "블랙홀 형성?"                                                                         "SK vs 삼성 매출?"          "아인슈타인 1905 논문?"
+ → 가상 답변 생성                                                                        → "SK 매출"               → "아인슈타인 업적?"
+ → 가상 답변으로 검색                                                                      → "삼성 매출"               두 쿼리 모두 사용
+                                                                                   병렬 조회
+
+
+효과적인 경우                                                                            효과적인 경우                 효과적인 경우
+질문 ↔ 문서 거리보다                                                                       비교·다단계 추론·              좁은 질문에서 맥락이
+가상답변 ↔ 문서 거리가                                                                      복합 조건 질문에 강함            부족할 때 도움
+더 가까운 경향
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Agentic Rag 구현 기법의 조합
+실제 Agentic RAG에서는 여러 구현 기법이 함께 동작
+
+                                            사용자 질문
+                                            자연어 질문이 파이프라인 진입
+
+
+
+                                              Query Routing
+                                            어떤 소스에서 찾을까? (Vector DB · SQL · Web)
+
+
+
+                                              Query Decomposition
+                                            복합 질문을 하위 질문으로 분해
+
+
+
+                                            Search Execution
+                                            선택된 소스에서 각 하위 질문에 대해 병렬/순차 검색
+
+
+
+                                              Self-Reflection                   결과가 부족한 경우
+                                            결과가 충분한가?                           스스로 쿼리를 수정하여 다시 검색
+
+
+
+                                            최종 응답 생성
+                                            결과 종합 · 출처 인용 · 사용자 응답
+
+
+
+    © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+품질 · 지연 · 비용 — Trade-off와 적합성 판단
+Agentic RAG는 만능이 아닙니다. — 하이브리드가 현실적
+
+
+                                               Traditional RAG                                         Agentic RAG
+
+                                               단일 검색 · 단일 소스                                           다중 검색 · 다중 소스
+ 응답 품질
+                                               복합 질문에 불완전                                              분해·평가·재검색
+
+                                               LLM 1회 호출                                               LLM 3~8회 호출
+ 지연 시간
+                                               약 2~3 sec                                               약 6~20 sec
+
+ 비용 (1K req)                                   ~$30/월                                                  ~$300-1,500/월
+
+
+
+  Agentic RAG가 필요한 경우                                                                           Traditional RAG로 충분한 경우
+  ✓ 복합 질문이 자주 들어옴                                                                               ✓ 단순 질문이 대부분
+  ✓ 다양한 데이터 소스 활용 필요 (문서 + DB + API)                                                            ✓ 실시간 응답 필수 (3초 이내)
+  ✓ 응답 품질이 비용보다 중요                                                                              ✓ 비용이 매우 제한적
+  ✓ 10~20초 대기 시간 수용 가능                                                                          ✓ 데이터 소스가 하나뿐
+  ✓ 내부 분석 도구 · 리서치 어시스턴트                                                                        ✓ 고객 대면 FAQ 챗봇
+
+
+                                                         실무 원칙: 단순 질문은 Traditional RAG, 복합 질문만 Agentic RAG 사용 — 하이브리드가 가장 현실적
+
+
+
+     © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+→ Lab 2: Agentic RAG 구현
+Workspace 검색 + 웹 검색을 가진 Agent로 Agentic RAG 구현
+
+
+   Lab 2 — 학습 목표                                                                   이론 → 실습 매핑
+
+   Step 1~7 · 환경 설정 & Workspace 검증                                                 Query Routing (Slide 30)
+   rag_lite · WorkspaceRetriever · OpenSearch 확인                                   → Step 15: 내부+웹 둘 다 필요한 질문
+                                                                                   "2026년 기준금리 + 장병적금 이율 비교"
+   Step 8~11 · 2개 Tool + Agent 생성
+   search_workspace (내부) + search_web (Tavily)                                     Query Decomposition (Slide 30)
+                                                                                   → Step 14: "청년 vs 장병 금융상품 비교"
+                                                                                   Agent가 2회 검색 호출 (각 대상 독립 조회)
+   Step 12~17 · 5가지 시나리오 테스트
+   workspace 검색 · 복합 질문 · 라우팅 · 대화 맥락
+                                                                                   Self-Reflection = Reflexion 패턴
+                                                                                   → Step 13·14 로그 관찰
+   Step 18~20 · Traditional RAG와 직접 비교
+                                                                                   max 3회 재검색 — 무한 루프 방지
+   동일 질문을 두 방식으로 실행 → 결과 품질 비교
+
+
+
+
+       © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+Thank you!
+
+
+
+ © 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
+

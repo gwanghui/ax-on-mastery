@@ -1,0 +1,29 @@
+{
+	"mcpServers": {
+		"opendart-agent-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.12.12/envs/.venv/bin/python",
+			"args": [
+				"/home/ubuntu/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+				"-p",
+				"stdio"
+			]
+		},
+		"kubernetes": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"kubernetes-mcp-server@latest"
+			]
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--headless",
+				"--executable-path",
+				"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+			]
+		}
+	}
+}

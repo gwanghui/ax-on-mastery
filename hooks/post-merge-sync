@@ -1,0 +1,111 @@
+#!/bin/bash
+
+# Sync merged files to target directories with string replacements
+# This hook runs after a merge to synchronize files to other project directories
+
+SYNC_TARGET_LIST=".sync-target-root-dir-list"
+SYNCED_FILES_LOG=".synced-files"
+PROJECT_ROOT=$(git rev-parse --show-toplevel)
+
+# Check if the sync target list file exists
+if [ ! -f "$PROJECT_ROOT/$SYNC_TARGET_LIST" ]; then
+    # Silently exit if no sync configuration exists
+    exit 0
+fi
+
+# Get list of files changed by the merge
+# Compare current HEAD with the previous HEAD (before merge)
+MERGED_FILES=$(git diff --name-only --diff-filter=ACM HEAD@{1}..HEAD 2>/dev/null)
+
+# If no files were changed, exit
+if [ -z "$MERGED_FILES" ]; then
+    exit 0
+fi
+
+echo "Running file synchronization to target directories..."
+
+# Initialize sync counter
+SYNC_COUNT=0
+
+# Read target directories from the sync list file
+while IFS= read -r target_dir || [ -n "$target_dir" ]; do
+    # Skip empty lines and comments
+    [[ -z "$target_dir" ]] && continue
+    [[ "$target_dir" =~ ^[[:space:]]*# ]] && continue
+
+    # Remove leading/trailing whitespace
+    target_dir=$(echo "$target_dir" | xargs)
+
+    # Check if target directory exists
+    if [ ! -d "$target_dir" ]; then
+        echo "  Warning: Target directory does not exist, skipping: $target_dir"
+        continue
+    fi
+
+    echo "  Syncing to: $target_dir"
+
+    # Process each merged file
+    while IFS= read -r file; do
+        # Skip if file doesn't exist (e.g., deleted files)
+        if [ ! -f "$PROJECT_ROOT/$file" ]; then
+            continue
+        fi
+
+        # Skip symbolic links
+        if [ -L "$PROJECT_ROOT/$file" ]; then
+            continue
+        fi
+
+        # Skip excluded files from synchronization
+        if [[ "$file" == "lib/ax-on-mastery-stack.ts" ]]; then
+            continue
+        fi
+
+        # Determine target file path
+        # Extract the basename of target_dir (e.g., "src" from "/path/to/src")
+        target_basename=$(basename "$target_dir")
+
+        # If the file path starts with the same directory name as target basename, remove it
+        if [[ "$file" == "$target_basename/"* ]]; then
+            # Remove the leading directory segment that matches target basename
+            relative_file="${file#$target_basename/}"
+            target_file="$target_dir/$relative_file"
+        else
+            # Skip files that don't match the target directory structure
+            continue
+        fi
+
+        target_file_dir=$(dirname "$target_file")
+
+        # Create target directory if it doesn't exist
+        mkdir -p "$target_file_dir"
+
+        # Read source file, perform replacements, and write to target
+        # Replace "ax-on-mastery" with "aws-genai-caesar"
+        # Replace "AX on Mastery" with "CAESAR on AWS"
+        sed -e 's/ax-on-mastery/aws-genai-caesar/g' \
+            -e 's/AX on Mastery/CAESAR on AWS/g' \
+            -e 's/AxOnMastery/AwsGenAICaesar/g' \
+            -e 's/organization=samsung-sds/organization=aws-proserve/g' \
+            -e 's/department=ax-on-mastery/department=aws-genai-caesar/g' \
+            "$PROJECT_ROOT/$file" > "$target_file"
+
+        if [ $? -eq 0 ]; then
+            echo "    ✓ Synced: $file -> $target_file"
+            # Log synced file with timestamp
+            echo "$(date '+%Y-%m-%d %H:%M:%S') | $file -> $target_file" >> "$PROJECT_ROOT/$SYNCED_FILES_LOG"
+            SYNC_COUNT=$((SYNC_COUNT + 1))
+        else
+            echo "    ✗ Failed to sync: $file"
+        fi
+    done <<< "$MERGED_FILES"
+
+done < "$PROJECT_ROOT/$SYNC_TARGET_LIST"
+
+if [ $SYNC_COUNT -gt 0 ]; then
+    echo "File synchronization completed: $SYNC_COUNT file(s) synced"
+else
+    echo "No files synced (target directories may not exist or no matching files)"
+fi
+
+exit 0

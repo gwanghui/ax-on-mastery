@@ -1,0 +1,16 @@
+{
+  "enableFullFeatures": true,
+  "enablePlayground": true,
+  "enableMultichatPlayground": true,
+  "enableSessions": true,
+  "enableModels": true,
+  "enableDashboard": true,
+  "enableSemanticSearch": true,
+  "enableWorkspaces": true,
+  "enableEmbeddings": true,
+  "enableCrossEncoders": true,
+  "enableEngines": true,
+  "enableApplications": true,
+  "enableAgents": true,
+  "enableAgentIDE": true
+}

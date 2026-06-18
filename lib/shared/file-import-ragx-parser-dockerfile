@@ -1,0 +1,61 @@
+# GPU 지원 베이스 이미지 (Ubuntu 24.04)
+# Refer to: 
+#   - https://docs.aws.amazon.com/deep-learning-containers/latest/devguide/deep-learning-containers-custom-images.html
+#   - (Use This) https://gallery.ecr.aws/deep-learning-containers/pytorch-inference
+# NVidia 공식 CUDA 런타임 이미지 사용
+# FROM nvidia/cuda:13.1.0-runtime-ubuntu24.04
+# 만약 AWS Deep Learning Container 사용 시 아래 주석 해제
+FROM public.ecr.aws/deep-learning-containers/pytorch-inference:2.6.0-gpu-py312
+
+WORKDIR /app
+
+# Python 3.12 및 시스템 의존성 설치
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    gcc \
+    g++ \
+    libgl1 \
+    libglib2.0-0 \
+    libglib2.0-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python 심볼릭 링크 생성
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
+# GPU 지원 PyTorch 설치
+# RUN pip install --no-cache-dir --break-system-packages \
+#     torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 의존성 설치
+COPY file-import-batch-job/file-import-ragx-parser-requirements.txt file-import-ragx-parser-requirements.txt
+# RUN pip install --no-cache-dir --break-system-packages "raganything==1.2.8" aioboto3 "langchain==0.3.24" "langchain-community==0.3.23"
+RUN pip install -r file-import-ragx-parser-requirements.txt --no-cache-dir
+
+# 디렉토리 생성
+RUN mkdir -p /app/sample-files /app/output /app/rag_storage /app/logs
+
+# HuggingFace 캐시 디렉토리 사전 생성 (MinerU 모델 다운로드용)
+# 런타임에 ~713MB PDF-Extract-Kit-1.0 모델이 다운로드됨
+RUN mkdir -p /root/.cache/huggingface/hub && chmod -R 777 /root/.cache
+
+# 애플리케이션 파일 복사
+COPY layers/python-sdk/python/ .
+COPY file-import-batch-job/file_import_job_main.py ./main.py
+COPY .env* ./
+
+# 환경 변수 설정
+ENV PARSER=mineru
+ENV TARGET_LANG=korean
+ENV LOG_DIR=/app/logs
+ENV VERBOSE=true
+ENV ENABLE_GRAPH_ANALYSIS=Y
+
+# GPU 관련 환경 변수
+ENV CUDA_VISIBLE_DEVICES=0
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+# 엔트리포인트 및 기본 명령
+ENTRYPOINT ["python", "main.py"]

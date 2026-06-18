@@ -1,0 +1,3 @@
+{
+  "cedarJson": "{\"OpenDARTAgent\":{\"entityTypes\":{\"Corporate\":{\"shape\":{\"type\":\"Record\",\"attributes\":{}},\"memberOfTypes\":[]},\"Role\":{\"shape\":{\"type\":\"Record\",\"attributes\":{}},\"memberOfTypes\":[]},\"User\":{\"shape\":{\"type\":\"Record\",\"attributes\":{}},\"memberOfTypes\":[\"Role\"]}},\"actions\":{\"ReadCorporateData\":{\"appliesTo\":{\"context\":{\"type\":\"Record\",\"attributes\":{}},\"resourceTypes\":[\"Corporate\"],\"principalTypes\":[\"User\"]}}}}}"
+}

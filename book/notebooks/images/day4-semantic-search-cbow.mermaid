@@ -1,0 +1,30 @@
+flowchart LR
+    A[One-Hot Encoding] --> B[Word2Vec]
+    B --> C[FastText]
+    C --> D[GloVe]
+    D --> E[BERT Embeddings]
+    E --> F[Modern Dense Vectors]
+
+    style A fill:#f9f,stroke:#333,color:#000
+    style F fill:#9ff,stroke:#333,color:#000
+
+    subgraph Word2Vec_Architecture
+        CBOW[CBOW]
+        SG[Skip-gram]
+    end
+
+    B --- Word2Vec_Architecture
+
+    subgraph Static_Embeddings
+        B
+        C
+        D
+    end
+
+    subgraph Contextual_Embeddings
+        E
+        F
+    end
+
+    classDef evolution fill:#f9f9f9,stroke:#333
+    class Static_Embeddings,Contextual_Embeddings,Word2Vec_Architecture evolution

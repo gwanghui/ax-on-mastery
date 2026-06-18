@@ -1,0 +1,59 @@
+{
+	"mcpServers": {
+		"opendart-agent-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.12.12/envs/.venv/bin/python",
+			"args": [
+				"/home/ubuntu/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+				"-p",
+				"stdio"
+			]
+		},
+		"rag-query-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.12.12/envs/.venv/bin/python",
+			"args": [
+				"/home/ubuntu/ax-on-mastery/tests/rag/rag_mcp_server.py",
+				"-p",
+				"stdio"
+			],
+			"env": {
+				"WORKSPACE_ID": "360b67c9-c9eb-4f0b-993e-c56206d6a06f"
+			}
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--headless",
+				"--executable-path",
+				"/usr/bin/google-chrome-stable"
+			]
+		},
+		"opensearch-mcp-server": {
+			"command": "uvx",
+			"args": [
+				"opensearch-mcp-server-py"
+			],
+			"env": {
+				"OPENSEARCH_URL": "https://jxwd5dp6d9ftsa9mac9b.ap-northeast-2.aoss.amazonaws.com",
+				"AWS_OPENSEARCH_SERVERLESS": "true",
+				"AWS_REGION": "ap-northeast-2",
+				"AWS_ACCESS_KEY_ID": "<AWS_ACCESS_KEY_ID>",
+				"AWS_SECRET_ACCESS_KEY": "<AWS_SECRET_ACCESS_KEY>",
+				"AWS_SESSION_TOKEN": "<AWS_SESSION_TOKEN>"
+			}
+		},
+		"awslabs.aws-diagram-mcp-server": {
+			"command": "uvx",
+			"args": [
+				"awslabs.aws-diagram-mcp-server"
+			],
+			"env": {
+				"FASTMCP_LOG_LEVEL": "ERROR"
+			},
+			"autoApprove": [],
+			"disabled": false
+		}
+	}
+}
